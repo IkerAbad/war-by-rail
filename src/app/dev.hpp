@@ -11,12 +11,13 @@ class Dev {
 public:
     Dev(const char* file, App& a, Rml::Context* c, SDL_Window* w) : app_(a), ctx_(c), win_(w) { if (file) { std::ifstream f(file); std::string l; while (std::getline(f, l)) if (!l.empty() && l[0] != '#') lines_.push_back(l); on_ = true; } }
     int code = 0;
+    double skew() const { return fake_; }                  // the monkey is faster than the clock
     bool active() const { return on_; }
     // false: the script has ended
     bool step(int problems) {
         if (!on_ || !shot_.empty()) return true;
         if (SDL_GetTicks() < wait_) return true;
-        if (monkeys_ > 0) { --monkeys_; monkey(); return true; }
+        if (monkeys_ > 0) { for (int i = 0; i < 15 && monkeys_ > 0; ++i) { --monkeys_; monkey(); fake_ += .21; app_.update(double(SDL_GetTicksNS()) / 1e9 + fake_); ctx_->Update(); } return true; }
         if (at_ >= lines_.size()) { SDL_Log("SCRIPT END problems=%d weeks=%d", problems, weeks_); code = problems ? 3 : 0; return false; }
         const std::string l = lines_[at_++]; const auto p = l.find(' '); const std::string v = l.substr(0, p), a = p == std::string::npos ? "" : l.substr(p + 1);
         if (v == "wait") wait_ = SDL_GetTicks() + Uint64(std::atoi(a.c_str()));
@@ -47,6 +48,6 @@ private:
         std::erase_if(l, [](Rml::Element* e) { return !e->IsVisible(true) || e->GetAttribute<Rml::String>("a", "") == "exit" || e->GetAttribute<Rml::String>("a", "") == "fullscreen"; });
         if (!l.empty()) press(l[rng_() % l.size()]);
     }
-    App& app_; Rml::Context* ctx_; SDL_Window* win_; std::vector<std::string> lines_; std::size_t at_ = 0; bool on_ = false; Uint64 wait_ = 0; std::string shot_; int frames_ = 0, monkeys_ = 0, weeks_ = 0, last_ = 0; std::mt19937 rng_;
+    App& app_; Rml::Context* ctx_; SDL_Window* win_; std::vector<std::string> lines_; std::size_t at_ = 0; bool on_ = false; Uint64 wait_ = 0; std::string shot_; double fake_ = 0; int frames_ = 0, monkeys_ = 0, weeks_ = 0, last_ = 0; std::mt19937 rng_;
 };
 }  // namespace syl

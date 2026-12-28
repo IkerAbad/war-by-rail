@@ -70,7 +70,8 @@ static void order(Game& g) {
     switch (pick(14)) {
         case 0: {                                                   // move: legal or not
             if (g.units.empty()) break;
-            const int i = pick(int(g.units.size())); if (g.units[i].side != p) break;
+            const int i = pick(int(g.units.size()));
+            if (g.units[i].side != p) { refused(g, "move of an enemy division", [&] { return g.move(i, z); }); break; }
             const auto r = g.reach(g.units[i]);
             if (!r.empty() && pick(3)) CHECK(g.move(i, r[pick(int(r.size()))]));
             else if (std::find(r.begin(), r.end(), z) == r.end()) refused(g, "move out of reach", [&] { return g.move(i, z); });
@@ -130,7 +131,7 @@ static void order(Game& g) {
         }
         case 11: {                                                  // research only what the tree allows
             auto& R = g.sides[p].researching; const Tech t = Tech(pick(kPlayerTechs));
-            if (g.open(t) && R.size() < 3 && std::find(R.begin(), R.end(), t) == R.end()) R.push_back(t);
+            if (g.open(t) && R.size() < 2 && std::find(R.begin(), R.end(), t) == R.end()) R.push_back(t);
             break;
         }
         case 12: std::swap(g.log.order[pick(3)], g.log.order[pick(3)]); break;

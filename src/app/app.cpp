@@ -205,7 +205,7 @@ void App::act(const std::string& v, const std::string& a) {
     if (v == "fight") {
         std::vector<int> A; for (int i : can_attack(target_)) if (attackers_.count(g_.units[i].id)) A.push_back(i);
         if (A.empty()) return;
-        const Battle b = g_.attack(A, target_, keep_front_); zone_ = target_; marked_.clear(); autosave(); refresh();
+        const Battle b = g_.attack(A, target_, keep_front_); if (b.attackers.empty()) return close_dialog(); zone_ = target_; marked_.clear(); autosave(); refresh();
         if (g_.over) return show_end();
         std::string h = rml_battle(b, true) + "<h3>Lo que contó</h3>";
         for (const Factor& f : b.factors) h += std::format("<div class=\"factor {}\"><b>{}</b><span>{}</span></div>", f.good ? "good" : "bad", f.good ? "+" : "−", esc(f.text));

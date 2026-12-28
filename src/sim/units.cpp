@@ -78,7 +78,8 @@ std::vector<int> Game::reach(const Unit& u) const {
     for (std::size_t i = 1; i < q.size(); ++i) if (stacked(q[i]) < kStack) found.push_back(q[i]);
     return found;
 }
-bool Game::move(int i, int z) {
+bool Game::move(int i, int z) { return !over && i >= 0 && i < int(units.size()) && units[i].side == player && relocate(i, z); }
+bool Game::relocate(int i, int z) {
     Unit& u = units[i];
     auto r = reach(u);
     if (std::find(r.begin(), r.end(), z) == r.end()) return false;
@@ -155,7 +156,7 @@ int Game::retreat(const Unit& u) const {
 Battle Game::fight(std::vector<int> at, int z, bool keep_front) {
     const Side s = units[at[0]].side, e = other(s);
     Battle R; R.side = s; R.zone = z;
-    const Odds P = odds(at, z, &R.factors);
+    const Odds P = odds(at, z, s == player ? &R.factors : nullptr);
     const std::vector<int> df = units_in(z);
     R.won = random() < P.chance; R.chance = P.chance;
     for (int i : at) R.attackers.push_back(units[i].id);
@@ -169,6 +170,12 @@ Battle Game::fight(std::vector<int> at, int z, bool keep_front) {
         sides[u.side].losses += h;
         return h;
     };
+    // a destroyed division: the men left are lost for good, no hospital sees them
+    auto wipe_out = [&](Unit& u) {
+        const long h = long(std::floor(stats(u.mix).men * u.men / 100 + .5));
+        sides[u.side].losses += h; (u.side == s ? R.attacker_losses : R.defender_losses) += h;
+        R.destroyed.push_back(u.name); u.men = 0;
+    };
     if (!df.empty()) {
         for (int i : at) {
             Unit& u = units[i];
@@ -181,6 +188,7 @@ Battle Game::fight(std::vector<int> at, int z, bool keep_front) {
             u.ammo = std::max(0., u.ammo - (has(e, kForwardDumps) ? 17 : 23)); u.morale = std::clamp(u.morale - (R.won ? 24 : 5), 5., 100.); u.xp = std::min(4., u.xp + .3);
         }
     }
+    R.attacker_wounded = R.attacker_losses; R.defender_wounded = R.defender_losses;
     for (int i : at) units[i].ready = false;
     const bool line = R.won && z == kMadrid && madrid_lines > 1;
     if (z == kMadrid && R.won) { madrid_lines--; madrid_week = week; R.line = madrid_lines; }
@@ -188,7 +196,7 @@ Battle Game::fight(std::vector<int> at, int z, bool keep_front) {
         for (int i : df) {
             Unit& u = units[i];
             const int h = u.men > 14 ? retreat(u) : -1;
-            if (h >= 0) { u.zone = h; u.ready = false; } else { R.destroyed.push_back(u.name); u.men = 0; u.zone = -1; }
+            if (h >= 0) { u.zone = h; u.ready = false; } else { wipe_out(u); u.zone = -1; }
         }
         zones[z] = {s, 0};
         std::stable_sort(at.begin(), at.end(), [&](int a, int b) { return units[a].men * units[a].morale > units[b].men * units[b].morale; });
@@ -201,7 +209,8 @@ Battle Game::fight(std::vector<int> at, int z, bool keep_front) {
         }
         if (z == kMadrid && s == kNational) over = Verdict{kNational, "Madrid ha caído."};
     }
-    std::erase_if(units, [&](const Unit& u) { if (u.men > 6) return false; if (u.men > 0) R.destroyed.push_back(u.name); return true; });
+    for (Unit& u : units) if (u.men > 0 && u.men <= 6) wipe_out(u);
+    std::erase_if(units, [](const Unit& u) { return u.men <= 0; });
     battles.push_back(R);
     return R;
 }
@@ -261,7 +270,7 @@ void Game::ai_military(Side s) {
         const double now = need(u.zone);
         int to = -1; double score = 0;
         for (int z : reach(u)) { const double v = need(z) - stacked(z) * .35; if (to < 0 || v > score) to = z, score = v; }
-        if (to >= 0 && score > (here ? now * .8 + .2 : .05)) { move(int(i), to); continue; }
+        if (to >= 0 && score > (here ? now * .8 + .2 : .05)) { relocate(int(i), to); continue; }
         if (here) continue;
         // far from the front: take the first step towards the nearest front zone with room
         std::array<bool, kZones> seen{}; seen[u.zone] = true;
@@ -273,7 +282,7 @@ void Game::ai_military(Side s) {
             if (front(k.zone, s) && stacked(k.zone) < kStack) { step = first; break; }
             q.push_back({k.zone, first});
         }
-        if (step >= 0 && stacked(step) < kStack) move(int(i), step);
+        if (step >= 0 && stacked(step) < kStack) relocate(int(i), step);
     }
 }
 

@@ -179,11 +179,17 @@ void Game::enemy_economy(Side s) {
 
 // --- the week ----------------------------------------------------------------
 Battle Game::attack(const std::vector<int>& at, int z, bool keep_front) {
-    std::vector<int> ids; for (int i : at) ids.push_back(units[i].id);
-    const long before = sides[player].losses;
+    Battle refused; refused.side = player; refused.zone = z; refused.won = false; refused.chance = 0;
+    if (over || at.empty() || z < 0 || z >= kZones || owns(z, player)) return refused;
+    std::vector<int> ids;
+    for (int i : at) {
+        if (i < 0 || i >= int(units.size()) || units[i].side != player || !units[i].ready || map().edge(units[i].zone, z) < 0) return refused;
+        if (std::find(ids.begin(), ids.end(), units[i].id) != ids.end()) return refused;
+        ids.push_back(units[i].id);
+    }
     const Battle R = fight(at, z, keep_front);
     battles.pop_back();
-    log.wounded += double(sides[player].losses - before) / 100;
+    log.wounded += double(R.attacker_wounded) / 100;
     if (R.won && !R.line && !over) { put(z, kAmmo, 4); put(z, kFood, 4); }
     for (int id : ids) if (const int i = unit_index(id); i >= 0)
         units[i].history.push_back({week, (R.line ? "Rompe una línea en " : R.won ? "Toma " : "Fracasa ante ") + std::string(map().zones[z].name)});
@@ -216,16 +222,17 @@ void Game::arrivals() {
         {18, kRepublic, "La aviación y los camiones refuerzan la carretera de Aragón.", {{eVehicles, 6}, {eAmmo, 20}}}};
     for (const Arrival& a : plan) {
         if (a.week != week) continue;
-        news.push_back((a.side == player ? "" : "Informe del enemigo: ") + std::string(a.text));
+        news.push_back((a.side == player ? "" : "Informe del enemigo: ") + std::string(a.text)); bool lost = false;
         if (a.unit) {
             int z = map().zone(a.zone);
             if (!owns(z, a.side) || stacked(z) >= kStack) { z = -1; for (int s : side_info(a.side).sources) if (owns(s, a.side) && stacked(s) < kStack) { z = s; break; } }
-            if (z >= 0) { Unit& u = add_unit(a.side, a.unit, a.m, z); u.xp = 1; u.morale = 90; u.history = {{week, "Llega de fuera del mapa"}}; }
+            if (z >= 0) { Unit& u = add_unit(a.side, a.unit, a.m, z); u.xp = 1; u.morale = 90; u.history = {{week, "Llega de fuera del mapa"}}; } else lost = true;
         }
         if (a.side != player) { sides[a.side].recruits += a.recruits; for (auto [g, q] : a.goods) sides[a.side].stock[g] += q; continue; }
         const Site* st = nullptr;
         for (const Site& s : log.sites) if (s.kind == kArrivals && works_here(s)) { st = &s; break; }
-        if (!st) continue;
+        if (lost) news.back() += " No tienen por dónde entrar y se pierden.";
+        if (!st) { if (a.recruits > 0 || !a.goods.empty()) news.back() += " La estación de llegadas no funciona: el envío se pierde."; continue; }
         put(st->zone, kRecruits, a.recruits / 100, st->id);
         for (auto [g, q] : a.goods) {
             const Good to = g == eVehicles ? kTanks : g == eGuns ? kGuns : g == eRifles ? kRifles : g == eMg ? kMg : g == eFood ? kFood : kAmmo;
@@ -241,15 +248,18 @@ void Game::finish() {
 }
 void Game::end_week() {
     if (over) return;
-    const Side e = other(player); const std::vector<Zone> before = zones; const long losses = sides[player].losses;
+    const Side e = other(player); const std::vector<Zone> before = zones;
     battles.clear(); news.clear();
     enemy_plan(e); ai_military(e); after_battles(before);
-    log.wounded += double(sides[player].losses - losses) / 100;
+    for (const Battle& b : battles) log.wounded += double(b.side == player ? b.attacker_wounded : b.defender_wounded) / 100;
     for (const Battle& b : battles) for (int id : b.defenders) if (const int i = unit_index(id); i >= 0 && units[i].side == player)
         units[i].history.push_back({week, (b.line ? "Pierde una línea en " : b.won ? "Pierde " : "Resiste en ") + std::string(map().zones[b.zone].name)});
     if (over) return;
     enemy_economy(e);
-    produce(); do_works(); last = transport(); supply(last); drill(); research();
+    produce(); do_works(); last = transport();
+    const auto rank = [&](Priority p) { return std::find(log.order.begin(), log.order.end(), p); };
+    if (rank(kDivisions) < rank(kFront)) collect(training_places());  // the player's order also decides who takes first
+    supply(last); drill(); research();
     for (int z = 0; z < kZones; ++z) if (owns(z, player)) {
         const auto here = units_in(z);
         if (!here.empty()) zones[z].trench = std::min(3., zones[z].trench + (std::any_of(here.begin(), here.end(), [&](int i) { return units[i].mix.count(kSappers); }) ? 1 : .5));

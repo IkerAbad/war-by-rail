@@ -11,6 +11,7 @@ namespace {
 constexpr double kEps = .05;
 constexpr GoodAmount kFromOutside[2] = {{kIron, 4}, {kChem, 2}};
 bool keeps_origin(Good g) { return g >= kRecruits; }
+double replaced(Good g) { return g == kRecruits ? 1 : .6; }  // part of the weapons is saved when men fall
 bool converts(const Site& s) { return s.kind == kArmsPlant || kBuildingInfo[s.kind].recipe.in[0].good != kNoGood; }
 }  // namespace
 
@@ -154,7 +155,7 @@ Transport Game::transport() {
     auto add = [&](Priority p, int z, Good g, double q) { if (q > .01) D.push_back({p, z, g, q}); };
 
     // what each depot will hand out
-    std::vector<std::pair<int, std::array<double, 4>>> depots;   // food, ammo, recruits, rifles
+    std::vector<std::pair<int, std::array<double, kGoods>>> depots;
     for (const Unit& u : units) {
         if (u.side != player) continue;
         const int dep = T.depot_of[u.id];
@@ -162,17 +163,15 @@ Transport Game::transport() {
         const int z = site(dep)->zone;
         auto it = std::find_if(depots.begin(), depots.end(), [&](auto& x) { return x.first == z; });
         if (it == depots.end()) it = depots.insert(depots.end(), {z, {}});
-        double rec = 0, fus = 0; for (const GoodAmount& a : needs(u.mix)) { if (a.good == kRecruits) rec = a.qty; if (a.good == kRifles) fus = a.qty; }
         const double f = std::min(12., 100 - u.men) / 100;
         auto& d = it->second;
-        d[0] += food_need(u) * ((100 - u.food) / 100 + .5);
-        d[1] += ammo_need(u) * ((100 - u.ammo) / 100 + (front(u.zone) ? .45 : .15));
-        d[2] += rec * f; d[3] += fus * f * .6;
+        d[kFood] += food_need(u) * ((100 - u.food) / 100 + .5);
+        d[kAmmo] += ammo_need(u) * ((100 - u.ammo) / 100 + (front(u.zone) ? .45 : .15));
+        for (const GoodAmount& a : needs(u.mix)) if (keeps_origin(a.good)) d[a.good] += a.qty * f * replaced(a.good);
     }
-    for (auto& [z, d] : depots) { add(kFront, z, kFood, d[0] * 1.1); add(kFront, z, kAmmo, d[1] * 1.1); add(kFront, z, kRecruits, d[2] * 1.1); add(kFront, z, kRifles, d[3] * 1.1); }
+    for (auto& [z, d] : depots) for (Good g : {kFood, kAmmo, kRecruits, kRifles, kMg, kGuns, kTanks}) add(kFront, z, g, d[g] * 1.1);
     // divisions being raised
-    std::array<int, kZones> places{};
-    for (const Site& s : log.sites) if (s.kind == kTraining && works_here(s)) places[s.zone] += s.level;
+    std::array<int, kZones> places = training_places();
     for (const Raising& r : log.raising) {
         if (r.drill >= 0 || !owns(r.zone, player) || places[r.zone]-- <= 0) continue;
         for (const GoodAmount& a : r.need) add(kDivisions, r.zone, a.good, a.qty - total(r.got[a.good]));
@@ -227,13 +226,15 @@ void Game::supply(const Transport& T) {
         auto fill = [&](Good g, double cap, double& v) { if (cap) v = std::min(100., v + total(take(z, g, (100 - v) / 100 * cap)) / cap * 100); };
         fill(kFood, food_need(*u), u->food); fill(kAmmo, ammo_need(*u), u->ammo);
         if (u->men < 100 && u->food >= 20) {
-            double rec = 0, fus = 0; for (const GoodAmount& a : needs(u->mix)) { if (a.good == kRecruits) rec = a.qty; if (a.good == kRifles) fus = a.qty; }
+            const std::vector<GoodAmount> need = needs(u->mix);
             double x = std::min(12., 100 - u->men);
-            if (rec) x = std::min(x, stock(z, kRecruits) / rec * 100);
-            if (fus) x = std::min(x, stock(z, kRifles) / (fus * .6) * 100);
+            for (const GoodAmount& a : need) if (keeps_origin(a.good)) x = std::min(x, stock(z, a.good) / (a.qty * replaced(a.good)) * 100);
             if (x > 0) {
-                const Lots got = take(z, kRecruits, rec * x / 100); take(z, kRifles, fus * .6 * x / 100); u->men += x;
-                if (u->from) for (const Lot& l : got) merge((*u->from)[kRecruits], l.from, l.qty);
+                for (const GoodAmount& a : need) if (keeps_origin(a.good)) {
+                    const Lots got = take(z, a.good, a.qty * replaced(a.good) * x / 100);
+                    if (u->from) for (const Lot& l : got) merge((*u->from)[a.good], l.from, l.qty);
+                }
+                u->men += x;
             }
         }
     }
@@ -314,7 +315,7 @@ void Game::do_works() {
     std::vector<int> done;
     for (std::size_t i = 0; i < log.works.size() && int(i) < crews(); ++i) {
         Work& w = log.works[i];
-        if (!w.started) { if (stock(w.zone, kSteel) < w.steel - kEps) continue; take(w.zone, kSteel, w.steel); w.started = true; }
+        if (!w.started) { if (stock(w.zone, kSteel) < w.steel - kEps) continue; w.steel = total(take(w.zone, kSteel, w.steel)); w.started = true; }
         if (--w.left > 0) continue;
         done.push_back(w.id);
         if (w.job == Job::kBuild) add_site(w.kind, w.zone);
@@ -323,13 +324,14 @@ void Game::do_works() {
         news.push_back("Obra terminada: " + w.name + ".");
     }
     std::erase_if(log.works, [&](const Work& w) { return std::find(done.begin(), done.end(), w.id) != done.end(); });
+    log.out.resize(log.sites.size());
 }
 
 // --- raising divisions -----------------------------------------------------
 bool Game::blocked(Side s, const Mix& m) const { return std::any_of(m.begin(), m.end(), [&](auto& x) { const Tech t = kBattalionInfo[x.first].tech; return t != kNoTech && !has(s, t); }); }
 bool Game::raise(const Template& t, int z) {
     const Mix m = t.mix();
-    if (!m.n || blocked(player, m)) return false;
+    if (over || !m.n || blocked(player, m) || z < 0 || z >= kZones || !training_places()[z]) return false;
     Raising r; r.id = ++log.last_id; r.name = std::to_string(++sides[player].raised) + ".ª División"; r.design = t.name; r.mix = m; r.need = needs(m); r.zone = z; r.since = week;
     log.raising.push_back(std::move(r));
     return true;
@@ -338,21 +340,25 @@ void Game::cancel_raising(int id) {
     for (const Raising& r : log.raising) if (r.id == id) for (int g = 0; g < kGoods; ++g) for (const Lot& l : r.got[g]) put(r.zone, Good(g), l.qty, l.from);
     std::erase_if(log.raising, [&](const Raising& r) { return r.id == id; });
 }
+std::array<int, kZones> Game::training_places() const {
+    std::array<int, kZones> p{};
+    for (const Site& s : log.sites) if (s.kind == kTraining && works_here(s)) p[s.zone] += s.level;
+    return p;
+}
+// Gives the goods waiting at the training centres to the divisions being raised there.
+void Game::collect(std::array<int, kZones> places) {
+    for (Raising& r : log.raising) if (owns(r.zone, player) && places[r.zone]-- > 0 && r.drill < 0) for (const GoodAmount& a : r.need)
+        if (const double f = a.qty - total(r.got[a.good]); f > kEps) for (const Lot& l : take(r.zone, a.good, f)) merge(r.got[a.good], l.from, l.qty);
+}
 void Game::drill() {
-    std::array<int, kZones> places{};
-    for (const Site& s : log.sites) if (s.kind == kTraining && works_here(s)) places[s.zone] += s.level;
+    std::array<int, kZones> places = training_places();
+    collect(places);
     std::vector<int> gone;
     for (Raising& r : log.raising) {
         if (!owns(r.zone, player)) { gone.push_back(r.id); news.push_back("Se pierde la " + r.name + ": su centro de instrucción ha caído."); continue; }
         if (places[r.zone]-- <= 0) continue;
         if (r.drill < 0) {
-            bool complete = true;
-            for (const GoodAmount& a : r.need) {
-                const double f = a.qty - total(r.got[a.good]);
-                if (f > kEps) for (const Lot& l : take(r.zone, a.good, f)) merge(r.got[a.good], l.from, l.qty);
-                if (a.qty - total(r.got[a.good]) > .1) complete = false;
-            }
-            if (complete) { r.drill = 2; news.push_back(r.name + " ya lo tiene todo y empieza la instrucción: 2 semanas."); }
+            if (std::all_of(r.need.begin(), r.need.end(), [&](const GoodAmount& a) { return a.qty - total(r.got[a.good]) <= .1; })) { r.drill = 2; news.push_back(r.name + " ya lo tiene todo y empieza la instrucción: 2 semanas."); }
             continue;
         }
         if (r.drill > 0) r.drill--;

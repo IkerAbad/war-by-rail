@@ -1,5 +1,6 @@
 // Game state and rules. Pure C++, no graphics, deterministic: the same seed and
-// the same orders always give the same game.
+// the same orders give the same game. Between platforms std::pow may differ in the
+// last bit, so compare outcomes, not the bytes of two saves.
 #pragma once
 #include "data.hpp"
 #include <map>
@@ -90,6 +91,7 @@ struct Factor { bool good; std::string text; };
 struct Odds { double attack = 0, defence = 0, ratio = 0, chance = 0; };
 struct Battle {
     Side side; int zone; bool won; double chance; std::vector<int> attackers, defenders; long attacker_losses = 0, defender_losses = 0;
+    long attacker_wounded = 0, defender_wounded = 0;        // the part of the losses a hospital can recover
     std::vector<std::string> destroyed; int line = 0;       // line: lines left in Madrid when one falls, else 0
     std::vector<Factor> factors;
 };
@@ -147,7 +149,8 @@ public:
     Balance balance(const Forecast& f) const;
     double food_need(const Unit& u) const; double ammo_need(const Unit& u) const;
 
-    // --- player orders
+    // --- player orders. An illegal one changes nothing: move and raise return false, attack a
+    // battle without attackers and the works a null pointer. A Work* is valid until the next order.
     bool move(int unit, int z);
     Battle attack(const std::vector<int>& attackers, int z, bool keep_front);
     const Work* build(Building k, int z); const Work* upgrade(int site); const Work* repair(int site); const Work* lay_rail(int a, int b);
@@ -161,6 +164,9 @@ public:
 
 private:
     double random();
+    bool relocate(int unit, int z);
+    void collect(std::array<int, kZones> places);
+    std::array<int, kZones> training_places() const;
     Unit& add_unit(Side s, std::string name, Mix m, int z);
     double strength(const Unit& u, bool attacking, Terrain t, double trench, bool enemy_at) const;
     Battle fight(std::vector<int> attackers, int z, bool keep_front);

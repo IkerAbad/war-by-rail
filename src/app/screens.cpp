@@ -54,7 +54,7 @@ string goods(const std::array<double, kGoods>& q, bool wide = false) {
     return h.empty() ? "<p class=\"soft\">Nada.</p>" : format("<div class=\"goods{}\">{}</div>", wide ? " wide" : "", h);
 }
 string short_name(int k) {
-    static constexpr const char* n[] = {"Mina", "Química", "Granja", "Fundición", "Panificadora", "Munición", "Armas", "Reclutas", "Instrucción", "Depósito", "Hospital"};
+    static constexpr const char* n[] = {"Mina", "Química", "Granja", "Fundición", "Víveres", "Munición", "Armas", "Reclutas", "Instrucción", "Depósito", "Hospital"};
     return n[k];
 }
 string factors(const std::vector<Factor>& F) { string h; for (const Factor& f : F) h += format("<div class=\"factor {}\"><b>{}</b><span>{}</span></div>", f.good ? "good" : "bad", f.good ? "+" : "−", esc(f.text)); return h; }
@@ -227,7 +227,7 @@ string App::rml_works() const {
         const Work& w = W[std::size_t(i)]; string s;
         if (w.started) { s = "<div class=\"pips\">"; for (int j = 0; j < w.weeks; ++j) s += format("<div class=\"{}\"/>", j < w.weeks - w.left ? "on" : ""); s += "</div>" + weeks(w.left); }
         else if (g_.stock(w.zone, kSteel) >= w.steel - .05) s = "empieza esta semana";
-        else { double way = g_.stock(w.zone, kSteel); for (const Shipment& x : f_.t.sent) if (x.good == kSteel && x.why == kWorks && x.path.back() == w.zone) way += x.qty; s = way >= w.steel - .1 ? format("{} de acero en camino", n0(w.steel)) : format("falta acero: {}", n0(w.steel)); }
+        else { double way = g_.stock(w.zone, kSteel); for (const Shipment& x : f_.t.sent) if (x.good == kSteel && x.why == kWorks && x.path.back() == w.zone) way += x.qty; s = way >= w.steel - .1 ? string("acero en camino") : format("falta acero: {}", n0(w.steel)); }
         h += format("<div class=\"crew\" tip=\"{}\"><b>{}</b><span>{}</span><button class=\"no\" a=\"cancel {}\"><i class=\"ic\">x</i></button></div>", esc(w.name), esc(w.name), s, w.id);
     }
     if (int(W.size()) > crews) h += format("<div class=\"crew free\"><b>+{} en espera</b><button class=\"no\" a=\"cancel {}\"><i class=\"ic\">x</i></button></div>", W.size() - std::size_t(crews), W.back().id);
@@ -405,7 +405,7 @@ void App::show_end() {
     open_dialog(format("<h1>{}</h1><p>{}</p><p>Semana {}. {} puntos tuyos y {} del enemigo. Tienes {} y {}.</p><div class=\"actions\">{}{}</div>", g_.over->winner == g_.player ? "Has ganado" : "Has perdido", g_.over->text, g_.week, g_.points(g_.player), g_.points(other(g_.player)), plural(long(g_.log.sites.size()), "edificio", "edificios"), plural(rails, "tramo de vía", "tramos de vía"), button("menu", "Jugar otra vez", "b main"), button("close", "Ver el mapa")));
 }
 void App::show_unit(int id) {
-    const int i = g_.unit_index(id); if (i < 0) return;
+    const int i = g_.unit_index(id); if (i < 0 || g_.units[i].side != g_.player) return;
     const Unit& u = g_.units[i]; const MixStats d = stats(u.mix); string mix; for (auto [b, c] : u.mix) mix += (mix.empty() ? "" : ", ") + format("{} de {}", c, lower(kBattalionInfo[b].name));
     string h = format("<h2>{}</h2><p class=\"soft\">En {}. {}. Ataque {}, defensa {}.</p>{}<h3>De dónde viene</h3>", esc(u.name), zname(u.zone), mix, n0(d.attack), n0(d.defence), gauges(u));
     if (!u.from) h += "<p>Ya existía al empezar o llegó de fuera del mapa.</p>";
@@ -421,6 +421,6 @@ void App::show_unit(int id) {
         h += "</div>";
     }
     h += "<h3>Historia</h3>"; for (const Event& e : u.history) h += format("<div class=\"past\"><b>Semana {}</b> {}</div>", e.week, esc(e.text));
-    open_dialog(h + "<div class=\"actions\">" + (u.side == g_.player ? button(format("gotroops {}", u.zone), "Ver en el mapa", "b main") : "") + button("close", "Cerrar") + "</div>", true);
+    open_dialog(h + "<div class=\"actions\">" + button(format("gotroops {}", u.zone), "Ver en el mapa", "b main") + button("close", "Cerrar") + "</div>", true);
 }
 }  // namespace syl

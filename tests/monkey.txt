@@ -1,0 +1,10 @@
+# 3000 random clicks on each side; fails on any warning or crash
+wait 100
+click [a="new"]
+monkey 3000 11
+act close
+act menu
+act side 1
+act new
+act new
+monkey 3000 12

@@ -58,7 +58,7 @@ int main(int argc, char** argv) {
     SDL_SetWindowMinimumSize(window, 1100, 680);
     SDL_GLContext gl = SDL_GL_CreateContext(window);
     if (!gl || !SDL_GL_MakeCurrent(window, gl)) return fail("Tu tarjeta gráfica no ofrece OpenGL 3.3. Prueba a actualizar el controlador.");
-    SDL_GL_SetSwapInterval(1);
+    const bool vsync = SDL_GL_SetSwapInterval(1);
     if (!RmlGL3::Initialize()) return fail("No se ha podido cargar OpenGL.");
     if (save_file.empty()) { char* p = SDL_GetPrefPath(nullptr, "Sierra y Llano"); save_file = std::string(p ? p : "") + "partida.sav"; SDL_free(p); }
 
@@ -103,7 +103,11 @@ int main(int argc, char** argv) {
 #ifdef SYL_DEV
                 if (!dev.step(system.problems)) { code = dev.code; break; }
 #endif
-                app.update(double(SDL_GetTicksNS()) / 1e9);
+                double now = double(SDL_GetTicksNS()) / 1e9;
+#ifdef SYL_DEV
+                now += dev.skew();
+#endif
+                app.update(now);
                 ctx->Update();
                 if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED) { SDL_Delay(50); continue; }
                 renderer.Clear(); renderer.BeginFrame(); ctx->Render(); renderer.EndFrame();
@@ -111,6 +115,7 @@ int main(int argc, char** argv) {
                 dev.after_render();
 #endif
                 SDL_GL_SwapWindow(window);
+                if (!vsync) SDL_Delay(12);
                 dirty = ctx->GetNextUpdateDelay() <= 0;
 #ifdef SYL_DEV
                 dirty = dirty || dev.active();

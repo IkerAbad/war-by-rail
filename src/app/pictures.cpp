@@ -114,17 +114,6 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
     if (zone_ >= 0) { c.line(shape[zone_], 5 * u, {kInk}, true); c.line(shape[zone_], 2.6f * u, {kAmber}, true); }
     if (from_ >= 0) c.ring(S(M.zones[from_].pos), 30 * u, 5 * u, {kAmber});
 
-    // how full each rail is
-    if (supply && tool_ < 0) for (std::size_t e = 0; e < M.edges.size(); ++e) {
-        const EdgeInfo& i = M.edges[e];
-        if (f_.t.used[e] < .5 || !g_.owns(i.a, me) || !g_.owns(i.b, me)) continue;
-        const Vec a = S(M.zones[i.a].pos), b = S(M.zones[i.b].pos), d = b - a; const float l = std::hypot(d.x, d.y);
-        Vec m = (a + b) * .5f;
-        if (l < 130 * u) { Vec n{-d.y / l, d.x / l}; if (n.y < 0) n = n * -1; m = m + n * (24 * u); }
-        const std::string t = rounded(f_.t.used[e]) + "/" + rounded(f_.capacity[e]); const float w = (15 + float(t.size()) * 7) * u;
-        c.box(m.x - w / 2, m.y - 11 * u, w, 22 * u, 11 * u, {f_.t.stuck[e] > 0 ? kRed : f_.t.used[e] / f_.capacity[e] > .75 ? 0xa86c00 : 0x24513f});
-        c.text(t, {m.x, m.y + 5 * u}, 14.5f * u, 700, {0xffffff});
-    }
     c.layer();
 
     for (int z = 0; z < kZones; ++z) {
@@ -166,6 +155,32 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
         c.text(i.name, {p.x - (i.key == "cas" ? 24 * u : 0), p.y + 32 * u}, fs, 600 + 100 * big, {0x1a2430}, Align::kCentre, {kPaper, .95f}, 2.1f * u);
         if (z == kMadrid && g_.madrid_lines < 3) for (int j = 0; j < 3; ++j) c.box(p.x + (float(j) * 20 - 28) * u, p.y - 66 * u, 16 * u, 7 * u, 3 * u, {j < g_.madrid_lines ? kGreen : kRed});
         if (tool_ >= 0 && tool_ < kBuildings && own && i.site != kNoGood && kBuildingInfo[tool_].site == i.site) { c.circle({p.x + 40 * u, p.y - 34 * u}, 11 * u, {0xffffff}); c.circle({p.x + 40 * u, p.y - 34 * u}, 9 * u, {kGoodInfo[i.site].color}); }
+    }
+    // how full each rail is: the number goes where it covers no name, no building and no other number
+    if (supply && tool_ < 0) {
+        c.layer();
+        struct Rect { float x0, y0, x1, y1; }; std::vector<Rect> busy;
+        for (int z = 0; z < kZones; ++z) {
+            const ZoneInfo& i = M.zones[z]; const Vec p = S(i.pos); const float lw = float(i.name.size()) * (i.value >= 3 ? 5.f : 4.2f) * u;
+            busy.push_back({p.x - lw, p.y + 14 * u, p.x + lw, p.y + 50 * u});
+            int n = 0; for (const Site& s : g_.log.sites) n += s.zone == z && g_.owns(z, me);
+            const float iw = (n > 4 ? float((n + 1) / 2) : float(std::max(n, 1))) * 16 * u; if (n || !g_.owns(z, me)) busy.push_back({p.x - iw, p.y - (n > 4 ? 48 : 32) * u, p.x + iw, p.y + (n > 4 ? 16 : 4) * u});
+        }
+        for (std::size_t e = 0; e < M.edges.size(); ++e) {
+            const EdgeInfo& i = M.edges[e];
+            if (f_.t.used[e] < .5 || !g_.owns(i.a, me) || !g_.owns(i.b, me)) continue;
+            const Vec a = S(M.zones[i.a].pos), b = S(M.zones[i.b].pos), d = b - a; const float l = std::max(1.f, std::hypot(d.x, d.y)); const Vec n{-d.y / l, d.x / l};
+            const std::string t = rounded(f_.t.used[e]) + "/" + rounded(f_.capacity[e]); const float w = (15 + float(t.size()) * 7) * u;
+            Vec best = (a + b) * .5f; float cost = 1e9f;
+            for (float side : {0.f, -24.f, 24.f, -40.f, 40.f}) for (float at : {.5f, .4f, .6f, .3f, .7f}) {
+                const Vec m = a + d * at + n * (side * u); float q = std::abs(side) * u * 4 + std::abs(at - .5f) * 60 * u;
+                for (const Rect& r : busy) q += 12 * std::max(0.f, std::min(r.x1, m.x + w / 2) - std::max(r.x0, m.x - w / 2)) * std::max(0.f, std::min(r.y1, m.y + 11 * u) - std::max(r.y0, m.y - 11 * u)) / u;
+                if (q < cost) cost = q, best = m;
+            }
+            busy.push_back({best.x - w / 2, best.y - 11 * u, best.x + w / 2, best.y + 11 * u});
+            c.box(best.x - w / 2, best.y - 11 * u, w, 22 * u, 11 * u, {f_.t.stuck[e] > 0 ? kRed : f_.t.used[e] / f_.capacity[e] > .75 ? 0xa86c00 : 0x24513f});
+            c.text(t, {best.x, best.y + 5 * u}, 14.5f * u, 700, {0xffffff});
+        }
     }
     draw_trains(c);
 }

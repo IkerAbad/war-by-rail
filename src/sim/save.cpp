@@ -1,7 +1,10 @@
 // Saved games: a compact binary format. The same function reads and writes, so
 // the two sides cannot drift apart. Bump kVersion whenever the layout changes.
 #include "game.hpp"
+#include <algorithm>
+#include <cmath>
 #include <cstring>
+#include <exception>
 #include <type_traits>
 
 namespace syl {
@@ -16,7 +19,9 @@ struct Archive {
         std::memcpy(p, in.data(), n); in.remove_prefix(n);
     }
 };
-template <class T> requires(std::is_arithmetic_v<T> || std::is_enum_v<T>) void io(Archive& a, T& v) { a.raw(&v, sizeof v); }
+void io(Archive& a, bool& v) { std::uint8_t b = v; a.raw(&b, 1); if (b > 1) a.ok = false; v = b == 1; }
+template <class T> requires(std::is_floating_point_v<T>) void io(Archive& a, T& v) { a.raw(&v, sizeof v); if (!std::isfinite(v) || std::abs(v) > 1e7) { a.ok = false; v = 0; } }
+template <class T> requires((std::is_integral_v<T> && !std::is_same_v<T, bool>) || std::is_enum_v<T>) void io(Archive& a, T& v) { a.raw(&v, sizeof v); }
 template <class A, class B> void io(Archive& a, std::pair<A, B>& v);
 template <class T, std::size_t N> void io(Archive& a, std::array<T, N>& v);
 template <class T> void io(Archive& a, std::vector<T>& v);
@@ -24,7 +29,7 @@ template <class T> void io(Archive& a, std::optional<T>& v);
 
 template <class C> std::uint32_t length(Archive& a, C& v) {
     std::uint32_t n = std::uint32_t(v.size()); io(a, n);
-    if (!a.out && n > a.in.size()) { a.ok = false; n = 0; }  // every item takes at least a byte
+    if (!a.out && (n > a.in.size() || n > 5000)) { a.ok = false; n = 0; }  // no list or text of a real game is that long
     return n;
 }
 void io(Archive& a, std::string& v) { const auto n = length(a, v); if (!a.out) v.resize(n); a.raw(v.data(), n); }
@@ -59,6 +64,34 @@ void io(Archive& a, Game& g) {
     io(a, g.week); io(a, g.difficulty); io(a, g.last_unit); io(a, g.enemy_cap); io(a, g.player); io(a, g.rng); io(a, g.madrid_lines); io(a, g.madrid_week);
     io(a, g.units); io(a, g.zones); io(a, g.sides); io(a, g.log); io(a, g.over); io(a, g.tutorial);
 }
+
+// Everything in a file that is later used as an index or a loop bound.
+bool valid(const Game& g) {
+    const int E = int(map().edges.size());
+    auto in = [](auto v, int lo, int hi) { return int(v) >= lo && int(v) < hi; };
+    auto each = [](const auto& c, auto ok) { return std::all_of(c.begin(), c.end(), ok); };
+    auto zone = [&](int z) { return in(z, 0, kZones); };
+    auto good = [&](Good k) { return in(k, 0, kGoods); };
+    auto origin = [&](Origin o) { return o >= -kZones && o <= g.log.last_id; };
+    auto lots = [&](const auto& a) { return each(a, [&](const Lots& l) { return each(l, [&](const Lot& x) { return origin(x.from) && x.qty >= 0; }); }); };
+    auto mix = [&](const Mix& m) { return m.n > 0 && each(m, [&](auto& x) { return in(x.first, 0, kBattalions) && in(x.second, 1, 100); }); };
+    auto slot = [&](Battalion b) { return in(b, -1, kBattalions); };
+    if (!in(g.week, 1, kWeeks + 1) || !in(g.difficulty, 0, 3) || !in(g.player, 0, 2) || !in(g.madrid_lines, 0, 4) || !in(g.madrid_week, 0, kWeeks + 1)) return false;
+    if (g.zones.size() != kZones || g.log.stock.size() != kZones || int(g.log.rail.size()) != E || g.log.out.size() != g.log.sites.size() || g.units.size() > 500) return false;
+    if (!each(g.zones, [&](const Zone& z) { return in(z.owner, 0, 2) && z.trench >= 0 && z.trench <= 5; }) || !each(g.log.rail, [&](int n) { return in(n, 0, 5); }) || !each(g.log.stock, lots)) return false;
+    if (!each(g.units, [&](const Unit& u) { return in(u.side, 0, 2) && zone(u.zone) && mix(u.mix) && (!u.from || lots(*u.from)); })) return false;
+    for (const SideState& s : g.sides) {
+        if (s.designs.empty() || s.designs.size() > 200 || s.researching.size() > 2 || s.works < 0 || s.works > 1000) return false;
+        if (!each(s.workshops, [&](int n) { return in(n, 0, 1000); }) || !each(s.researching, [&](Tech t) { return in(t, 0, kTechs); }) || !each(s.forming, [&](const EnemyForming& f) { return mix(f.mix); })) return false;
+        if (!each(s.designs, [&](const Template& t) { return !t.regiments.empty() && t.regiments.size() <= 3 && each(t.regiments, [&](auto& r) { return each(r, slot); }) && each(t.support, slot); })) return false;
+    }
+    if (!each(g.log.sites, [&](const Site& s) { return zone(s.zone) && in(s.kind, 0, kBuildings) && in(s.level, 1, 4) && in(s.product, -1, kGoods) && (s.kind != kArmsPlant || in(s.product, kRifles, kGoods)); })) return false;
+    if (!each(g.log.out, [&](const Output& o) { return in(o.good, -1, kGoods) && in(o.missing, -1, kGoods); })) return false;
+    if (!each(g.log.works, [&](const Work& w) { return zone(w.zone) && in(w.job, 0, 4) && in(w.weeks, 1, 20) && in(w.left, 0, 21) && w.steel >= 0 && (w.job != Job::kBuild || in(w.kind, 0, kBuildings)) && (w.job != Job::kRail || in(w.target, 0, E)); })) return false;
+    if (!each(g.log.raising, [&](const Raising& r) { return zone(r.zone) && mix(r.mix) && in(r.drill, -1, 10) && lots(r.got) && each(r.need, [&](const GoodAmount& a) { return good(a.good) && a.qty > 0; }); })) return false;
+    auto order = g.log.order; std::sort(order.begin(), order.end());
+    return order == std::array{kFront, kDivisions, kIndustry} && (!g.over || in(g.over->winner, 0, 2));
+}
 }  // namespace
 
 std::string save(const Game& g) {
@@ -66,16 +99,13 @@ std::string save(const Game& g) {
     std::uint32_t m = kMagic, v = kVersion; io(a, m); io(a, v); io(a, const_cast<Game&>(g));
     return s;
 }
-bool load(Game& g, std::string_view bytes) {
+bool load(Game& g, std::string_view bytes) try {
     Archive a; a.in = bytes; std::uint32_t m = 0, v = 0; io(a, m); io(a, v);
     if (m != kMagic || v != kVersion) return false;
     Game n; io(a, n);
-    const std::size_t E = map().edges.size();
-    if (!a.ok || !a.in.empty() || n.zones.size() != kZones || n.log.stock.size() != kZones || n.log.rail.size() != E || n.difficulty < 0 || n.difficulty > 2) return false;
-    for (const Unit& u : n.units) if (u.zone < 0 || u.zone >= kZones) return false;
-    for (const Site& s : n.log.sites) if (s.zone < 0 || s.zone >= kZones || s.kind < 0 || s.kind >= kBuildings) return false;
-    n.last.used.assign(E, 0); n.last.stuck.assign(E, 0);
+    if (!a.ok || !a.in.empty() || !valid(n)) return false;
+    n.last.used.assign(map().edges.size(), 0); n.last.stuck.assign(map().edges.size(), 0);
     g = std::move(n);
     return true;
-}
+} catch (const std::exception&) { return false; }
 }  // namespace syl

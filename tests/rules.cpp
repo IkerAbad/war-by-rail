@@ -178,6 +178,9 @@ static void raising_needs_own_ground() {
     CHECK(!g.owns(Z("tol"), kRepublic));
     CHECK(!g.raise(g.sides[kRepublic].designs[0], Z("tol")));      // enemy town
     CHECK(save(g) == s);
+    CHECK(g.owns(Z("val"), kRepublic));
+    CHECK(!g.raise(g.sides[kRepublic].designs[0], Z("val")));      // no training centre there
+    CHECK(save(g) == s);
 }
 
 static void a_zone_holds_four() {
@@ -203,6 +206,7 @@ static void madrid_has_three_lines() {
     Unit u; u.id = ++g.last_unit; u.side = kNational; u.mix.add(kInfantry, 6); u.zone = from; u.men = 100; u.ammo = 100; g.units.push_back(u);
     for (int lines = 2; lines >= 0; --lines) {
         CHECK(!g.over); CHECK(g.owns(mad, kRepublic));
+        g.units[g.unit_index(u.id)].ready = true;                  // as in a new week
         const Battle b = g.attack({g.unit_index(u.id)}, mad, false);
         CHECK(b.won); CHECK(g.madrid_lines == lines); CHECK(b.line == lines);
     }
@@ -288,6 +292,11 @@ static void illegal_attacks_change_nothing() {
     { Game h = g; h.attack({unit_at("car")}, Z("mad"), false); CHECK(save(h) == save(g)); }                                            // own zone
     { Game h = g; const int i = unit_at("car"); h.units[i].ready = false; const std::string s = save(h);                               // already acted
       h.attack({i}, Z("bru"), false); CHECK(save(h) == s); }
+    { Game h = g; const std::string s = save(h); h.attack({}, Z("bru"), false); h.attack({-1}, Z("bru"), false); h.attack({999}, Z("bru"), false);
+      CHECK(save(h) == s); }
+    { Game h = g; const std::string s = save(h); CHECK(!h.move(-1, Z("mad"))); CHECK(!h.move(999, Z("mad")));
+      for (std::size_t i = 0; i < h.units.size(); ++i) if (h.units[i].side != h.player) for (int z : h.reach(h.units[i])) CHECK(!h.move(int(i), z));
+      CHECK(save(h) == s); }
 }
 
 static void load_rejects_impossible_values() {

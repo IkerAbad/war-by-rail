@@ -1,0 +1,27 @@
+name: build
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: sudo apt-get update && sudo apt-get install -y ninja-build g++-mingw-w64-x86-64-posix xvfb libgl1-mesa-dev libglx-dev libegl1-mesa-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev libxkbcommon-dev
+      - name: Rules, with memory checks
+        run: |
+          cmake -S . -B build-rules -G Ninja -DSYL_GAME=OFF -DSYL_SANITIZE=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          cmake --build build-rules && ctest --test-dir build-rules --output-on-failure
+      - uses: actions/cache@v4
+        with: { path: ext, key: "ext-${{ hashFiles('tools/fetch.sh', 'tools/deps.sh', 'cmake/mingw.cmake') }}" }
+      - name: Libraries
+        run: tools/fetch.sh && { [ -f ext/linux/lib/libSDL3.a ] || tools/deps.sh linux; } && { [ -f ext/win/lib/libSDL3.a ] || tools/deps.sh win; }
+      - name: Random play in a virtual screen
+        run: |
+          cmake -S . -B build-dev -G Ninja -DSYL_DEV=ON && cmake --build build-dev --target game
+          tools/run.sh build-dev/game tests/monkey.txt
+      - name: Windows
+        run: cmake -S . -B build-win -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/mingw.cmake && cmake --build build-win --target game
+      - uses: actions/upload-artifact@v4
+        with: { name: Sierra-y-Llano-windows, path: "build-win/*.exe" }
