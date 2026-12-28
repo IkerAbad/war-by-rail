@@ -18,6 +18,7 @@ using namespace syl;
 struct Cfg {
     bool fight = true, build = true, upgrade = true, repair = true, rail = true, raise = true, research = true, products = true;
     bool only_farm_ammo = false;
+    bool alltech = false;          // start with the whole tree, to value late content on its own
     unsigned no_building = 0;      // bitmask of Building
     unsigned no_branch = 0;        // bitmask of branches 0..3
     int first_branch = -1;         // research this branch first
@@ -36,6 +37,7 @@ static Cfg parse(const std::string& v) {
         if (t == "idle") c.fight = c.build = c.upgrade = c.repair = c.rail = c.raise = c.research = c.products = false;
         else if (t == "passive") c.build = c.upgrade = c.repair = c.rail = c.raise = c.research = c.products = false;
         else if (t == "sensible") {}
+        else if (t == "alltech") c.alltech = true;
         else if (t == "farmammo") { c.only_farm_ammo = true; c.rail = c.raise = c.research = c.repair = c.products = false; }
         else if (t == "columns") { c.design = 2; c.max_raising = 4; }
         else if (t == "artillery") c.design = 1;
@@ -161,6 +163,7 @@ struct Res { bool win = false; int weeks = 0, rep = 0, raised = 0; std::vector<i
 // hook(g) runs before each player turn
 template <class H> static Res play(Side s, int d, int i, const Cfg& cfg, H hook) {
     Game g(s, d, seed_of(i)); Bot b{cfg, seed_of(i) * 7u + 11u}; Res R; const int n0 = g.sides[s].raised;
+    if (cfg.alltech) for (int t = 0; t < kPlayerTechs; ++t) g.sides[s].tech[t] = true;
     while (!g.over) {
         hook(g); R.pts.push_back(g.points(kRepublic));
         b.turn(g);

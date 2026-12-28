@@ -150,14 +150,14 @@ string App::rml_site(const Site& s) const {
     if (s.broken) t = "<span class=\"bad\">Dañado: no funciona</span>";
     else if (s.kind == kDepot) t = format("Atiende a {} de {} divisiones", std::count_if(f_.t.depot_of.begin(), f_.t.depot_of.end(), [&](auto& x) { return x.second == s.id; }), 5 * s.level);
     else if (s.kind == kTraining) t = plural(s.level, "división", "divisiones") + " a la vez";
-    else if (s.kind == kArrivals) t = "Trae 4 de hierro y 2 de químicos por semana";
+    else if (s.kind == kArrivals) t = "Trae 4 de hierro, 2 de químicos y 1 de acero por semana";
     else if (o.good != kNoGood) t = format("Hará <b>{}</b> de {} {}", amount(o.good, o.qty), amount(o.good, o.max), o.good <= kFood ? "de " + lower(kGoodInfo[o.good].name) : string(kGoodInfo[o.good].unit));
     if (o.missing != kNoGood) t += format(" <span class=\"bad\">Le falta {}</span>", lower(kGoodInfo[o.missing].name));
     if (o.full) t += " <span class=\"bad\">Parado: almacén lleno, nadie se lo lleva</span>";
     string h = format("<div class=\"site\"><div class=\"tile\" style=\"background-color: {};\">{}</div><div class=\"body\"><h4>{}{}</h4><p>{}</p>", hex(s.broken ? 0x8b8b85 : site_color(s.kind, s.product)), ic(site_icon(s.kind), 0xffffff), i.name, i.fixed ? "" : format(" <small>nivel {}</small>", s.level), t);
     if (s.kind == kArmsPlant) {
-        h += "<div class=\"choose\">";
-        for (Good g : {kRifles, kMg, kGuns, kTanks}) if (g != kTanks || g_.mine(kTankTech)) h += format("<button a=\"product {} {}\" class=\"{}\">{}<span>{}</span></button>", s.id, int(g), s.product == g ? "on" : "", ic(good_icon(g), s.product == g ? 0xffffff : kGoodInfo[g].color), kGoodInfo[g].name);
+        h += format("<div class=\"choose\"><button a=\"product {} -1\" class=\"wide {}\" tip=\"Fabrica lo que más retrasa a las divisiones que has encargado\">Automático: lo que más falte</button>", s.id, s.automatic ? "on" : "");
+        for (Good g : {kRifles, kMg, kGuns, kTanks}) if (g != kTanks || g_.mine(kTankTech)) h += format("<button a=\"product {} {}\" class=\"{}\">{}<span>{}</span></button>", s.id, int(g), !s.automatic && s.product == g ? "on" : "", ic(good_icon(g), !s.automatic && s.product == g ? 0xffffff : kGoodInfo[g].color), kGoodInfo[g].name);
         h += "</div>";
     }
     const Work* w = nullptr; for (const Work& x : g_.log.works) if ((x.job == Job::kUpgrade || x.job == Job::kRepair) && x.target == s.id) w = &x;

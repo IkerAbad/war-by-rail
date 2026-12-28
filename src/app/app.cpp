@@ -196,7 +196,7 @@ void App::act(const std::string& v, const std::string& a) {
     if (v == "repair") return done(g_.repair(n));
     if (v == "rail") { if (n < 0 || n >= int(map().edges.size())) return; return done(g_.lay_rail(map().edges[n].a, map().edges[n].b)); }
     if (v == "cancel") { g_.cancel_work(n); autosave(); return refresh(); }
-    if (v == "product") { g_.set_product(n, Good(second_int(a))); autosave(); return refresh(); }
+    if (v == "product") { if (const int p = second_int(a); p < 0) g_.set_automatic(n); else g_.set_product(n, Good(p)); autosave(); return refresh(); }
     if (v == "first") { if (n > 0 && n < 3) std::swap(g_.log.order[n - 1], g_.log.order[n]); autosave(); return refresh(); }
     if (v == "mark") { if (!marked_.erase(n)) marked_.insert(n); return refresh(); }
     if (v == "attack") return begin_attack(n, {});

@@ -88,7 +88,7 @@ bool Game::relocate(int i, int z) {
 }
 
 double Game::strength(const Unit& u, bool attacking, Terrain ter, double trench, bool enemy_at) const {
-    static constexpr double kVsRepublic[3] = {.73, .83, .95}, kVsNational[3] = {.68, .85, .97};
+    static constexpr double kVsRepublic[3] = {.73, .79, .95}, kVsNational[3] = {.68, .81, .97};
     double s = 0;
     for (auto [b, c] : u.mix) {
         double v = (attacking ? kBattalionInfo[b].attack : kBattalionInfo[b].defence) * c;

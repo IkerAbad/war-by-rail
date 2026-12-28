@@ -43,7 +43,7 @@ Game::Game(Side p, int dif, std::uint32_t seed) : difficulty(dif), player(p), rn
     log.stock.resize(kZones); log.rail.assign(M.edges.size(), 0);
     struct S { const char* z; Building k; int n = 1; };
     struct K { const char* z; std::vector<GoodAmount> g; };
-    const std::vector<S> sr{{"bui", kMine}, {"ara", kChemPlant}, {"alc", kFarm}, {"gua", kFarm}, {"mad", kFoundry}, {"alc", kBakery, 2}, {"mad", kArmsPlant}, {"mad", kAmmoPlant}, {"mad", kOffice}, {"mad", kTraining}, {"mad", kDepot, 2}, {"gua", kDepot}, {"ara", kDepot}, {"tar", kArrivals}};
+    const std::vector<S> sr{{"bui", kMine}, {"ara", kChemPlant}, {"alc", kFarm}, {"gua", kFarm}, {"mad", kFoundry}, {"alc", kBakery, 2}, {"mad", kArmsPlant}, {"mad", kAmmoPlant}, {"mad", kOffice}, {"mad", kTraining}, {"mad", kDepot}, {"gua", kDepot}, {"ara", kDepot}, {"tar", kArrivals}};
     const std::vector<S> sn{{"smv", kMine}, {"tol", kChemPlant}, {"tal", kFarm}, {"tor", kFarm}, {"tor", kFoundry}, {"tor", kBakery, 2}, {"tol", kAmmoPlant}, {"tol", kArmsPlant}, {"tal", kOffice}, {"tor", kTraining}, {"nvc", kDepot, 2}, {"seg", kDepot}, {"sig", kDepot}, {"tal", kArrivals}};
     using Pair = std::pair<const char*, const char*>;
     const std::vector<Pair> vr{{"bui", "col"}, {"col", "mad"}, {"mad", "val"}, {"val", "alc"}, {"alc", "gua"}, {"val", "arg"}, {"arg", "tar"}, {"arg", "chi"}, {"chi", "ara"}};
@@ -54,6 +54,7 @@ Game::Game(Side p, int dif, std::uint32_t seed) : difficulty(dif), player(p), rn
     for (const S& s : r ? sr : sn) add_site(s.k, Z(s.z), s.n);
     for (const Pair& v : r ? vr : vn) log.rail[M.edge(Z(v.first), Z(v.second))]++;
     for (const K& k : r ? kr : kn) for (const GoodAmount& a : k.g) put(Z(k.z), a.good, a.qty);
+    choose_products();
     log.out.resize(log.sites.size());
     last.used.assign(M.edges.size(), 0); last.stuck.assign(M.edges.size(), 0);
     enemy_cap = int(std::count_if(units.begin(), units.end(), [&](const Unit& u) { return u.side != p; })) + std::array{1, 3, 6}[dif];
@@ -266,7 +267,7 @@ void Game::end_week() {
     }
     if (madrid_lines < 3 && week - madrid_week >= 2) { madrid_lines++; madrid_week = week; }
     ++week;
-    arrivals();
+    arrivals(); choose_products();
     if (week > kWeeks) finish();
     else if (points(player) < 12) over = Verdict{e, "Tu frente se ha hundido: ya no te quedan zonas con las que rehacerte."};
 }

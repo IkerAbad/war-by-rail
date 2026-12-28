@@ -9,10 +9,10 @@
 
 namespace syl {
 namespace {
-constexpr std::uint32_t kMagic = 0x314C5953, kVersion = 1;  // "SYL1"
+constexpr std::uint32_t kMagic = 0x314C5953, kVersion = 2;  // "SYL1"; 2: automatic arms plants
 
 struct Archive {
-    std::string* out = nullptr; std::string_view in; bool ok = true;
+    std::string* out = nullptr; std::string_view in; bool ok = true; std::uint32_t version = kVersion;
     void raw(void* p, std::size_t n) {
         if (out) { out->append(static_cast<const char*>(p), n); return; }
         if (in.size() < n) { ok = false; std::memset(p, 0, n); return; }
@@ -48,7 +48,7 @@ void io(Archive& a, SideState& v) {
     io(a, v.stock); io(a, v.recruits); io(a, v.workshops); io(a, v.works); io(a, v.tech); io(a, v.progress); io(a, v.researching); io(a, v.designs); io(a, v.forming); io(a, v.raised);
     std::int64_t l = v.losses; io(a, l); v.losses = long(l);
 }
-void io(Archive& a, Site& v) { io(a, v.id); io(a, v.kind); io(a, v.zone); io(a, v.level); io(a, v.product); io(a, v.broken); io(a, v.made); }
+void io(Archive& a, Site& v) { io(a, v.id); io(a, v.kind); io(a, v.zone); io(a, v.level); io(a, v.product); io(a, v.broken); io(a, v.made); if (a.version >= 2) io(a, v.automatic); }
 void io(Archive& a, Output& v) { io(a, v.good); io(a, v.qty); io(a, v.max); io(a, v.missing); io(a, v.full); io(a, v.active); }
 void io(Archive& a, Work& v) { io(a, v.id); io(a, v.job); io(a, v.kind); io(a, v.target); io(a, v.zone); io(a, v.steel); io(a, v.weeks); io(a, v.left); io(a, v.started); io(a, v.name); }
 void io(Archive& a, Raising& v) { io(a, v.id); io(a, v.name); io(a, v.design); io(a, v.mix); io(a, v.need); io(a, v.got); io(a, v.drill); io(a, v.zone); io(a, v.since); }
@@ -101,7 +101,8 @@ std::string save(const Game& g) {
 }
 bool load(Game& g, std::string_view bytes) try {
     Archive a; a.in = bytes; std::uint32_t m = 0, v = 0; io(a, m); io(a, v);
-    if (m != kMagic || v != kVersion) return false;
+    if (m != kMagic || v < 1 || v > kVersion) return false;
+    a.version = v;
     Game n; io(a, n);
     if (!a.ok || !a.in.empty() || !valid(n)) return false;
     n.last.used.assign(map().edges.size(), 0); n.last.stuck.assign(map().edges.size(), 0);

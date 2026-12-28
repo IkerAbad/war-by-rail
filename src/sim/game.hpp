@@ -59,7 +59,8 @@ struct SideState {
     std::vector<Template> designs; std::vector<EnemyForming> forming; int raised = 0; long losses = 0;
 };
 
-struct Site { int id = 0; Building kind{}; int zone = 0, level = 1; Good product = kNoGood; bool broken = false; double made = 0; };
+struct Site { int id = 0; Building kind{}; int zone = 0, level = 1; Good product = kNoGood; bool broken = false; double made = 0;
+              bool automatic = false; };                    // an arms plant that chooses what to make
 struct Output { Good good = kNoGood; double qty = 0, max = 0; Good missing = kNoGood; bool full = false; bool active = false; };
 
 enum class Job : std::int8_t { kBuild, kUpgrade, kRepair, kRail };
@@ -156,7 +157,7 @@ public:
     const Work* build(Building k, int z); const Work* upgrade(int site); const Work* repair(int site); const Work* lay_rail(int a, int b);
     void cancel_work(int id);
     bool raise(const Template& t, int z); void cancel_raising(int id);
-    void set_product(int site, Good g);
+    void set_product(int site, Good g); void set_automatic(int site);
     void end_week();
 
     // --- shared with the tests and the AI
@@ -165,6 +166,7 @@ public:
 private:
     double random();
     bool relocate(int unit, int z);
+    void choose_products();
     void collect(std::array<int, kZones> places);
     std::array<int, kZones> training_places() const;
     Unit& add_unit(Side s, std::string name, Mix m, int z);

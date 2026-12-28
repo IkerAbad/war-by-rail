@@ -9,7 +9,7 @@ namespace syl {
 
 namespace {
 constexpr double kEps = .05;
-constexpr GoodAmount kFromOutside[2] = {{kIron, 4}, {kChem, 2}};
+constexpr GoodAmount kFromOutside[3] = {{kIron, 4}, {kChem, 2}, {kSteel, 1}};  // the steel lets you repair after losing the only foundry
 bool keeps_origin(Good g) { return g >= kRecruits; }
 double replaced(Good g) { return g == kRecruits ? 1 : .6; }  // part of the weapons is saved when men fall
 bool converts(const Site& s) { return s.kind == kArmsPlant || kBuildingInfo[s.kind].recipe.in[0].good != kNoGood; }
@@ -39,7 +39,7 @@ Lots Game::take(int z, Good g, double q) {
 // --- buildings -------------------------------------------------------------
 Site& Game::add_site(Building k, int z, int level) {
     Site s; s.id = ++log.last_id; s.kind = k; s.zone = z; s.level = level;
-    if (k == kArmsPlant) s.product = kRifles;
+    if (k == kArmsPlant) s.product = kRifles, s.automatic = true;
     log.sites.push_back(s);
     return log.sites.back();
 }
@@ -303,7 +303,23 @@ void Game::cancel_work(int id) {
 }
 void Game::set_product(int id, Good g) {
     Site* s = site(id);
-    if (s && s->kind == kArmsPlant && g >= kRifles && g <= kTanks && (g != kTanks || mine(kTankTech))) s->product = g;
+    if (s && s->kind == kArmsPlant && g >= kRifles && g <= kTanks && (g != kTanks || mine(kTankTech))) s->product = g, s->automatic = false;
+}
+void Game::set_automatic(int id) { if (Site* s = site(id); s && s->kind == kArmsPlant) { s->automatic = true; choose_products(); } }
+// Automatic arms plants make what will hold back the divisions being raised for longest;
+// with nothing ordered, whatever there is least of compared with a standard division.
+void Game::choose_products() {
+    constexpr Good arms[] = {kRifles, kMg, kGuns, kTanks};
+    std::array<double, kGoods> lack{}; bool ordered = false;
+    for (const Raising& r : log.raising) if (r.drill < 0) { ordered = true; for (const GoodAmount& a : r.need) lack[a.good] += a.qty - total(r.got[a.good]); }
+    if (!ordered) for (const GoodAmount& a : needs(sides[player].designs[0].mix())) lack[a.good] += a.qty;
+    for (Good g : arms) for (int z = 0; z < kZones; ++z) if (owns(z, player)) lack[g] -= stock(z, g);
+    for (Site& s : log.sites) {
+        if (!s.automatic || !works_here(s)) continue;
+        Good best = kRifles; double weeks = 0;
+        for (Good g : arms) { if (g == kTanks && !mine(kTankTech)) continue; const double w = lack[g] / arms_recipe(g).out.qty; if (w > weeks + 1e-9) weeks = w, best = g; }
+        s.product = best; lack[best] -= capacity(s);         // a second plant looks at what is left
+    }
 }
 void Game::do_works() {
     std::erase_if(log.works, [&](const Work& w) {
@@ -334,11 +350,13 @@ bool Game::raise(const Template& t, int z) {
     if (over || !m.n || blocked(player, m) || z < 0 || z >= kZones || !training_places()[z]) return false;
     Raising r; r.id = ++log.last_id; r.name = std::to_string(++sides[player].raised) + ".ª División"; r.design = t.name; r.mix = m; r.need = needs(m); r.zone = z; r.since = week;
     log.raising.push_back(std::move(r));
+    choose_products();
     return true;
 }
 void Game::cancel_raising(int id) {
     for (const Raising& r : log.raising) if (r.id == id) for (int g = 0; g < kGoods; ++g) for (const Lot& l : r.got[g]) put(r.zone, Good(g), l.qty, l.from);
     std::erase_if(log.raising, [&](const Raising& r) { return r.id == id; });
+    choose_products();
 }
 std::array<int, kZones> Game::training_places() const {
     std::array<int, kZones> p{};
