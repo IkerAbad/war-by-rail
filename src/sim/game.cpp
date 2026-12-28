@@ -42,7 +42,7 @@ Game::Game(Side p, int dif, std::uint32_t seed) : difficulty(dif), player(p), rn
 
     log.stock.resize(kZones); log.rail.assign(M.edges.size(), 0);
     struct S { const char* z; Building k; int n = 1; };
-    struct K { const char* z; std::initializer_list<GoodAmount> g; };
+    struct K { const char* z; std::vector<GoodAmount> g; };
     const std::vector<S> sr{{"bui", kMine}, {"ara", kChemPlant}, {"alc", kFarm}, {"gua", kFarm}, {"mad", kFoundry}, {"alc", kBakery, 2}, {"mad", kArmsPlant}, {"mad", kAmmoPlant}, {"mad", kOffice}, {"mad", kTraining}, {"mad", kDepot, 2}, {"gua", kDepot}, {"ara", kDepot}, {"tar", kArrivals}};
     const std::vector<S> sn{{"smv", kMine}, {"tol", kChemPlant}, {"tal", kFarm}, {"tor", kFarm}, {"tor", kFoundry}, {"tor", kBakery, 2}, {"tol", kAmmoPlant}, {"tol", kArmsPlant}, {"tal", kOffice}, {"tor", kTraining}, {"nvc", kDepot, 2}, {"seg", kDepot}, {"sig", kDepot}, {"tal", kArrivals}};
     using Pair = std::pair<const char*, const char*>;

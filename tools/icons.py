@@ -40,6 +40,7 @@ I = {
  'x': [('s','M6 6l12 12'),('s','M18 6L6 18')],
  'v': [('s','M5 13l5 5L19 7')],
  '+': [('s','M12 5v14'),('s','M5 12h14')], '-': [('s','M5 12h14')],
+ 'u': [('s','M5 9l7 7 7-7')],
  'z': [('s','M4 9V4h5'),('s','M15 4h5v5'),('s','M20 15v5h-5'),('s','M9 20H4v-5')],
  'm': [('f','M3 5l6-2v16l-6 2z'),('f','M10 3l5 2v16l-5-2z'),('f','M16 5l5-2v16l-5 2z')],
  'n': [('f',circle(5,6,3)),('f',circle(5,18,3)),('f',circle(19,12,3)),('s','M5 6L19 12L5 18')],
@@ -55,11 +56,9 @@ def outline(spec):
         p = pathops.Path(); parse_path(d, p.getPen())
         if kind == 's': p.stroke(2.3, pathops.LineCap.ROUND_CAP, pathops.LineJoin.ROUND_JOIN, 4)
         if kind == 'c': p.stroke(1.5, pathops.LineCap.BUTT_CAP, pathops.LineJoin.ROUND_JOIN, 4)
-        p.simplify()
-        t = ink if kind in 'fs' else cut
-        r = pathops.op(t, p, pathops.PathOp.UNION); (t.rewind(), t.addPath(r)) if hasattr(t, 'addPath') else None
-        if kind in 'fs': ink = r
-        else: cut = r
+        p.convertConicsToQuads()
+        if kind in 'fs': ink = pathops.op(ink, p, pathops.PathOp.UNION)
+        else: cut = pathops.op(cut, p, pathops.PathOp.UNION)
     return pathops.op(ink, cut, pathops.PathOp.DIFFERENCE)
 glyphs = {'.notdef': TTGlyphPen(None).glyph(), 'space': TTGlyphPen(None).glyph()}; cmap = {32: 'space'}
 for ch, spec in I.items():

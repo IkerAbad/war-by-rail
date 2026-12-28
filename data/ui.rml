@@ -1,0 +1,23 @@
+<rml>
+<head><title>Sierra y Llano</title><link type="text/rcss" href="ui.rcss"/></head>
+<body>
+<canvas id="poster"/>
+<div id="startbox"/>
+<div id="header"/>
+<div id="nav"/>
+<div id="main">
+  <div id="left"/>
+  <div id="centre">
+    <canvas id="map"/>
+    <div id="layers"><button id="lsupply" a="layer 0" tip="Fábricas, vías y depósitos (Tabulador)">Suministro</button><button id="ltroops" a="layer 1" tip="Divisiones, movimientos y ataques (Tabulador)">Tropas</button></div>
+    <div id="zoom"><button a="zoom 1" tip="Acercar (rueda del ratón)"><i class="ic">+</i></button><button a="zoom -1" tip="Alejar"><i class="ic">-</i></button><button a="zoom 0" tip="Ver todo el mapa"><i class="ic">z</i></button></div>
+    <div id="works"/>
+  </div>
+  <div id="right"/>
+  <div id="pagebox"/>
+</div>
+<div id="toast"/>
+<div id="veil"><div id="dialog"/></div>
+<div id="tip"/>
+</body>
+</rml>
