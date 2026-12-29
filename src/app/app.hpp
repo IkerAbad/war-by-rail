@@ -2,6 +2,7 @@
 #pragma once
 #include "../sim/game.hpp"
 #include "canvas.hpp"
+#include <format>
 #include <functional>
 #include <set>
 
@@ -25,7 +26,7 @@ public:
     void resized();
     bool animating() const { return !trains_.empty() || view_ == View::kStart; }
     bool quit() const { return quit_; }
-    std::function<void()> toggle_fullscreen;
+    std::function<void()> toggle_fullscreen, retitle;           // the window belongs to main
 
     void act(const std::string& verb, const std::string& arg);  // same path for clicks, keys and tests
     void key(Rml::Input::KeyIdentifier k);
@@ -41,7 +42,7 @@ public:
 private:
     friend class CanvasElement;
     // state changes
-    void new_game(Side s, int dif); void leave(); void autosave(); void end_week(); void select_zone(int z); void click_zone(int z);
+    void new_game(Side s, int dif); void leave(); void autosave(); void choose_language(Language l); void label_fixed(); std::string language_file() const; void end_week(); void select_zone(int z); void click_zone(int z);
     void done(const Work* w); void toast(std::string t); void open_dialog(std::string rml, bool wide = false); void close_dialog();
     void begin_attack(int z, std::set<int> ids); void show_attack(); void show_dilemma(); void show_report(); void show_end(); void show_unit(int id);
     void refresh(); void set(const char* id, const std::string& rml); void redraw(const char* id);
@@ -83,6 +84,9 @@ protected:
 private:
     Canvas canvas_; bool dirty_ = true;
 };
+
+// Puts values into a text; it may have been translated, so the pattern is only known at run time.
+template <class... A> std::string put_in(std::string_view pattern, const A&... a) { return std::vformat(pattern, std::make_format_args(a...)); }
 
 // text helpers shared by the screens
 std::string esc(std::string_view s);

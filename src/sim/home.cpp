@@ -19,11 +19,11 @@ double Game::city_food(int z) const { const int n = map().zones[z].people; retur
 bool Game::gate_open() const { return std::any_of(log.sites.begin(), log.sites.end(), [&](const Site& s) { return s.kind == kArrivals && works_here(s); }); }
 
 std::vector<Part> Game::support_parts() const {
-    std::vector<Part> P{{"Punto de partida", 62}};
+    std::vector<Part> P{{"Punto de partida"_t, 62}};
     for (int l = 0; l < kLaws; ++l) if (const LawOption& o = kLawInfo[l].option[std::size_t(home.law[l])]; o.support) P.push_back({std::string(kLawInfo[l].name) + ": " + std::string(o.name), o.support});
-    if (home.fed < .97) P.push_back({"Hambre en las ciudades", -35 * (1 - home.fed)});
-    if (log.wounded > 3) P.push_back({"Heridos sin atender", -std::min(12., log.wounded * .4)});
-    if (std::abs(home.mood) >= .5) P.push_back({home.mood > 0 ? "Buenas noticias" : "Malas noticias", home.mood});
+    if (home.fed < .97) P.push_back({"Hambre en las ciudades"_t, -35 * (1 - home.fed)});
+    if (log.wounded > 3) P.push_back({"Heridos sin atender"_t, -std::min(12., log.wounded * .4)});
+    if (std::abs(home.mood) >= .5) P.push_back({home.mood > 0 ? "Buenas noticias"_t : "Malas noticias"_t, home.mood});
     return P;
 }
 double Game::support_target() const { double t = 0; for (const Part& p : support_parts()) t += p.value; return std::clamp(t, 0., 100.); }
@@ -39,16 +39,16 @@ void Game::home_front() {
     log.wounded *= .85; home.mood *= .8;
     home.support = std::clamp(home.support + std::clamp(support_target() - home.support, -5., 4.), 0., 100.);
     home.funds = std::max(0., home.funds + income());
-    if (home.funds <= 0 && home.law[kPress]) { home.law[kPress] = 0; news.push_back("Sin fondos: la propaganda se detiene."); }
+    if (home.funds <= 0 && home.law[kPress]) { home.law[kPress] = 0; news.push_back("Sin fondos: la propaganda se detiene."_t); }
     // strikes and worn-out machines
     std::vector<Site*> F;
     for (Site& s : log.sites) if (works_here(s) && factory(s)) F.push_back(&s);
     const bool strike = home.support < 30 && random() < (30 - home.support) / 30 + .2, worn = home.law[kHours] == 2 && random() < .3;
     if (!F.empty() && (strike || worn)) {
         Site* s = F[std::size_t(random() * double(F.size()))]; s->broken = true;
-        news.push_back((strike ? "Disturbios por el descontento: " : "Una avería por tanto turno: ") + site_name(*s) + " deja de funcionar.");
+        news.push_back((strike ? "Disturbios por el descontento: "_t : "Una avería por tanto turno: "_t) + site_name(*s) + " deja de funcionar."_t);
     }
-    if (home.support <= 5) over = Verdict{other(player), "La retaguardia se ha levantado contra la guerra: sin fábricas ni trenes, el frente se deshace."};
+    if (home.support <= 5) over = Verdict{other(player), "La retaguardia se ha levantado contra la guerra: sin fábricas ni trenes, el frente se deshace."_t};
 }
 
 // The enemy's aircraft; an anti-aircraft battery covers its zone and the ones around it.
@@ -60,9 +60,9 @@ void Game::raids() {
     Site& s = *T[std::size_t(random() * double(T.size()))];
     const std::string where(map().zones[s.zone].name);
     const bool covered = std::any_of(log.sites.begin(), log.sites.end(), [&](const Site& f) { return f.kind == kFlak && works_here(f) && (f.zone == s.zone || map().edge(f.zone, s.zone) >= 0); });
-    if (covered && random() < .75) { news.push_back("La defensa antiaérea rechaza un bombardeo sobre " + where + "."); return; }
-    if (log.engines > 4 && random() < .25) { log.engines -= 1; news.push_back("Bombardeo sobre " + where + ": perdemos una locomotora."); return; }
-    s.broken = true; news.push_back("Bombardeo sobre " + where + ": " + std::string(kBuildingInfo[s.kind].name) + " fuera de servicio.");
+    if (covered && random() < .75) { news.push_back("La defensa antiaérea rechaza un bombardeo sobre "_t + where + "."); return; }
+    if (log.engines > 4 && random() < .25) { log.engines -= 1; news.push_back("Bombardeo sobre "_t + where + ": perdemos una locomotora."_t); return; }
+    s.broken = true; news.push_back("Bombardeo sobre "_t + where + ": " + std::string(kBuildingInfo[s.kind].name) + " fuera de servicio."_t);
 }
 
 // --- trade -------------------------------------------------------------------
@@ -85,9 +85,9 @@ void Game::trade() {
         if (p.left > 0) --p.left;
         if (p.left > 0 || !gate) continue;
         p.left = -1; const MarketItem& m = kMarket[std::size_t(p.item)];
-        if (random() < (p.border ? .05 : .2)) { news.push_back("Se pierde por el camino una compra: " + std::string(m.name) + "."); continue; }
+        if (random() < (p.border ? .05 : .2)) { news.push_back("Se pierde por el camino una compra: "_t + std::string(m.name) + "."); continue; }
         if (m.good == kNoGood) log.engines += m.qty; else put(gate->zone, m.good, m.qty, gate->id);
-        news.push_back("Llega una compra del extranjero: " + std::string(m.name) + ".");
+        news.push_back("Llega una compra del extranjero: "_t + std::string(m.name) + ".");
     }
     std::erase_if(home.orders, [](const Purchase& p) { return p.left < 0; });
 }
@@ -113,8 +113,8 @@ bool Game::sabotage() {
     if (over || home.funds < 10) return false;
     home.funds -= 10;
     SideState& e = sides[other(player)];
-    if (random() < .65) { e.stock[eAmmo] *= .65; e.stock[eFood] *= .75; news.push_back("Sabotaje conseguido: arde un tercio de la munición enemiga."); }
-    else { home.mood -= 2; news.push_back("El sabotaje fracasa y el enemigo lo cuenta por la radio."); }
+    if (random() < .65) { e.stock[eAmmo] *= .65; e.stock[eFood] *= .75; news.push_back("Sabotaje conseguido: arde un tercio de la munición enemiga."_t); }
+    else { home.mood -= 2; news.push_back("El sabotaje fracasa y el enemigo lo cuenta por la radio."_t); }
     return true;
 }
 bool Game::hire_spies() {

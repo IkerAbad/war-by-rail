@@ -3,6 +3,7 @@
 // last bit, so compare outcomes, not the bytes of two saves.
 #pragma once
 #include "data.hpp"
+#include "text.hpp"
 #include <algorithm>
 #include <cmath>
 #include <map>

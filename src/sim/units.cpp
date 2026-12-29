@@ -132,19 +132,19 @@ Odds Game::odds(const std::vector<int>& at, int z, std::vector<Factor>* why, Pla
     o.chance = o.defence ? 1 / (1 + std::pow(o.ratio, -3.2)) : 1;
     if (why) {
         auto& F = *why; auto n = [](double v) { return std::to_string(long(std::floor(v + .5))); };
-        if (o.defence) F.push_back({o.ratio >= 1, "Fuerza del ataque " + n(o.attack) + " contra " + n(o.defence) + " de la defensa, ya con el terreno contado"});
-        if (mt > 1) F.push_back({false, std::string(kTerrainInfo[ter].name) + ": el defensor rinde un " + n(mt * 100 - 100) + " % más"});
-        if (trench) { std::string t = trench == std::floor(trench) ? n(trench) : n(std::floor(trench)) + ",5"; F.push_back({false, "Trincheras de nivel " + t + ": +" + n(trench * 14) + " % para el defensor"}); }
-        if (plan == kBarrage) F.push_back({true, "Preparación artillera: tu artillería rinde un 60 % más y gasta casi el doble"});
-        if (plan == kNightAttack) F.push_back({true, "De noche: dos niveles menos de trinchera y sin castigo por el río, pero atacas un 12 % peor"});
-        if (river) F.push_back({false, "Se ataca cruzando un río: +20 % para el defensor. Los zapadores lo anulan"});
+        if (o.defence) F.push_back({o.ratio >= 1, "Fuerza del ataque "_t + n(o.attack) + " contra "_t + n(o.defence) + " de la defensa, ya con el terreno contado"_t});
+        if (mt > 1) F.push_back({false, std::string(kTerrainInfo[ter].name) + ": el defensor rinde un "_t + n(mt * 100 - 100) + " % más"_t});
+        if (trench) { std::string t = trench == std::floor(trench) ? n(trench) : n(std::floor(trench)) + (language() == Language::kEnglish ? ".5" : ",5"); F.push_back({false, "Trincheras de nivel "_t + t + ": +" + n(trench * 14) + " % para el defensor"_t}); }
+        if (plan == kBarrage) F.push_back({true, "Preparación artillera: tu artillería rinde un 60 % más y gasta casi el doble"_t});
+        if (plan == kNightAttack) F.push_back({true, "De noche: dos niveles menos de trinchera y sin castigo por el río, pero atacas un 12 % peor"_t});
+        if (river) F.push_back({false, "Se ataca cruzando un río: +20 % para el defensor. Los zapadores lo anulan"_t});
         const auto dry = [&](const std::vector<int>& v) { return std::count_if(v.begin(), v.end(), [&](int i) { return units[i].ammo < 15; }); };
-        if (auto k = dry(at)) F.push_back({false, (k == 1 ? "Una división tuya ataca" : std::to_string(k) + " divisiones tuyas atacan") + std::string(" sin munición: rinde menos de la mitad")});
-        if (std::any_of(at.begin(), at.end(), [&](int i) { return units[i].morale < 45; })) F.push_back({false, "Hay tropas con la moral baja"});
-        if (dry(df)) F.push_back({true, "El defensor anda sin munición"});
-        if (!df.empty() && std::none_of(at.begin(), at.end(), [&](int i) { return units[i].mix.count(kArtillery) || units[i].mix.count(kTankBn); })) F.push_back({false, "No llevas artillería ni carros: el golpe es flojo"});
-        if (std::any_of(at.begin(), at.end(), [&](int i) { return units[i].zone != units[at[0]].zone; })) F.push_back({true, "Atacas desde varias zonas"});
-        if (df.empty()) F.push_back({true, "No hay nadie defendiendo"});
+        if (auto k = dry(at)) F.push_back({false, (k == 1 ? "Una división tuya ataca"_t : std::to_string(k) + " divisiones tuyas atacan"_t) + std::string(" sin munición: rinde menos de la mitad"_t)});
+        if (std::any_of(at.begin(), at.end(), [&](int i) { return units[i].morale < 45; })) F.push_back({false, "Hay tropas con la moral baja"_t});
+        if (dry(df)) F.push_back({true, "El defensor anda sin munición"_t});
+        if (!df.empty() && std::none_of(at.begin(), at.end(), [&](int i) { return units[i].mix.count(kArtillery) || units[i].mix.count(kTankBn); })) F.push_back({false, "No llevas artillería ni carros: el golpe es flojo"_t});
+        if (std::any_of(at.begin(), at.end(), [&](int i) { return units[i].zone != units[at[0]].zone; })) F.push_back({true, "Atacas desde varias zonas"_t});
+        if (df.empty()) F.push_back({true, "No hay nadie defendiendo"_t});
     }
     return o;
 }
@@ -214,7 +214,7 @@ Battle Game::fight(std::vector<int> at, int z, bool keep_front, Plan plan) {
             if (k && keep_front && stacked(u.zone) == 1 && front(u.zone, s)) continue;
             u.zone = z; ++k;
         }
-        if (z == kMadrid && s == kNational) over = Verdict{kNational, "Madrid ha caído."};
+        if (z == kMadrid && s == kNational) over = Verdict{kNational, "Madrid ha caído."_t};
     }
     for (Unit& u : units) if (u.men > 0 && u.men <= 6) wipe_out(u);
     std::erase_if(units, [](const Unit& u) { return u.men <= 0; });

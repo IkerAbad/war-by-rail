@@ -1,5 +1,5 @@
 <rml>
-<head><title>Sierra y Llano</title><link type="text/rcss" href="ui.rcss"/></head>
+<head><title>Retaguardia</title><link type="text/rcss" href="ui.rcss"/></head>
 <body>
 <canvas id="poster"/>
 <div id="startbox"/>
@@ -9,8 +9,8 @@
   <div id="left"/>
   <div id="centre">
     <canvas id="map"/>
-    <div id="layers"><button id="lsupply" a="layer 0" tip="Fábricas, vías y depósitos (Tabulador)">Suministro</button><button id="ltroops" a="layer 1" tip="Divisiones, movimientos y ataques (Tabulador)">Tropas</button></div>
-    <div id="zoom"><button a="zoom 1" tip="Acercar (rueda del ratón)"><i class="ic">+</i></button><button a="zoom -1" tip="Alejar"><i class="ic">-</i></button><button a="zoom 0" tip="Ver todo el mapa"><i class="ic">z</i></button></div>
+    <div id="layers"><button id="lsupply" a="layer 0"></button><button id="ltroops" a="layer 1"></button></div>
+    <div id="zoom"><button id="zin" a="zoom 1"><i class="ic">+</i></button><button id="zout" a="zoom -1"><i class="ic">-</i></button><button id="zall" a="zoom 0"><i class="ic">z</i></button></div>
     <div id="works"/>
   </div>
   <div id="right"/>

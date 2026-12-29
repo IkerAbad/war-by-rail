@@ -1,0 +1,2588 @@
+Hierro
+Iron
+
+vagones
+wagons
+
+Químicos
+Chemicals
+
+Grano
+Grain
+
+Acero
+Steel
+
+Munición
+Ammunition
+
+Víveres
+Food
+
+Reclutas
+Recruits
+
+reclutas
+recruits
+
+Fusiles
+Rifles
+
+fusiles
+rifles
+
+Ametralladoras
+Machine guns
+
+ametralladoras
+machine guns
+
+Cañones
+Guns
+
+cañones
+guns
+
+Carros
+Tanks
+
+carros
+tanks
+
+Carbón
+Coal
+
+Mina de hierro
+Iron mine
+
+Saca hierro para el acero o para venderlo fuera. Solo donde hay yacimiento.
+Digs iron for steel or to sell abroad. Only where there is ore.
+
+Planta química
+Chemical plant
+
+Hace los químicos de la pólvora. Solo donde hay yacimiento.
+Makes the chemicals for gunpowder. Only where there is a deposit.
+
+Granja
+Farm
+
+Da grano para los víveres. Solo en tierra fértil.
+Grows the grain that becomes food. Only on fertile land.
+
+Fundición
+Foundry
+
+Convierte hierro y carbón en acero. Sin acero no hay armas, munición ni obras.
+Turns iron and coal into steel. Without steel there are no weapons, ammunition or works.
+
+Panificadora
+Bakery
+
+Convierte grano en víveres para la tropa y las ciudades.
+Turns grain into food for the troops and the cities.
+
+Fábrica de munición
+Ammunition plant
+
+Convierte acero y químicos en munición.
+Turns steel and chemicals into ammunition.
+
+Fábrica de armas
+Arms factory
+
+Fabrica fusiles, ametralladoras, cañones o carros. Tú eliges qué.
+Makes rifles, machine guns, guns or tanks. You choose which.
+
+Oficina de reclutamiento
+Recruiting office
+
+Alista a la gente de la zona. Las ciudades dan muchos más reclutas, pero dejan de trabajar.
+Enlists the people of the zone. Cities give many more recruits, but those people stop working.
+
+Centro de instrucción
+Training centre
+
+Aquí se juntan reclutas y armas y se forma cada división. Hace una por nivel a la vez.
+Recruits and weapons gather here to form each division. One at a time per level.
+
+Depósito
+Depot
+
+Reparte munición, víveres y reemplazos a las divisiones cercanas. Atiende a 5 por nivel.
+Hands out ammunition, food and replacements to nearby divisions. Serves 5 per level.
+
+Hospital
+Hospital
+
+Recupera a la mitad de los heridos y los devuelve como reclutas. Los heridos sin atender bajan el apoyo.
+Saves half of the wounded and returns them as recruits. Untreated wounded lower support.
+
+Estación de llegadas
+Arrivals station
+
+Por aquí entra y sale lo que viene de fuera del mapa.
+Whatever comes from or leaves for outside the map passes through here.
+
+Carbonera
+Charcoal works
+
+Hace carbón de leña para las fundiciones y las locomotoras. En bosque y sierra rinde la mitad más. No se puede en ciudad.
+Makes charcoal for foundries and locomotives. Half as much again in forest and mountains. Not in cities.
+
+Taller ferroviario
+Railway workshop
+
+Monta una locomotora cada dos semanas por nivel. Sin locomotoras, la carga se queda en el andén.
+Builds a locomotive every two weeks per level. Without locomotives, cargo stays on the platform.
+
+Defensa antiaérea
+Anti-aircraft battery
+
+Protege esta zona y las vecinas de los bombardeos.
+Protects this zone and its neighbours from bombing.
+
+Jornada
+Working week
+
+Cuánto se trabaja en fábricas, minas y granjas.
+How long people work in factories, mines and farms.
+
+48 horas
+48 hours
+
+Producción normal
+Normal output
+
+60 horas
+60 hours
+
++12 % de producción
++12% output
+
+Día y noche
+Day and night
+
++25 % de producción, pero cada semana puede romperse un edificio
++25% output, but any week a building may break down
+
+Raciones
+Rations
+
+Cuánto comen las ciudades.
+How much the cities eat.
+
+Reducidas
+Short
+
+Las ciudades comen un 35 % menos
+Cities eat 35% less
+
+Normales
+Normal
+
+Consumo normal
+Normal consumption
+
+Generosas
+Generous
+
+Las ciudades comen un 35 % más
+Cities eat 35% more
+
+Reclutamiento
+Recruitment
+
+A quién llaman las oficinas.
+Who the offices call up.
+
+Voluntarios
+Volunteers
+
+−30 % de reclutas
+−30% recruits
+
+Quintas
+Conscription
+
+Reclutas normales
+Normal recruits
+
+Movilización general
+General mobilisation
+
++50 % de reclutas
++50% recruits
+
+Mano de obra
+Labour
+
+Quién trabaja en la retaguardia.
+Who works on the home front.
+
+Voluntaria
+Voluntary
+
+Trabajadores normales
+Normal workforce
+
+Llamamiento
+Call for workers
+
++15 % de trabajadores
++15% workers
+
+Trabajo obligatorio
+Compulsory work
+
++30 % de trabajadores
++30% workers
+
+Propaganda
+Propaganda
+
+Cuesta fondos cada semana.
+Costs funds every week.
+
+Ninguna
+None
+
+No cuesta nada
+Costs nothing
+
+Radio y carteles
+Radio and posters
+
+2 fondos por semana
+2 funds a week
+
+Gran campaña
+Great campaign
+
+5 fondos por semana
+5 funds a week
+
+Instrucción
+Training
+
+Cuánto se prepara cada división nueva.
+How well each new division is prepared.
+
+Rápida
+Quick
+
+1 semana. Sale con menos moral
+1 week. Leaves with lower morale
+
+Normal
+Normal
+
+2 semanas
+2 weeks
+
+Completa
+Full
+
+4 semanas. Sale con experiencia y más moral
+4 weeks. Leaves with experience and higher morale
+
+Locomotora
+Locomotive
+
+Refugiados en la estación
+Refugees at the station
+
+Han llegado miles de personas huyendo del frente. No traen nada, pero pueden trabajar y alistarse.
+Thousands of people have arrived, fleeing the front. They bring nothing, but they can work and enlist.
+
+Acogerlas y darles de comer
+Take them in and feed them
+
+Ponerlas a trabajar en las obras
+Put them to work on construction
+
+Mandarlas más lejos
+Send them further away
+
+Los ferroviarios piden descanso
+The railwaymen ask for rest
+
+Llevan semanas sin parar y las locomotoras tampoco.
+They have worked for weeks without a break, and so have the locomotives.
+
+Darles una paga extra
+Give them extra pay
+
+Parar dos máquinas y repararlas
+Stop two engines and repair them
+
+Que sigan
+Keep them going
+
+Un comerciante extranjero
+A foreign trader
+
+Ofrece fusiles usados a buen precio. Nadie responde de cómo están.
+He offers used rifles at a good price. Nobody vouches for their condition.
+
+Comprarlos todos
+Buy them all
+
+Comprar la mitad
+Buy half
+
+No fiarse
+Do not trust him
+
+Campanas para fundir
+Bells to melt down
+
+Un taller propone fundir verjas y campanas para hacer acero.
+A workshop suggests melting down railings and bells to make steel.
+
+Fundirlo todo
+Melt it all down
+
+Solo las verjas
+Only the railings
+
+No tocar nada
+Touch nothing
+
+Falta sangre y vendas
+Blood and bandages are running out
+
+Los médicos avisan: sin material, muchos heridos no volverán.
+The doctors warn that without supplies many wounded will not return.
+
+Comprar material
+Buy supplies
+
+Pedir donantes a la población
+Ask the people for donors
+
+No hay medios
+There is nothing to spare
+
+Permisos para la tropa
+Leave for the troops
+
+Los mandos piden unos días de descanso antes del próximo ataque.
+The commanders ask for a few days of rest before the next attack.
+
+Conceder permisos
+Grant leave
+
+Solo rancho caliente y tabaco
+Only hot meals and tobacco
+
+Negarlos
+Refuse
+
+Acaparadores
+Hoarders
+
+Hay almacenes privados llenos mientras la gente hace cola.
+Private warehouses are full while people queue.
+
+Requisarlos
+Seize the goods
+
+Comprar a su precio
+Buy at their price
+
+Mirar a otro lado
+Look the other way
+
+Un tren de carbón sin dueño
+A coal train without an owner
+
+Está parado en una vía muerta. Lo reclaman las fundiciones y los barrios.
+It is standing on a siding. The foundries and the neighbourhoods both claim it.
+
+Para la industria
+For industry
+
+Para calentar las casas
+To heat homes
+
+Venderlo
+Sell it
+
+Colecta popular
+A public collection
+
+Los vecinos quieren organizar una colecta para el frente.
+Local people want to organise a collection for the front.
+
+Pedir dinero
+Ask for money
+
+Pedir ropa y comida
+Ask for clothes and food
+
+Dejarlo para otro momento
+Leave it for another time
+
+Prensa extranjera
+Foreign press
+
+Unos periodistas quieren visitar el frente y las fábricas.
+Some journalists want to visit the front and the factories.
+
+Enseñárselo todo
+Show them everything
+
+Una visita preparada
+A prepared visit
+
+Prohibir la entrada
+Refuse them entry
+
+Munición defectuosa
+Faulty ammunition
+
+Una partida entera falla. Puede ser descuido o sabotaje.
+A whole batch is failing. It may be carelessness or sabotage.
+
+Retirarla y revisar
+Withdraw it and inspect it
+
+Repartirla igual
+Hand it out anyway
+
+Buscar culpables
+Look for someone to blame
+
+Maquinaria a la venta
+Machinery for sale
+
+Un taller que cierra vende sus máquinas y una locomotora vieja.
+A workshop is closing and sells its machines and an old locomotive.
+
+Comprar la locomotora
+Buy the locomotive
+
+Comprar la chatarra
+Buy the scrap
+
+No comprar
+Buy nothing
+
+Jóvenes que quieren alistarse
+Young people who want to enlist
+
+Una agrupación entera se presenta en las oficinas. Son obreros cualificados.
+A whole group turns up at the offices. They are skilled workers.
+
+Al frente con ellos
+Send them to the front
+
+Que sigan en las fábricas
+Keep them in the factories
+
+Que elija cada uno
+Let each one choose
+
+Frío en las trincheras
+Cold in the trenches
+
+La helada ha llegado antes de tiempo.
+The frost has come early.
+
+Repartir carbón y mantas
+Hand out coal and blankets
+
+Pedir mantas a las casas
+Ask homes for blankets
+
+Aguantar
+Hold on
+
+Milicia
+Militia
+
+Voluntarios con poca instrucción. Baratos y rápidos de formar, sirven para ocupar zonas tranquilas.
+Volunteers with little training. Cheap and quick to raise, useful to hold quiet zones.
+
+Infantería
+Infantry
+
+La base de todo. Ataca y defiende aceptablemente y es la que conserva el terreno.
+The base of everything. Attacks and defends reasonably well, and it is what holds ground.
+
+Muy fuertes defendiendo, casi inútiles atacando.
+Very strong in defence, almost useless in attack.
+
+Artillería
+Artillery
+
+La que rompe las defensas. Gasta mucha munición.
+It breaks defences. Uses a lot of ammunition.
+
+Caballería
+Cavalry
+
+Se mueve más lejos. Buena para explotar huecos, mala contra trincheras.
+Moves further. Good at exploiting gaps, bad against trenches.
+
+Zapadores
+Sappers
+
+Cavan trincheras el doble de rápido, anulan el castigo por cruzar un río y reducen las trincheras enemigas.
+Dig trenches twice as fast, cancel the penalty for crossing a river and reduce enemy trenches.
+
+Antitanque
+Anti-tank
+
+Reduce a la mitad la fuerza de los carros enemigos.
+Halves the strength of enemy tanks.
+
+El golpe más fuerte en terreno llano. Rinden mal en sierra y ciudad, y sufren contra el antitanque.
+The hardest blow on open ground. Poor in mountains and cities, and vulnerable to anti-tank guns.
+
+Camiones
+Trucks
+
+La división se mueve el doble de lejos.
+The division moves twice as far.
+
+Sanidad
+Medics
+
+Reduce las bajas un 30 % en cada combate.
+Cut casualties by 30% in every battle.
+
+Ciudad
+City
+
+Barrios
+Suburbs
+
+Bosque
+Forest
+
+Sierra
+Mountains
+
+Colinas
+Hills
+
+Llano
+Plain
+
+Ribera
+Riverside
+
+Transporte
+Transport
+
+Traviesas reforzadas
+Stronger sleepers
+
+Todas las vías llevan un 50 % más.
+All railways carry 50% more.
+
+Transporte a motor
+Motor transport
+
+Las carreteras pasan de 5 a 12 vagones y puedes dar camiones a las divisiones.
+Roads go from 5 to 12 wagons and you can give trucks to divisions.
+
+Depósitos avanzados
+Forward depots
+
+Los depósitos llegan a 3 zonas en vez de a 2.
+Depots reach 3 zones instead of 2.
+
+Cuerpo de ferrocarriles
+Railway corps
+
+Una cuadrilla de obra más y las obras tardan una semana menos.
+One more construction crew, and works take one week less.
+
+Industria
+Industry
+
+Turnos de noche
+Night shifts
+
++20 % en todas las fábricas, minas y granjas.
++20% in all factories, mines and farms.
+
+Hornos nuevos
+New furnaces
+
++40 % de acero.
++40% steel.
+
+Munición en serie
+Mass-produced ammunition
+
++40 % de munición.
++40% ammunition.
+
+Cadena de montaje
+Assembly line
+
++50 % de armas.
++50% weapons.
+
+Fuego
+Fire
+
+Tiro corregido
+Corrected fire
+
++20 % de ataque de la artillería.
++20% artillery attack.
+
+Cañón antitanque
+Anti-tank gun
+
+Permite batallones antitanque.
+Allows anti-tank battalions.
+
+Carros de combate
+Battle tanks
+
+Permite fabricar carros y usarlos en las divisiones.
+Lets you build tanks and use them in divisions.
+
+Armas combinadas
+Combined arms
+
++20 % al atacar si la división une infantería, artillería y carros.
++20% when attacking if the division combines infantry, artillery and tanks.
+
+Tropa
+Troops
+
++10 % de ataque y defensa de infantería y milicia.
++10% attack and defence for infantry and militia.
+
+Permite batallones de zapadores: cavan más rápido y cruzan ríos.
+Allows sapper battalions: they dig faster and cross rivers.
+
+Hospitales de sangre
+Field hospitals
+
+Permite construir hospitales y usar batallones de sanidad.
+Lets you build hospitals and use medic battalions.
+
+Mandos veteranos
+Veteran staff
+
+La moral se recupera un 50 % más rápido y +10 % en combate.
+Morale recovers 50% faster and +10% in combat.
+
+República
+Republic
+
+Bando nacional
+Nationalists
+
+En
+In
+
+desde el principio
+from the start
+
+Rompe una línea en
+Breaks a line in
+
+Toma
+Takes
+
+Fracasa ante
+Fails at
+
+Investigación terminada:
+Research finished:
+
+Informe del enemigo:
+Enemy report:
+
+Llega de fuera del mapa
+Arrives from outside the map
+
+No tienen por dónde entrar y se pierden.
+They have no way in and are lost.
+
+La estación de llegadas no funciona: el envío se pierde.
+The arrivals station is not working: the shipment is lost.
+
+La República resiste en Madrid y además ha ganado terreno.
+The Republic holds Madrid and has gained ground as well.
+
+Madrid resiste. El frente queda en tablas y la República conserva la capital.
+Madrid holds. The front is a stalemate and the Republic keeps the capital.
+
+Madrid no ha caído, pero el bando nacional domina sus accesos.
+Madrid has not fallen, but the Nationalists control its approaches.
+
+Pierde una línea en
+Loses a line in
+
+Pierde
+Loses
+
+Resiste en
+Holds
+
+Tu frente se ha hundido: ya no te quedan zonas con las que rehacerte.
+Your front has collapsed: you no longer have the zones to rebuild it.
+
+División de línea
+Line division
+
+División de asalto
+Assault division
+
+Columna de defensa
+Defence column
+
+Columna de la Sierra
+Sierra Column
+
+Columna del Escorial
+El Escorial Column
+
+Columna de Buitrago
+Buitrago Column
+
+1.ª Brigada
+1st Brigade
+
+2.ª Brigada
+2nd Brigade
+
+3.ª Brigada
+3rd Brigade
+
+Milicias de Madrid
+Madrid Militias
+
+4.ª Brigada
+4th Brigade
+
+Milicias de Vallecas
+Vallecas Militias
+
+Milicias de Las Rozas
+Las Rozas Militias
+
+Milicias de Aranjuez
+Aranjuez Militias
+
+Reserva de Tarancón
+Tarancón Reserve
+
+Milicias de Mora
+Mora Militias
+
+Columna de Guadalajara
+Guadalajara Column
+
+Columna de Brihuega
+Brihuega Column
+
+5.ª Brigada
+5th Brigade
+
+Milicias de Colmenar
+Colmenar Militias
+
+Columna de Getafe
+Getafe Column
+
+Columna de Brunete
+Brunete Column
+
+Columna de Navalcarnero
+Navalcarnero Column
+
+Columna de Illescas
+Illescas Column
+
+Caballería de Seseña
+Seseña Cavalry
+
+Guarnición de Toledo
+Toledo Garrison
+
+Guarnición de San Martín
+San Martín Garrison
+
+Columna de Segovia
+Segovia Column
+
+Columna de Ávila
+Ávila Column
+
+Columna de Sepúlveda
+Sepúlveda Column
+
+Columna de Sigüenza
+Sigüenza Column
+
+Reserva de Torrijos
+Torrijos Reserve
+
+Columna de Talavera
+Talavera Column
+
+División blindada
+Armoured division
+
+Llegan las primeras Brigadas Internacionales al frente de Madrid.
+The first International Brigades reach the Madrid front.
+
+XI Brigada Internacional
+XI International Brigade
+
+Llega material alemán e italiano.
+German and Italian equipment arrives.
+
+Desembarca material soviético: carros y cañones.
+Soviet equipment lands: tanks and guns.
+
+Llegan refuerzos desde el sur.
+Reinforcements arrive from the south.
+
+Columna del Sur
+Southern Column
+
+Se organiza el Ejército Popular con nuevas brigadas mixtas.
+The People's Army is organised with new mixed brigades.
+
+Se concentran fuerzas para una ofensiva en el Jarama.
+Forces gather for an offensive on the Jarama.
+
+Llegan reservas de Levante.
+Reserves arrive from the Levante.
+
+Un cuerpo italiano se despliega cerca de Sigüenza.
+An Italian corps deploys near Sigüenza.
+
+División italiana
+Italian Division
+
+La aviación y los camiones refuerzan la carretera de Aragón.
+Aircraft and trucks reinforce the Aragón road.
+
+Punto de partida
+Starting point
+
+Hambre en las ciudades
+Hunger in the cities
+
+Heridos sin atender
+Untreated wounded
+
+Buenas noticias
+Good news
+
+Malas noticias
+Bad news
+
+Sin fondos: la propaganda se detiene.
+Out of funds: propaganda stops.
+
+Disturbios por el descontento:
+Riots over the discontent:
+
+Una avería por tanto turno:
+A breakdown from overwork:
+
+deja de funcionar.
+stops working.
+
+La retaguardia se ha levantado contra la guerra: sin fábricas ni trenes, el frente se deshace.
+The home front has risen against the war: without factories or trains, the front falls apart.
+
+La defensa antiaérea rechaza un bombardeo sobre
+Anti-aircraft fire drives off a raid on
+
+Bombardeo sobre
+Air raid on
+
+: perdemos una locomotora.
+: we lose a locomotive.
+
+fuera de servicio.
+out of action.
+
+Se pierde por el camino una compra:
+A purchase is lost on the way:
+
+Llega una compra del extranjero:
+A purchase arrives from abroad:
+
+Sabotaje conseguido: arde un tercio de la munición enemiga.
+Sabotage succeeded: a third of the enemy's ammunition burns.
+
+El sabotaje fracasa y el enemigo lo cuenta por la radio.
+The sabotage fails and the enemy tells the story on the radio.
+
+de
+at
+
+Reservas del inicio
+Initial reserves
+
+Desconocido
+Unknown
+
+Solo en tu territorio.
+Only in your territory.
+
+Falta investigar
+Not researched yet:
+
+No hay yacimiento
+There is no deposit
+
+En la ciudad no hay leña
+There is no firewood in the city
+
+No queda sitio
+No room left
+
+Ya hay una: mejórala
+There is one already: upgrade it
+
+en
+in
+
+Ampliar
+Expand
+
+Reparar
+Repair
+
+Tender
+Lay
+
+vía
+railway
+
+Obra terminada:
+Work finished:
+
+Se pierde la
+We lose the
+
+: su centro de instrucción ha caído.
+: its training centre has fallen.
+
+ya lo tiene todo y empieza la instrucción:
+has everything it needs and starts training:
+
+semana.
+week.
+
+semanas.
+weeks.
+
+Encargada en
+Ordered in
+
+Formada y lista
+Formed and ready
+
+está lista en
+is ready in
+
+Fuerza del ataque
+Attack strength
+
+contra
+against
+
+de la defensa, ya con el terreno contado
+of defence, terrain included
+
+: el defensor rinde un
+: the defender fights
+
+% más
+% better
+
+Trincheras de nivel
+Trenches at level
+
+% para el defensor
+% for the defender
+
+Preparación artillera: tu artillería rinde un 60 % más y gasta casi el doble
+Artillery preparation: your artillery hits 60% harder and uses almost twice the ammunition
+
+De noche: dos niveles menos de trinchera y sin castigo por el río, pero atacas un 12 % peor
+At night: two trench levels fewer and no river penalty, but you attack 12% worse
+
+Se ataca cruzando un río: +20 % para el defensor. Los zapadores lo anulan
+Attacking across a river: +20% for the defender. Sappers cancel it
+
+Una división tuya ataca
+One of your divisions attacks
+
+divisiones tuyas atacan
+of your divisions attack
+
+sin munición: rinde menos de la mitad
+without ammunition: less than half their strength
+
+Hay tropas con la moral baja
+Some troops have low morale
+
+El defensor anda sin munición
+The defender is short of ammunition
+
+No llevas artillería ni carros: el golpe es flojo
+You bring no artillery or tanks: the blow is weak
+
+Atacas desde varias zonas
+You attack from several zones
+
+No hay nadie defendiendo
+Nobody is defending
+
+Madrid ha caído.
+Madrid has fallen.
+
+No se ha podido guardar la partida.
+The game could not be saved.
+
+Encargado:
+Ordered:
+
+Eso ya está en marcha o no se puede.
+That is already under way or cannot be done.
+
+{} y {} no son vecinas.
+{} and {} are not neighbours.
+
+Han ido {}: en cada zona caben {}.
+{} went: each zone holds {}.
+
+Una ley no se puede volver a cambiar hasta pasadas tres semanas.
+A law cannot be changed again for three weeks.
+
+No caben más pedidos: espera a que lleguen.
+No room for more orders: wait for them to arrive.
+
+No te llegan los fondos.
+You do not have enough funds.
+
+Pedido hecho. Llegará a la estación de llegadas.
+Order placed. It will come to the arrivals station.
+
+Durante cuatro semanas verás todas las divisiones enemigas.
+For four weeks you will see every enemy division.
+
+Bombardeado: menos trincheras, menos moral y algunas bajas.
+Bombed: fewer trenches, lower morale and some casualties.
+
+Solo un bombardeo por semana, y cuesta 12 fondos.
+Only one bombing a week, and it costs 12 funds.
+
+Lo que contó
+What counted
+
+Seguir
+Continue
+
+Diseño nuevo
+New design
+
+Diseño guardado:
+Design saved:
+
+Encargada. Los trenes empiezan a llevarle gente y armas.
+Ordered. Trains start bringing it people and weapons.
+
+Sin nombre
+Unnamed
+
+No se ha podido iniciar el juego.
+The game could not start.
+
+No se ha podido abrir la ventana. Hace falta OpenGL 3.3.
+The window could not be opened. OpenGL 3.3 is required.
+
+Tu tarjeta gráfica no ofrece OpenGL 3.3. Prueba a actualizar el controlador.
+Your graphics card does not offer OpenGL 3.3. Try updating its driver.
+
+No se ha podido cargar OpenGL.
+OpenGL could not be loaded.
+
+Faltan archivos del juego.
+Game files are missing.
+
+{} de {} de {}
+{} {} {}
+
+semana
+week
+
+semanas
+weeks
+
+Hombres
+Men
+
+Moral
+Morale
+
+Nada.
+Nothing.
+
+fondo
+fund
+
+fondos
+funds
+
+Ver
+See
+
+división
+division
+
+divisiones
+divisions
+
+sin depósito cerca
+with no depot nearby
+
+{}. No les llega nada. Un depósito alcanza {} zonas.
+{}. Nothing reaches them. A depot covers {} zones.
+
+Construir depósito
+Build depot
+
+división se queda
+division is left
+
+divisiones se quedan
+divisions are left
+
+fuera del reparto
+without supplies
+
+. Sus depósitos ya atienden al máximo. Amplía uno o pon otro.
+. Their depots are already at full stretch. Expand one or add another.
+
+Vía llena:
+Railway full:
+
+Hay {}, pero {} vagones no caben por ahí.
+There is {}, but {} wagons do not fit through there.
+
+Ver la vía
+See the railway
+
+Falta
+Short of
+
+Haces {} por semana y se gastan {}.{}
+You make {} a week and use {}.{}
+
+Frena a: {} de {}.
+It holds back: {} at {}.
+
+Ver la cadena
+See the chain
+
+zona del frente vacía
+empty zone at the front
+
+zonas del frente vacías
+empty zones at the front
+
+. El enemigo puede entrar sin combatir.
+. The enemy can walk in without a fight.
+
+puede caer
+may fall
+
+Enfrente hay fuerzas superiores.
+Stronger forces stand opposite.
+
+Perderías
+You would lose
+
+edificio
+building
+
+edificios
+buildings
+
+Envía refuerzos.
+Send reinforcements.
+
+A Madrid le queda 1 línea de defensa
+Madrid has 1 line of defence left
+
+A Madrid le quedan {} líneas de defensa
+Madrid has {} lines of defence left
+
+Refuérzalo: se rehace una cada dos semanas sin perder otra.
+Reinforce it: one is rebuilt every two weeks without losing another.
+
+Hay que decidir. Si no contestas esta semana, se hará lo último de la lista.
+You must decide. If you do not answer this week, the last option is taken.
+
+Decidir
+Decide
+
+Faltan locomotoras
+Not enough locomotives
+
+{} vagones cargados se quedan sin máquina. {}
+{} loaded wagons are left without an engine. {}
+
+La semana pasada faltó carbón y la mitad no pudo salir.
+Coal ran out last week and half of them could not leave.
+
+Compra una fuera o levanta un taller ferroviario.
+Buy one abroad or build a railway workshop.
+
+Comprar
+Buy
+
+Construir taller
+Build workshop
+
+Trenes sin carbón
+Trains without coal
+
+La mitad de las locomotoras no puede salir. Haz una carbonera o compra carbón.
+Half of the locomotives cannot leave. Build a charcoal works or buy coal.
+
+Construir carbonera
+Build charcoal works
+
+Han comido al {} %. El apoyo cae y con él la producción.
+They have eaten {}% of what they need. Support falls, and output with it.
+
+Ver raciones
+See rations
+
+Prioridad de los trenes
+Train priorities
+
+La retaguardia no aguanta más
+The home front cannot take any more
+
+Hay disturbios que paran fábricas. Si el apoyo se agota, pierdes la guerra.
+Riots are stopping factories. If support runs out, you lose the war.
+
+Por debajo de 30 empezarán los disturbios.
+Below 30, riots begin.
+
+Ver por qué
+See why
+
+Faltan trabajadores
+Not enough workers
+
+Tus fábricas piden {} y hay {}: todo rinde al {} %.
+Your factories ask for {} and there are {}: everything runs at {}%.
+
+Ver mano de obra
+See labour
+
+cuadrilla parada
+idle crew
+
+cuadrillas paradas
+idle crews
+
+Elige algo que construir en la barra de abajo del mapa.
+Choose something to build in the bar below the map.
+
+Ir al mapa
+Go to the map
+
+No estás formando ninguna división
+You are not raising any division
+
+Diseña una y encárgala.
+Design one and order it.
+
+Ir a Divisiones
+Go to Divisions
+
+No investigas nada
+You are not researching anything
+
+Cada semana sin elegir se pierde.
+Every week without a choice is lost.
+
+Ir a Investigación
+Go to Research
+
+edificio dañado
+damaged building
+
+edificios dañados
+damaged buildings
+
+. Repáralo desde su zona.
+. Repair it from its zone.
+
+Primeros pasos
+First steps
+
+{} de 5
+{} of 5
+
+Ocultar
+Hide
+
+Qué te frena
+What holds you back
+
+Nada grave. Buen momento para crecer o atacar.
+Nothing serious. A good time to grow or attack.
+
+Semana {} de {}, {}
+Week {} of {}, {}
+
+Materias
+Materials
+
+Frente
+Front
+
+Ejército
+Army
+
+Terminar semana
+End week
+
+Mapa
+Map
+
+Cadena
+Chain
+
+Divisiones
+Divisions
+
+Investigación
+Research
+
+Cómo se juega
+How to play
+
+Tecla {}
+Key {}
+
+Apoyo de la población, de 0 a 100. Cambia lo que producen las fábricas, los reclutas y la moral
+Support of the people, from 0 to 100. It changes factory output, recruits and morale
+
+Fondos y lo que ganas cada semana
+Funds, and what you earn every week
+
+Trabajadores que piden tus edificios y los que hay
+Workers your buildings ask for, and those you have
+
+{} de {}
+{} of {}
+
+Locomotoras
+Locomotives
+
+puntos tuyos, {} del enemigo
+points yours, {} for the enemy
+
+Madrid, noviembre de 1936. Levanta fábricas, tiende vías y forma divisiones de las que conoces cada fusil.
+Madrid, November 1936. Build factories, lay railways and raise divisions whose every rifle you can trace.
+
+Seguir la partida
+Continue the game
+
+{}, semana {}
+{}, week {}
+
+O empieza otra
+Or start another
+
+Elige bando
+Choose a side
+
+Ataca Madrid. Industria segura, pero líneas más largas.
+Attacks Madrid. Safe industry, but longer lines.
+
+Defiende Madrid. Industria junta y cerca del frente.
+Defends Madrid. Industry close together and near the front.
+
+Fácil
+Easy
+
+Difícil
+Hard
+
+Se borrará la partida guardada. Pulsa otra vez
+The saved game will be erased. Press again
+
+Empezar
+Start
+
+Pantalla completa (F11)
+Full screen (F11)
+
+Salir
+Quit
+
+Dañado: no funciona
+Damaged: not working
+
+Atiende a {} de {} divisiones
+Serves {} of {} divisions
+
+a la vez
+at a time
+
+Parado por orden tuya: sus trabajadores están libres
+Stopped on your orders: its workers are free
+
+Trae 4 de hierro, 2 de químicos, 5 de carbón y 1 de acero por semana, más lo que compres
+Brings 4 iron, 2 chemicals, 5 coal and 1 steel a week, plus whatever you buy
+
+Una locomotora cada {} semanas
+One locomotive every {} weeks
+
+Protege esta zona y las vecinas: rechaza tres de cada cuatro bombardeos
+Protects this zone and its neighbours: drives off three raids out of four
+
+Hará
+Will make
+
+de {} {}
+of {} {}
+
+Le falta {}
+Short of {}
+
+Parado: almacén lleno, nadie se lo lleva
+Stopped: the store is full and nobody takes it
+
+nivel {}
+level {}
+
+Fabrica lo que más retrasa a las divisiones que has encargado
+Makes whatever delays the divisions you ordered the most
+
+Automático: lo que más falte
+Automatic: whatever is needed most
+
+En obras: {}
+Under construction: {}
+
+esperando acero
+waiting for steel
+
+gratis
+free
+
+1 acero
+1 steel
+
+{} acero, {}
+{} steel, {}
+
+Volver a abrir
+Open again
+
+Parar ({} trabajadores)
+Stop ({} workers)
+
+Parar
+Stop
+
+ya ha actuado
+has already acted
+
+resiste
+holds fast
+
+cede
+gives ground
+
+preferente
+first served
+
+ahorra
+saves
+
+de {} vagones esta semana
+of {} wagons this week
+
+Qué lleva
+What it carries
+
+Vía de nivel {}.
+Railway level {}.
+
+Solo hay carretera.
+There is only a road.
+
+Se quedan {} vagones sin pasar.
+{} wagons cannot get through.
+
+Ampliar vía
+Expand railway
+
+Tender vía
+Lay railway
+
+Ya está al máximo.
+It is already at its maximum.
+
+Cruza un río: tarda una semana más.
+Crosses a river: takes one week more.
+
+{}. {}{}. Trincheras {}. {}.
+{}. {}{}. Trenches {}. {}.
+
+, +{} % al defender
+, +{}% when defending
+
+punto
+point
+
+puntos
+points
+
+Líneas de defensa: {} de 3.
+Lines of defence: {} of 3.
+
+Madrid solo cae cuando se rompen las tres. Se rehace una cada dos semanas sin perder otra.
+Madrid only falls when all three are broken. One is rebuilt every two weeks without losing another.
+
+Está lejos del frente: no sabes qué hay.
+It is far from the front: you do not know what is there.
+
+No se ve a nadie defendiendo.
+Nobody can be seen defending.
+
+Defensores vistos
+Defenders seen
+
+{}, moral {}
+{}, {} morale
+
+completa
+at full strength
+
+con bajas
+with casualties
+
+muy castigada
+badly mauled
+
+alta
+high
+
+media
+fair
+
+baja
+low
+
+Bombardear desde el aire
+Bomb from the air
+
+12 fondos. −1 trinchera, −14 de moral
+12 funds. −1 trench, −14 morale
+
+No tienes divisiones vecinas que puedan atacar esta semana.
+You have no neighbouring divisions that can attack this week.
+
+Preparar ataque
+Prepare attack
+
+Pulsa una zona
+Press a
+
+verde
+green
+
+para mover
+zone to move
+
+o una
+or a
+
+roja
+red
+
+para atacar
+one to attack
+
+Marca una división para darle órdenes.
+Mark a division to give it orders.
+
+Edificios
+Buildings
+
+{} de {} huecos
+{} of {} plots
+
+Nada construido.
+Nothing built.
+
+{} Yacimiento o tierra buena para {}.
+{} Deposit or good land for {}.
+
+Una oficina de reclutamiento aquí daría {} reclutas por semana.
+A recruiting office here would give {} recruits a week.
+
+Almacén
+Store
+
+Vías
+Railways
+
+solo carretera
+road only
+
+Suministro
+Supply
+
+Cada número es lo que pasará esta semana por esa vía y lo que cabe. Pulsa una zona para ver sus edificios o una vía para ampliarla.
+Each number shows what will travel along that line this week and what fits. Press a zone to see its buildings, or a line to expand it.
+
+Va holgada
+Room to spare
+
+Casi llena
+Almost full
+
+Llena: hay carga que no cabe
+Full: some cargo does not fit
+
+Zona sin depósito cerca
+Zone with no depot nearby
+
+Tropas
+Troops
+
+Pulsa una zona tuya y luego otra: verde para mover, roja para atacar.
+Press one of your zones and then another: green to move, red to attack.
+
+Lista
+Ready
+
+Le falta algo
+Lacks something
+
+En apuros
+In trouble
+
+Lo que hay en todo tu territorio
+All you have in your territory
+
+Cuadrilla libre
+Free crew
+
+Elige abajo qué construir
+Choose below what to build
+
+empieza esta semana
+starts this week
+
+acero en camino
+steel on its way
+
+falta acero: {}
+steel needed: {}
+
++{} en espera
++{} waiting
+
+Hay que investigarlo.
+It must be researched first.
+
+{} acero
+{} steel
+
+Vía: une dos zonas vecinas. Pulsa una y luego la otra.
+Railway: joins two neighbouring zones. Press one and then the other.
+
+Vía
+Railway
+
+4 acero
+4 steel
+
+Desde {}: pulsa la zona vecina.
+From {}: press the neighbouring zone.
+
+Pulsa la zona donde empieza la vía.
+Press the zone where the railway starts.
+
+{}: pulsa una zona verde.
+{}: press a green zone.
+
+Cancelar (Esc)
+Cancel (Esc)
+
+Hay, pero no llega: vía llena
+There is some, but it cannot arrive: railway full
+
+Gastas más de lo que haces, pero tienes reserva
+You use more than you make, but have reserves
+
+Faltan {} por semana
+Short by {} a week
+
+Llega justo: hay una fábrica esperando
+Just enough: a factory is waiting
+
+Te sobra
+More than enough
+
+Equilibrado
+Balanced
+
+Faltan {} para lo encargado{}
+Short by {} for what you ordered{}
+
+Cubierto
+Covered
+
+Entra
+In
+
+Se usa
+Used
+
+Haces {} por semana.
+You make {} a week.
+
+Nadie recluta.
+Nobody is recruiting.
+
+Ahora no lo fabrica nadie.
+Nobody makes it now.
+
+dañado
+damaged
+
+en obras
+under construction
+
+máx.
+max.
+
+almacén lleno
+store full
+
+falta
+short of
+
+Pasar a esto
+Switch to this
+
+Para {}
+For {}
+
+Construir
+Build
+
+Cadena de producción
+Production chain
+
+De izquierda a derecha: lo que sacas, lo que haces con ello y para quién es. Rojo es lo que te está frenando.
+From left to right: what you extract, what you make with it and who it is for. Red is what holds you back.
+
+Sacar
+Extract
+
+Fundir
+Smelt
+
+Fabricar
+Make
+
+Armar
+Arm
+
+Gente
+People
+
+Si no cabe todo en los trenes, primero va…
+If the trains cannot carry it all, first goes…
+
+Subir
+Move up
+
+El acero de las obras va siempre por delante y lo que vendes fuera, siempre al final. Tus {} locomotoras mueven {} de carga por tramo a la semana; ahora usas {}.
+Steel for construction always goes first, and what you sell abroad always goes last. Your {} locomotives move {} of cargo per section a week; you now use {}.
+
+Encargas una, los trenes le llevan gente y armas, se instruye y sale al mapa. Siempre sabrás de dónde vino cada cosa.
+You order one, trains bring it people and weapons, it trains and joins the map. You will always know where everything came from.
+
+En formación
+Being raised
+
+Ninguna. Diseña una abajo y encárgala.
+None. Design one below and order it.
+
+{}, en {}
+{}, in {}
+
+Anular
+Cancel
+
+Completa. {}
+Complete. {}
+
+En instrucción:
+In training:
+
+Lista: espera sitio en la zona.
+Ready: waiting for room in the zone.
+
+Diseñar
+Design
+
+Nueva
+New
+
+Nombre
+Name
+
+(vacío)
+(empty)
+
+(sin investigar)
+(not researched)
+
+{}.º regimiento
+Regiment {}
+
+Quitar
+Remove
+
+Apoyo
+Support
+
+Añadir regimiento
+Add regiment
+
+Qué sabrá hacer
+What it will do
+
+Ataque
+Attack
+
+Defensa
+Defence
+
+Munición que gasta
+Ammunition use
+
+Sin artillería ni carros le costará tomar posiciones.
+Without artillery or tanks it will struggle to take positions.
+
+Sin infantería casi no aguanta el terreno.
+Without infantry it can hardly hold ground.
+
+Muy buena defensa, poco útil atacando.
+Very good in defence, of little use in attack.
+
+Buena para romper el frente.
+Good for breaking the front.
+
+Vale para cualquier tarea.
+Fit for any task.
+
+Se mueve {} zonas por semana.{}
+It moves {} zones a week.{}
+
+Necesita
+Needs
+
+tienes {}{}
+you have {}{}
+
+semana más
+more week
+
+semanas más
+more weeks
+
+y nadie lo fabrica
+and nobody makes it
+
+hay de sobra
+plenty
+
+Centro
+Centre
+
+Encargar
+Order
+
+Guardar diseño
+Save design
+
+Falta investigar: {}.
+Not researched yet: {}.
+
+No tienes centro de instrucción.
+You have no training centre.
+
+Todas tus divisiones ({})
+All your divisions ({})
+
+División
+Division
+
+Zona
+Zone
+
+Recibe de
+Supplied by
+
+depósito lleno
+depot full
+
+nadie
+nobody
+
+Depósito de
+Depot at
+
+Las piezas
+The pieces
+
+Ataque {}, defensa {}, munición {}. {}.
+Attack {}, defence {}, ammunition {}. {}.
+
+apoyo
+support
+
+víveres
+food
+
+acero
+steel
+
+munición
+ammunition
+
+carbón
+coal
+
+locomotora
+locomotive
+
+locomotoras
+locomotives
+
+moral de la tropa
+troop morale
+
+heridos
+wounded
+
+Sin efecto
+No effect
+
+. No tienes con qué pagarlo
+. You cannot pay for it
+
+Si terminas la semana sin decidir, se hará lo último.
+If you end the week without deciding, the last option is taken.
+
+Pensarlo luego
+Think about it later
+
+La gente que trabaja, come y se alista. Sin ella no hay fábricas ni divisiones.
+The people who work, eat and enlist. Without them there are no factories and no divisions.
+
+Espera tu decisión
+Waiting for your decision
+
+Apoyo de la población
+Support of the people
+
+va hacia {}
+moving towards {}
+
+Con este apoyo las fábricas y la moral van al {} % y se alista un {} % de lo normal.
+With this support, factories and morale run at {}% and {}% of the usual recruits enlist.
+
+Trabajadores
+Workers
+
+para {} puestos
+for {} jobs
+
+{} De cada diez reclutas, tres dejan un puesto de trabajo. Puedes parar cualquier edificio desde su zona.
+{} Out of every ten recruits, three leave a job. You can stop any building from its zone.
+
+Falta gente: todo rinde al {} %.
+Not enough people: everything runs at {}%.
+
+Hay gente para todo.
+There are enough people for everything.
+
+Fondos
+Funds
+
+{} por semana
+{} a week
+
+Lo que comen las ciudades
+What the cities eat
+
+Heridos esperando
+Wounded waiting
+
+Los fondos suben con las zonas que tienes, con el apoyo y con lo que vendes fuera.
+Funds grow with the zones you hold, with support and with what you sell abroad.
+
+Leyes
+Laws
+
+Cada una se puede cambiar cada tres semanas.
+Each one can be changed every three weeks.
+
+Fija {} más.
+Fixed for {} more.
+
+. {} de apoyo
+. {} support
+
+Comprar fuera
+Buy abroad
+
+Por mar tarda 4 semanas y uno de cada cinco se pierde. Por la frontera cuesta la mitad más, tarda 2 y casi nunca falla.{}
+By sea it takes 4 weeks and one order in five is lost. Over the border it costs half as much again, takes 2 and almost never fails.{}
+
+Tu estación de llegadas no funciona: los pedidos esperan.
+Your arrivals station is not working: orders are waiting.
+
+Frontera
+Border
+
+Mar
+Sea
+
+En camino
+On the way
+
+por {}, {}
+by {}, {}
+
+la frontera
+land
+
+mar
+sea
+
+esperando la estación
+waiting for the station
+
+Vender fuera
+Sell abroad
+
+Los trenes lo llevan a la estación de llegadas cuando les sobra sitio.
+Trains take it to the arrivals station when they have room.
+
+tienes {}
+you have {}
+
+{} por {}
+{} for {}
+
+Nada
+Nothing
+
+Operaciones
+Operations
+
+Red de informadores
+Network of informers
+
+Cuatro semanas viendo todas las divisiones enemigas
+Four weeks seeing every enemy division
+
+5 fondos
+5 funds
+
+Sabotaje
+Sabotage
+
+Dos de cada tres veces quema un tercio de su munición y un cuarto de sus víveres
+Two times out of three, burns a third of their ammunition and a quarter of their food
+
+10 fondos
+10 funds
+
+Bombardeo aéreo
+Air strike
+
+Ablanda una zona antes de atacarla. Se ordena desde el mapa, pulsando la zona
+Softens a zone before you attack it. Order it on the map by pressing the zone
+
+12 fondos
+12 funds
+
+12 puntos por semana. Puedes llevar una o dos a la vez; con dos, se reparten. Cada mejora abre la siguiente.
+12 points a week. You can follow one or two at a time; two share the points. Each one opens the next.
+
+Conseguida
+Done
+
+En marcha: {}. Pulsa para parar
+Under way: {}. Press to stop
+
+. Pulsa para empezar
+. Press to start
+
+Antes:
+First:
+
+Conserva Madrid 26 semanas y pierde el menor terreno posible.
+Hold Madrid for 26 weeks and lose as little ground as possible.
+
+Toma Madrid en 26 semanas o domina las zonas que lo rodean.
+Take Madrid within 26 weeks or control the zones around it.
+
+Saca y fabrica
+Extract and make
+
+Hierro para acero. Acero y químicos para munición. Grano para víveres. Acero para armas.
+Iron for steel. Steel and chemicals for ammunition. Grain for food. Steel for weapons.
+
+Muévelo
+Move it
+
+Todo viaja solo por la mejor ruta, pero cada vía tiene un tope. Si una se pone roja, amplíala o tiende otra. Por carretera caben 5 vagones.
+Everything finds the best route by itself, but each railway has a limit. If one turns red, expand it or lay another. Roads carry 5 wagons.
+
+Repártelo
+Share it out
+
+Una división solo recibe munición, víveres y reemplazos si tiene un depósito a dos zonas o menos.
+A division only gets ammunition, food and replacements if a depot is two zones away or closer.
+
+Forma divisiones
+Raise divisions
+
+Diseñas, encargas y el centro de instrucción va juntando reclutas de los pueblos y armas de tus fábricas.
+You design and order, and the training centre gathers recruits from the towns and weapons from your factories.
+
+Combate
+Fight
+
+En la capa Tropas eliges divisiones y pulsas una zona. Antes de atacar eliges el plan y ves la probabilidad con sus razones.
+In the Troops layer, choose divisions and press a zone. Before attacking you choose a plan and see the odds and the reasons.
+
+Cuida la retaguardia
+Look after the home front
+
+Las ciudades comen, trabajan y se alistan. Si pierdes su apoyo, producen menos, protestan y al final se acabó la guerra.
+Cities eat, work and enlist. If you lose their support they produce less, they protest, and in the end the war is over.
+
+Decide
+Decide
+
+Leyes, compras, ventas, órdenes a cada división y problemas que llegan solos. Todo tiene un precio.
+Laws, purchases, sales, orders for each division and problems that turn up on their own. Everything has a price.
+
+Lo que más efecto tiene
+What matters most
+
+División sin munición
+Division without ammunition
+
+Rinde al 45 %
+Fights at 45%
+
+Cada una mueve 25 vagones un tramo de vía por semana. Queman carbón
+Each moves 25 wagons along one section of railway a week. They burn coal
+
+Bombardeos
+Air raids
+
+Dejan un edificio fuera de servicio hasta que lo reparas
+They put a building out of action until you repair it
+
+Sin víveres
+Without food
+
+Pierde 12 de moral por semana y no recibe reemplazos
+Loses 12 morale a week and gets no replacements
+
+Cada nivel de trinchera
+Each trench level
+
++14 % para el defensor
++14% for the defender
+
+Madrid
+Madrid
+
+Doble de defensa y tres líneas que romper una a una
+Double defence and three lines to break one by one
+
+Zona perdida
+Zone lost
+
+Pierdes lo almacenado y sus edificios quedan dañados
+You lose what was stored there and its buildings are damaged
+
+Zona conquistada
+Zone taken
+
+Algo de munición y víveres, y puedes construir en ella
+Some ammunition and food, and you can build in it
+
+Teclas
+Keys
+
+Cambiar de pantalla
+Change screen
+
+Tabulador
+Tab
+
+Cambiar entre Suministro y Tropas
+Switch between Supply and Troops
+
+Intro
+Enter
+
+Terminar la semana o cerrar un aviso
+End the week or close a message
+
+Esc
+Esc
+
+Cancelar o cerrar
+Cancel or close
+
+Acercar y alejar el mapa
+Zoom the map in and out
+
+Pantalla completa
+Full screen
+
+Las cifras, las divisiones y dónde hay fábricas o minas están simplificadas y no son datos históricos.
+Figures, divisions and the places of factories and mines are simplified and are not historical data.
+
+Volver al inicio
+Back to the start
+
+{} una línea de Madrid. {} {}
+{} a line in Madrid. {} {}
+
+Has roto
+You have broken
+
+El enemigo rompe
+The enemy breaks
+
+Queda
+Left:
+
+Quedan
+Left:
+
+Has tomado
+You have taken
+
+El ataque a
+The attack on
+
+ha fallado
+has failed
+
+El enemigo toma
+The enemy takes
+
+resiste un ataque
+holds off an attack
+
+Tus bajas: {}. Bajas enemigas: {}. {} un {} % de ganar.
+Your losses: {}. Enemy losses: {}. {} a {}% chance to win.
+
+Tenías
+You had
+
+El enemigo tenía
+The enemy had
+
+Deshechas:
+Destroyed:
+
+Ataque a {}
+Attack on {}
+
+Quién va
+Who goes
+
+desde {}, munición {}, moral {}
+from {}, ammunition {}, morale {}
+
+Si ganas, no dejar vacía ninguna zona del frente
+If you win, leave no zone of the front empty
+
+Cómo
+How
+
+Sin ventajas ni costes
+No advantages and no costs
+
+Con artillería
+With artillery
+
+Tus cañones rinden un 60 % más. Gastas casi el doble de munición
+Your guns hit 60% harder. You use almost twice the ammunition
+
+De noche
+At night
+
+Dos trincheras menos y sin castigo por el río. Atacas un 12 % peor
+Two trenches fewer and no river penalty. You attack 12% worse
+
+Marca al menos una división.
+Mark at least one division.
+
+de ganar
+to win
+
+Por qué
+Why
+
+Atacar
+Attack
+
+Dejarlo
+Leave it
+
+Parte de la semana
+Weekly report
+
+Transportado
+Transported
+
+No llegó todo: {}.
+Not everything arrived: {}.
+
+El enemigo no ha atacado.
+The enemy has not attacked.
+
+Novedades
+News
+
+Semana {}. {} puntos tuyos y {} del enemigo. Tienes {} y {}.
+Week {}. {} points for you and {} for the enemy. You have {} and {}.
+
+Has ganado
+You have won
+
+Has perdido
+You have lost
+
+tramo de vía
+section of railway
+
+tramos de vía
+sections of railway
+
+Jugar otra vez
+Play again
+
+Ver el mapa
+See the map
+
+En {}. {}. Ataque {}, defensa {}.
+In {}. {}. Attack {}, defence {}.
+
+De dónde viene
+Where it comes from
+
+Si la atacan
+If it is attacked
+
+Defensa normal
+Normal defence
+
+Se retira si pierde
+Withdraws if it loses
+
+Resistir a toda costa
+Hold at all costs
+
++15 % de defensa, pero un 30 % más de bajas
++15% defence, but 30% more casualties
+
+Ceder terreno
+Give ground
+
+−15 % de defensa, un 40 % menos de bajas y pierde menos moral al retirarse
+−15% defence, 40% fewer casualties and less morale lost when withdrawing
+
+Preferente
+First served
+
+Coge sitio en el depósito y se sirve antes que las demás
+Takes a place at the depot and is served before the others
+
+Primero las del frente
+Those at the front first
+
+Ahorrar
+Save
+
+Gasta un 40 % menos y rinde un 10 % menos. Se sirve la última
+Uses 40% less and fights 10% worse. Served last
+
+Ya existía al empezar o llegó de fuera del mapa.
+It existed at the start or came from outside the map.
+
+Historia
+History
+
+Semana {}
+Week {}
+
+Ver en el mapa
+See on the map
+
+Cerrar
+Close
+
+noviembre
+November
+
+diciembre
+December
+
+enero
+January
+
+febrero
+February
+
+marzo
+March
+
+abril
+April
+
+mayo
+May
+
+Mina
+Mine
+
+Química
+Chemicals
+
+Armas
+Weapons
+
+Cuartel
+Barracks
+
+Llegadas
+Arrivals
+
+Trenes
+Trains
+
+Antiaérea
+Flak
+
+Mira la cadena de producción
+Look at the production chain
+
+Construye algo
+Build something
+
+Encarga una división
+Order a division
+
+Elige una investigación
+Choose a research project
+
+Termina la semana
+End the week
+
+fundiciones
+foundries
+
+armas, munición y obras
+weapons, ammunition and works
+
+divisiones y ciudades
+divisions and cities
+
+divisiones nuevas y bajas
+new divisions and losses
+
+divisiones nuevas
+new divisions
+
+fundiciones y trenes
+foundries and trains
+
+El frente
+The front
+
+Munición, víveres y reemplazos
+Ammunition, food and replacements
+
+Divisiones nuevas
+New divisions
+
+Reclutas y armas a los centros
+Recruits and weapons to the centres
+
+Las fábricas
+The factories
+
+Materias primas
+Raw materials
+
+Las ciudades
+The cities
+
+Víveres para la población
+Food for the people
+
+Gobierno
+Government
+
+El juego está en español.
+The game is in English.
+
+Fábricas, vías y depósitos (Tabulador)
+Factories, railways and depots (Tab)
+
+Divisiones, movimientos y ataques (Tabulador)
+Divisions, moves and attacks (Tab)
+
+Acercar (rueda del ratón)
+Zoom in (mouse wheel)
+
+Alejar
+Zoom out
+
+Ver todo el mapa
+See the whole map
+
+x
+x

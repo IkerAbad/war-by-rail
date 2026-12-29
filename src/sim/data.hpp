@@ -53,17 +53,18 @@ struct TechInfo { std::string_view branch, name, help; int cost = 0; Tech before
 struct TerrainInfo { std::string_view name; double defence; };
 struct SideInfo { std::string_view name; std::vector<int> sources; };
 
-extern const std::array<GoodInfo, kGoods> kGoodInfo;
-extern const std::array<BuildingInfo, kBuildings> kBuildingInfo;
-extern const std::array<LawInfo, kLaws> kLawInfo;
-extern const std::array<MarketItem, 9> kMarket;
-extern const std::vector<Dilemma> kDilemmas;
-extern const std::array<BattalionInfo, kBattalions> kBattalionInfo;
-extern const std::array<TechInfo, kTechs> kPlayerTech;   // cost 0: not in the player's tree
-extern const std::array<TechInfo, kTechs> kEnemyTech;
-extern const std::array<TerrainInfo, 7> kTerrainInfo;
+extern const std::array<GoodInfo, kGoods>& kGoodInfo;
+extern const std::array<BuildingInfo, kBuildings>& kBuildingInfo;
+extern const std::array<LawInfo, kLaws>& kLawInfo;
+extern const std::array<MarketItem, 9>& kMarket;
+extern const std::vector<Dilemma>& kDilemmas;
+extern const std::array<BattalionInfo, kBattalions>& kBattalionInfo;
+extern const std::array<TechInfo, kTechs>& kPlayerTech;   // cost 0: not in the player's tree
+extern const std::array<TechInfo, kTechs>& kEnemyTech;
+extern const std::array<TerrainInfo, 7>& kTerrainInfo;
 extern const std::array<double, kEnemyGoods> kEnemyOutput;
 const SideInfo& side_info(Side s);
+void each_table_text(void (*f)(std::string_view&));         // names and explanations, for set_language
 const Recipe& arms_recipe(Good product);                 // rifles, mg, guns or tanks
 
 constexpr int kWeeks = 26, kStack = 4, kZones = 34, kMaxZonePower = 90;

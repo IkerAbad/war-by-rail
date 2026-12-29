@@ -58,7 +58,7 @@ Game::Game(Side p, int dif, std::uint32_t seed) : difficulty(dif), player(p), rn
     log.out.resize(log.sites.size());
     last.used.assign(M.edges.size(), 0); last.stuck.assign(M.edges.size(), 0);
     enemy_cap = int(std::count_if(units.begin(), units.end(), [&](const Unit& u) { return u.side != p; })) + std::array{1, 3, 6}[dif];
-    for (Unit& u : units) if (u.side == p) u.history = {{1, "En " + std::string(M.zones[u.zone].name) + " desde el principio"}};
+    for (Unit& u : units) if (u.side == p) u.history = {{1, "En "_t + std::string(M.zones[u.zone].name) + " desde el principio"_t}};
 }
 
 bool Game::open(Tech t) const {
@@ -121,7 +121,7 @@ void Game::enemy_plan(Side s) {
         if (S.forming.size() >= 3 || have >= enemy_cap || !enough) continue;
         S.recruits -= c.men;
         for (int g = 0; g < kEnemyGoods; ++g) S.stock[g] -= c.abstract[g];
-        S.forming.push_back({std::to_string(++S.raised) + ".ª División", m, c.weeks});
+        S.forming.push_back({nth_division(++S.raised), m, c.weeks});
     }
 }
 void Game::enemy_economy(Side s) {
@@ -194,7 +194,7 @@ Battle Game::attack(const std::vector<int>& at, int z, bool keep_front, Plan pla
     home.mood += R.won ? (R.line ? 2 : 1 + map().zones[z].value * .4) : -1.5;
     if (R.won && !R.line && !over) { put(z, kAmmo, 4); put(z, kFood, 4); }
     for (int id : ids) if (const int i = unit_index(id); i >= 0)
-        units[i].history.push_back({week, (R.line ? "Rompe una línea en " : R.won ? "Toma " : "Fracasa ante ") + std::string(map().zones[z].name)});
+        units[i].history.push_back({week, (R.line ? "Rompe una línea en "_t : R.won ? "Toma "_t : "Fracasa ante "_t) + std::string(map().zones[z].name)});
     return R;
 }
 void Game::after_battles(const std::vector<Zone>& before) {
@@ -208,7 +208,7 @@ void Game::research() {
     const double x = 12. / double(S.researching.size());
     for (Tech t : std::vector(S.researching)) if ((S.progress[t] += x) >= kPlayerTech[t].cost) {
         S.tech[t] = true; std::erase(S.researching, t);
-        news.push_back("Investigación terminada: " + std::string(kPlayerTech[t].name) + ". " + std::string(kPlayerTech[t].help));
+        news.push_back("Investigación terminada: "_t + std::string(kPlayerTech[t].name) + ". " + std::string(kPlayerTech[t].help));
     }
 }
 void Game::arrivals() {
@@ -225,17 +225,17 @@ void Game::arrivals() {
         {18, kRepublic, "La aviación y los camiones refuerzan la carretera de Aragón.", {{eVehicles, 6}, {eAmmo, 20}}}};
     for (const Arrival& a : plan) {
         if (a.week != week) continue;
-        news.push_back((a.side == player ? "" : "Informe del enemigo: ") + std::string(a.text)); bool lost = false;
+        news.push_back((a.side == player ? "" : "Informe del enemigo: "_t) + tr(a.text)); bool lost = false;
         if (a.unit) {
             int z = map().zone(a.zone);
             if (!owns(z, a.side) || stacked(z) >= kStack) { z = -1; for (int s : side_info(a.side).sources) if (owns(s, a.side) && stacked(s) < kStack) { z = s; break; } }
-            if (z >= 0) { Unit& u = add_unit(a.side, a.unit, a.m, z); u.xp = 1; u.morale = 90; u.history = {{week, "Llega de fuera del mapa"}}; } else lost = true;
+            if (z >= 0) { Unit& u = add_unit(a.side, a.unit, a.m, z); u.xp = 1; u.morale = 90; u.history = {{week, "Llega de fuera del mapa"_t}}; } else lost = true;
         }
         if (a.side != player) { sides[a.side].recruits += a.recruits; for (auto [g, q] : a.goods) sides[a.side].stock[g] += q; continue; }
         const Site* st = nullptr;
         for (const Site& s : log.sites) if (s.kind == kArrivals && works_here(s)) { st = &s; break; }
-        if (lost) news.back() += " No tienen por dónde entrar y se pierden.";
-        if (!st) { if (a.recruits > 0 || !a.goods.empty()) news.back() += " La estación de llegadas no funciona: el envío se pierde."; continue; }
+        if (lost) news.back() += " No tienen por dónde entrar y se pierden."_t;
+        if (!st) { if (a.recruits > 0 || !a.goods.empty()) news.back() += " La estación de llegadas no funciona: el envío se pierde."_t; continue; }
         put(st->zone, kRecruits, a.recruits / 100, st->id);
         for (auto [g, q] : a.goods) {
             const Good to = g == eVehicles ? kTanks : g == eGuns ? kGuns : g == eRifles ? kRifles : g == eMg ? kMg : g == eFood ? kFood : kAmmo;
@@ -245,9 +245,9 @@ void Game::arrivals() {
 }
 void Game::finish() {
     const int r = points(kRepublic); week = kWeeks;
-    if (r >= 47) over = Verdict{kRepublic, "La República resiste en Madrid y además ha ganado terreno."};
-    else if (r >= 36) over = Verdict{kRepublic, "Madrid resiste. El frente queda en tablas y la República conserva la capital."};
-    else over = Verdict{kNational, "Madrid no ha caído, pero el bando nacional domina sus accesos."};
+    if (r >= 47) over = Verdict{kRepublic, "La República resiste en Madrid y además ha ganado terreno."_t};
+    else if (r >= 36) over = Verdict{kRepublic, "Madrid resiste. El frente queda en tablas y la República conserva la capital."_t};
+    else over = Verdict{kNational, "Madrid no ha caído, pero el bando nacional domina sus accesos."_t};
 }
 void Game::end_week() {
     if (over) return;
@@ -256,7 +256,7 @@ void Game::end_week() {
     enemy_plan(e); ai_military(e); after_battles(before);
     for (const Battle& b : battles) log.wounded += double(b.side == player ? b.attacker_wounded : b.defender_wounded) / 100;
     for (const Battle& b : battles) for (int id : b.defenders) if (const int i = unit_index(id); i >= 0 && units[i].side == player)
-        units[i].history.push_back({week, (b.line ? "Pierde una línea en " : b.won ? "Pierde " : "Resiste en ") + std::string(map().zones[b.zone].name)});
+        units[i].history.push_back({week, (b.line ? "Pierde una línea en "_t : b.won ? "Pierde "_t : "Resiste en "_t) + std::string(map().zones[b.zone].name)});
     if (over) return;
     enemy_economy(e);
     produce(); do_works(); last = transport();
@@ -275,12 +275,12 @@ void Game::end_week() {
     ++week;
     arrivals(); next_dilemma(); choose_products();
     if (week > kWeeks) finish();
-    else if (points(player) < 12) over = Verdict{e, "Tu frente se ha hundido: ya no te quedan zonas con las que rehacerte."};
+    else if (points(player) < 12) over = Verdict{e, "Tu frente se ha hundido: ya no te quedan zonas con las que rehacerte."_t};
 }
 
 std::string number(double v) {
     std::string s = std::to_string(long(std::floor(std::abs(v) + .5)));
-    for (int i = int(s.size()) - 3; i > 0; i -= 3) s.insert(std::size_t(i), ".");
+    for (int i = int(s.size()) - 3; i > 0; i -= 3) s.insert(std::size_t(i), language() == Language::kEnglish ? "," : ".");
     return (v < -.5 ? "-" : "") + s;
 }
 std::string amount(Good g, double crates) { return number(crates * kGoodInfo[g].scale); }

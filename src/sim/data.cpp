@@ -3,13 +3,13 @@
 
 namespace syl {
 
-const std::array<GoodInfo, kGoods> kGoodInfo{{
+static std::array<GoodInfo, kGoods> kGoodInfoText{{
     {"Hierro", "vagones", 0x7d5a4a, 1}, {"Químicos", "vagones", 0x8a6bb0, 1}, {"Grano", "vagones", 0xc99a2e, 1},
     {"Acero", "vagones", 0x5b6f82, 1}, {"Munición", "vagones", 0xc4472f, 1}, {"Víveres", "vagones", 0x5a8f3c, 1},
     {"Reclutas", "reclutas", 0x2f7f86, 100}, {"Fusiles", "fusiles", 0xa0622d, 100}, {"Ametralladoras", "ametralladoras", 0x6b4b86, 10},
     {"Cañones", "cañones", 0x3f4c5c, 4}, {"Carros", "carros", 0x70622a, 5}, {"Carbón", "vagones", 0x33302e, 1}}};
 
-const std::array<BuildingInfo, kBuildings> kBuildingInfo{{
+static std::array<BuildingInfo, kBuildings> kBuildingInfoText{{
     {"Mina de hierro", "Saca hierro para el acero o para venderlo fuera. Solo donde hay yacimiento.", 3, 3, 20, kIron, kNoTech, {{}, {kIron, 8}}},
     {"Planta química", "Hace los químicos de la pólvora. Solo donde hay yacimiento.", 4, 3, 15, kChem, kNoTech, {{}, {kChem, 6}}},
     {"Granja", "Da grano para los víveres. Solo en tierra fértil.", 2, 2, 15, kGrain, kNoTech, {{}, {kGrain, 9}}},
@@ -26,7 +26,7 @@ const std::array<BuildingInfo, kBuildings> kBuildingInfo{{
     {"Taller ferroviario", "Monta una locomotora cada dos semanas por nivel. Sin locomotoras, la carga se queda en el andén.", 4, 3, 20},
     {"Defensa antiaérea", "Protege esta zona y las vecinas de los bombardeos.", 3, 2, 5}}};
 
-const std::array<LawInfo, kLaws> kLawInfo{{
+static std::array<LawInfo, kLaws> kLawInfoText{{
     {"Jornada", "Cuánto se trabaja en fábricas, minas y granjas.", {{{"48 horas", "Producción normal", 1, 0}, {"60 horas", "+12 % de producción", 1.12, -6}, {"Día y noche", "+25 % de producción, pero cada semana puede romperse un edificio", 1.25, -14}}}},
     {"Raciones", "Cuánto comen las ciudades.", {{{"Reducidas", "Las ciudades comen un 35 % menos", .65, -10}, {"Normales", "Consumo normal", 1, 0}, {"Generosas", "Las ciudades comen un 35 % más", 1.35, 7}}}},
     {"Reclutamiento", "A quién llaman las oficinas.", {{{"Voluntarios", "−30 % de reclutas", .7, 5}, {"Quintas", "Reclutas normales", 1, 0}, {"Movilización general", "+50 % de reclutas", 1.5, -10}}}},
@@ -34,10 +34,10 @@ const std::array<LawInfo, kLaws> kLawInfo{{
     {"Propaganda", "Cuesta fondos cada semana.", {{{"Ninguna", "No cuesta nada", 0, 0}, {"Radio y carteles", "2 fondos por semana", 1, 5, 2}, {"Gran campaña", "5 fondos por semana", 2, 10, 5}}}},
     {"Instrucción", "Cuánto se prepara cada división nueva.", {{{"Rápida", "1 semana. Sale con menos moral", 1, 0}, {"Normal", "2 semanas", 2, 0}, {"Completa", "4 semanas. Sale con experiencia y más moral", 4, 0}}}}}};
 
-const std::array<MarketItem, 9> kMarket{{{"Fusiles", kRifles, 10, 12}, {"Ametralladoras", kMg, 4, 11}, {"Cañones", kGuns, 4, 14}, {"Carros", kTanks, 3, 16}, {"Munición", kAmmo, 14, 10},
+static std::array<MarketItem, 9> kMarketText{{{"Fusiles", kRifles, 10, 12}, {"Ametralladoras", kMg, 4, 11}, {"Cañones", kGuns, 4, 14}, {"Carros", kTanks, 3, 16}, {"Munición", kAmmo, 14, 10},
     {"Víveres", kFood, 16, 7}, {"Carbón", kCoal, 16, 6}, {"Acero", kSteel, 8, 8}, {"Locomotora", kNoGood, 1, 9}}};
 
-const std::vector<Dilemma> kDilemmas{
+static std::vector<Dilemma> kDilemmasText{
     {"Refugiados en la estación", "Han llegado miles de personas huyendo del frente. No traen nada, pero pueden trabajar y alistarse.", {{"Acogerlas y darles de comer", {.support = 6, .food = -12, .recruits = 6}}, {"Ponerlas a trabajar en las obras", {.support = -3, .steel = 6, .food = -5}}, {"Mandarlas más lejos", {.support = -6}}}},
     {"Los ferroviarios piden descanso", "Llevan semanas sin parar y las locomotoras tampoco.", {{"Darles una paga extra", {.funds = -7, .support = 4}}, {"Parar dos máquinas y repararlas", {.support = 2, .coal = -5, .engines = 1}}, {"Que sigan", {.support = -5, .engines = -1}}}},
     {"Un comerciante extranjero", "Ofrece fusiles usados a buen precio. Nadie responde de cómo están.", {{"Comprarlos todos", {.funds = -12, .rifles = 14}}, {"Comprar la mitad", {.funds = -7, .rifles = 7}}, {"No fiarse", {}}}},
@@ -53,7 +53,7 @@ const std::vector<Dilemma> kDilemmas{
     {"Jóvenes que quieren alistarse", "Una agrupación entera se presenta en las oficinas. Son obreros cualificados.", {{"Al frente con ellos", {.support = -2, .recruits = 12, .morale = 3}}, {"Que sigan en las fábricas", {.support = -1, .steel = 5, .ammo = 5}}, {"Que elija cada uno", {.support = 4, .recruits = 4}}}},
     {"Frío en las trincheras", "La helada ha llegado antes de tiempo.", {{"Repartir carbón y mantas", {.funds = -3, .coal = -8, .morale = 8}}, {"Pedir mantas a las casas", {.support = -4, .morale = 5}}, {"Aguantar", {.morale = -9}}}}};
 
-const std::array<BattalionInfo, kBattalions> kBattalionInfo{{
+static std::array<BattalionInfo, kBattalions> kBattalionInfoText{{
     {"Milicia", "Voluntarios con poca instrucción. Baratos y rápidos de formar, sirven para ocupar zonas tranquilas.", 500, 1.5, 2.5, .6, {{{kRecruits, 5}, {kRifles, 3}}}, {{{eRifles, 4}}}},
     {"Infantería", "La base de todo. Ataca y defiende aceptablemente y es la que conserva el terreno.", 600, 3, 4, 1, {{{kRecruits, 6}, {kRifles, 5}}}, {{{eRifles, 6}}}},
     {"Ametralladoras", "Muy fuertes defendiendo, casi inútiles atacando.", 400, 1, 6.5, 1.5, {{{kRecruits, 4}, {kMg, 4}}}, {{{eMg, 4}}}},
@@ -66,9 +66,9 @@ const std::array<BattalionInfo, kBattalions> kBattalionInfo{{
     {"Sanidad", "Reduce las bajas un 30 % en cada combate.", 200, 0, 0, 0, {{{kRecruits, 2}}}, {{{eRifles, 1}}}, kFieldHospitals}}};
 
 const std::array<double, kEnemyGoods> kEnemyOutput{9, 11, 12, 4, 2.2, 1.6, 1};
-const std::array<TerrainInfo, 7> kTerrainInfo{{{"Ciudad", 2}, {"Barrios", 1.5}, {"Bosque", 1.3}, {"Sierra", 1.6}, {"Colinas", 1.2}, {"Llano", 1}, {"Ribera", 1.1}}};
+static std::array<TerrainInfo, 7> kTerrainInfoText{{{"Ciudad", 2}, {"Barrios", 1.5}, {"Bosque", 1.3}, {"Sierra", 1.6}, {"Colinas", 1.2}, {"Llano", 1}, {"Ribera", 1.1}}};
 
-const std::array<TechInfo, kTechs> kPlayerTech = [] {
+static std::array<TechInfo, kTechs> kPlayerTechText = [] {
     std::array<TechInfo, kTechs> t{};
     t[kSleepers] = {"Transporte", "Traviesas reforzadas", "Todas las vías llevan un 50 % más.", 18};
     t[kMotor] = {"Transporte", "Transporte a motor", "Las carreteras pasan de 5 a 12 vagones y puedes dar camiones a las divisiones.", 26, kSleepers};
@@ -89,7 +89,7 @@ const std::array<TechInfo, kTechs> kPlayerTech = [] {
     return t;
 }();
 
-const std::array<TechInfo, kTechs> kEnemyTech = [] {
+static std::array<TechInfo, kTechs> kEnemyTechText = [] {
     std::array<TechInfo, kTechs> t{};
     auto set = [&](Tech k, int cost, Tech before = kNoTech) { t[k].cost = cost; t[k].before = before; };
     set(kDrill, 16); set(kCrossfire, 24, kDrill); set(kInfiltration, 30, kCrossfire); set(kVeteranStaff, 38, kInfiltration);
@@ -98,6 +98,16 @@ const std::array<TechInfo, kTechs> kEnemyTech = [] {
     set(kNightShift, 18); set(kSerialAmmo, 24, kNightShift); set(kFieldHospitals, 28, kSerialAmmo); set(kMobilised, 36, kFieldHospitals);
     return t;
 }();
+
+const std::array<GoodInfo, kGoods>& kGoodInfo = kGoodInfoText;
+const std::array<BuildingInfo, kBuildings>& kBuildingInfo = kBuildingInfoText;
+const std::array<LawInfo, kLaws>& kLawInfo = kLawInfoText;
+const std::array<MarketItem, 9>& kMarket = kMarketText;
+const std::vector<Dilemma>& kDilemmas = kDilemmasText;
+const std::array<BattalionInfo, kBattalions>& kBattalionInfo = kBattalionInfoText;
+const std::array<TechInfo, kTechs>& kPlayerTech = kPlayerTechText;
+const std::array<TechInfo, kTechs>& kEnemyTech = kEnemyTechText;
+const std::array<TerrainInfo, 7>& kTerrainInfo = kTerrainInfoText;
 
 const Recipe& arms_recipe(Good product) {
     static const Recipe rifles{{{{kSteel, 4}}}, {kRifles, 12}}, mg{{{{kSteel, 3}}}, {kMg, 4}}, guns{{{{kSteel, 4}}}, {kGuns, 3}}, tanks{{{{kSteel, 7}}}, {kTanks, 2}};
@@ -140,12 +150,25 @@ static MapInfo load_map() {
 const MapInfo& map() { static const MapInfo m = load_map(); return m; }
 const int kMadrid = map().zone("mad");
 
-const SideInfo& side_info(Side s) {
-    static const std::array<SideInfo, 2> info = [] {
+static std::array<SideInfo, 2>& side_text() {
+    static std::array<SideInfo, 2> info = [] {
         auto ids = [](std::initializer_list<const char*> k) { std::vector<int> v; for (auto x : k) v.push_back(map().zone(x)); return v; };
         return std::array<SideInfo, 2>{{{"República", ids({"tar", "vil", "sac"})}, {"Bando nacional", ids({"tal", "avi", "seg", "sep", "sig"})}}};
     }();
-    return info[s];
+    return info;
+}
+const SideInfo& side_info(Side s) { return side_text()[s]; }
+
+void each_table_text(void (*f)(std::string_view&)) {
+    for (auto& x : kGoodInfoText) f(x.name), f(x.unit);
+    for (auto& x : kBuildingInfoText) f(x.name), f(x.help);
+    for (auto& x : kLawInfoText) { f(x.name); f(x.help); for (auto& o : x.option) f(o.name), f(o.help); }
+    for (auto& x : kMarketText) f(x.name);
+    for (auto& x : kDilemmasText) { f(x.title); f(x.text); for (auto& c : x.choice) f(c.name); }
+    for (auto& x : kBattalionInfoText) f(x.name), f(x.help);
+    for (auto& x : kPlayerTechText) f(x.branch), f(x.name), f(x.help);
+    for (auto& x : kTerrainInfoText) f(x.name);
+    for (auto& x : side_text()) f(x.name);
 }
 
 }  // namespace syl

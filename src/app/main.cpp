@@ -33,19 +33,20 @@ struct System : SystemInterface_SDL {
     bool LogMessage(Rml::Log::Type t, const Rml::String& m) override { SDL_Log("%s", m.c_str()); if (t <= Rml::Log::LT_WARNING) ++problems; return true; }
     int problems = 0;
 };
-int fail(const char* what) {
-    SDL_Log("%s: %s", what, SDL_GetError());
+using syl::operator""_t;
+int fail(const std::string& what) {
+    SDL_Log("%s: %s", what.c_str(), SDL_GetError());
 #ifndef SYL_DEV
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Sierra y Llano", (std::string(what) + "\n" + SDL_GetError()).c_str(), nullptr);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Retaguardia", (what + "\n" + SDL_GetError()).c_str(), nullptr);
 #endif
     return 1;
 }
 }  // namespace
 
 int main(int argc, char** argv) {
-    SDL_SetAppMetadata("Sierra y Llano", "0.2.0", "sierra-y-llano");
+    SDL_SetAppMetadata("Retaguardia", "0.3.0", "retaguardia");
     SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");
-    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) return fail("No se ha podido iniciar el juego.");
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) return fail("No se ha podido iniciar el juego."_t);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     int w = 1680, h = 940; bool maximised = true; const char* script = nullptr; std::string save_file;
     for (int i = 1; i < argc; ++i) {
@@ -53,14 +54,18 @@ int main(int argc, char** argv) {
         else if (!std::strcmp(argv[i], "--script") && i + 1 < argc) { script = argv[++i]; maximised = false; }
         else if (!std::strcmp(argv[i], "--save") && i + 1 < argc) save_file = argv[++i];
     }
-    SDL_Window* window = SDL_CreateWindow("Sierra y Llano", w, h, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN | (maximised ? SDL_WINDOW_MAXIMIZED : 0));
-    if (!window) return fail("No se ha podido abrir la ventana. Hace falta OpenGL 3.3.");
+    SDL_Window* window = SDL_CreateWindow("Retaguardia", w, h, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN | (maximised ? SDL_WINDOW_MAXIMIZED : 0));
+    if (!window) return fail("No se ha podido abrir la ventana. Hace falta OpenGL 3.3."_t);
     SDL_SetWindowMinimumSize(window, 1100, 680);
     SDL_GLContext gl = SDL_GL_CreateContext(window);
-    if (!gl || !SDL_GL_MakeCurrent(window, gl)) return fail("Tu tarjeta gráfica no ofrece OpenGL 3.3. Prueba a actualizar el controlador.");
+    if (!gl || !SDL_GL_MakeCurrent(window, gl)) return fail("Tu tarjeta gráfica no ofrece OpenGL 3.3. Prueba a actualizar el controlador."_t);
     const bool vsync = SDL_GL_SetSwapInterval(1);
-    if (!RmlGL3::Initialize()) return fail("No se ha podido cargar OpenGL.");
-    if (save_file.empty()) { char* p = SDL_GetPrefPath(nullptr, "Sierra y Llano"); save_file = std::string(p ? p : "") + "partida.sav"; SDL_free(p); }
+    if (!RmlGL3::Initialize()) return fail("No se ha podido cargar OpenGL."_t);
+    if (save_file.empty()) {
+        char* p = SDL_GetPrefPath(nullptr, "Retaguardia"); save_file = std::string(p ? p : "") + "partida.sav"; SDL_free(p);
+        // games saved under the first name of the game
+        if (!SDL_GetPathInfo(save_file.c_str(), nullptr)) { std::string old = save_file; if (const auto at = old.rfind("Retaguardia"); at != std::string::npos) { old.replace(at, 11, "Sierra y Llano"); SDL_CopyFile(old.c_str(), save_file.c_str()); } }
+    }
 
     int code = 0;
     {
@@ -79,7 +84,8 @@ int main(int argc, char** argv) {
         {
             syl::App app(ctx, save_file);
             app.toggle_fullscreen = [&] { SDL_SetWindowFullscreen(window, !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN)); };
-            if (!app.load()) code = fail("Faltan archivos del juego.");
+            app.retitle = [&] { SDL_SetWindowTitle(window, syl::game_title().c_str()); };
+            if (!app.load()) code = fail("Faltan archivos del juego."_t);
 #ifdef SYL_DEV
             syl::Dev dev(script, app, ctx, window);
 #else
