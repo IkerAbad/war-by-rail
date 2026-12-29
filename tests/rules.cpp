@@ -48,6 +48,7 @@ static void transport_conserves_goods() {
     std::erase_if(g.log.sites, [](const Site& s) { return s.kind != kDepot; });   // nothing produces or consumes
     push_site(g, kTraining, Z("val"), 3);
     for (int i = 0; i < 3; ++i) CHECK(g.raise(g.sides[kRepublic].designs[0], Z("val")));
+    g.home.seen = ~0u;                                             // no dilemmas: they give and take goods
     std::array<double, kGoods> banked{}; int shipments = 0;
     const auto before = everything(g);
     for (int w = 0; w < 5; ++w) {
@@ -57,7 +58,10 @@ static void transport_conserves_goods() {
         for (const Unit& u : g.units) if (u.side == g.player && u.from) for (int k = 0; k < kGoods; ++k) banked[k] += total((*u.from)[k]);
         remove_player_units(g);
         const auto now = everything(g);
-        for (int k = 0; k < kGoods; ++k) CHECK(std::abs(now[k] + banked[k] - before[k]) < 1e-4);
+        // cities eat food and trains burn coal; everything else is only moved
+        for (int k = 0; k < kGoods; ++k)
+            if (k == kFood || k == kCoal) CHECK(now[k] + banked[k] <= before[k] + 1e-4);
+            else CHECK(std::abs(now[k] + banked[k] - before[k]) < 1e-4);
     }
     CHECK(shipments > 0);
 }
@@ -321,7 +325,308 @@ static void load_rejects_impossible_values() {
     CHECK(rejected(a));                                                            // a bool that is neither 0 nor 1
 }
 
-int main() {
+// --- the home front ---------------------------------------------------------
+// No enemy, no divisions, no dilemmas and only the arrivals station: stock changes only by what a case does.
+static Game bare(std::uint32_t seed = 1) {
+    Game g(kRepublic, 1, seed); disarm_enemy(g); remove_player_units(g); g.home.seen = ~0u;
+    std::erase_if(g.log.sites, [](const Site& s) { return s.kind != kArrivals; });
+    return g;
+}
+static void clear_good(Game& g, Good gd) { for (int z = 0; z < kZones; ++z) set_stock(g, z, gd, 0); }
+static void busy_trains(Game& g) {                                 // far more to carry than a few locomotives can
+    push_site(g, kTraining, Z("alc"), 3); push_site(g, kTraining, Z("val"), 3);
+    for (int k = kSteel; k <= kTanks; ++k) set_stock(g, Z("mad"), Good(k), 500);
+    for (int i = 0; i < 4; ++i) { g.raise(g.sides[kRepublic].designs[1], Z("alc")); g.raise(g.sides[kRepublic].designs[0], Z("val")); }
+}
+static int add_unit(Game& g, Side side, Battalion b, int count, int z) {
+    Unit u; u.id = ++g.last_unit; u.side = side; u.mix.add(b, count); u.zone = z; g.units.push_back(u); return u.id;
+}
+#define REFUSED(g, call) do { const std::string was = save(g); CHECK(!(call)); CHECK(save(g) == was); } while (0)
+#define UNCHANGED(g, call) do { const std::string was = save(g); call; CHECK(save(g) == was); } while (0)
+
+static void laws_wait_three_weeks() {
+    Game g(kRepublic, 1, 1);
+    REFUSED(g, g.set_law(kHours, 0));                              // already in force
+    REFUSED(g, g.set_law(kHours, -1)); REFUSED(g, g.set_law(kHours, 3));
+    REFUSED(g, g.set_law(Law(-1), 1)); REFUSED(g, g.set_law(kLaws, 1));
+    CHECK(g.set_law(kHours, 1)); CHECK(g.effect(kHours) == kLawInfo[kHours].option[1].effect);
+    for (int w = 0; w < 3; ++w, ++g.week) REFUSED(g, g.set_law(kHours, 2));
+    CHECK(g.set_law(kHours, 2));
+}
+
+static void support_target_is_the_sum_of_its_parts() {
+    for (double mood : {0., 7., -20., 500., -500.}) {
+        Game g(kRepublic, 1, 1); g.home.mood = mood; g.home.fed = .5; g.log.wounded = 20; CHECK(g.set_law(kHours, 2));
+        double sum = 0; for (const Part& p : g.support_parts()) sum += p.value;
+        CHECK(g.support_parts().size() >= 4);
+        CHECK(std::abs(g.support_target() - std::clamp(sum, 0., 100.)) < 1e-9);
+    }
+}
+
+static void pausing_frees_workers() {
+    Game g = bare();
+    std::vector<int> ids;
+    while (g.jobs() <= g.workers() + 25) ids.push_back(push_site(g, kFoundry, Z("mad"), 3));
+    const double before = g.labour(), jobs = g.jobs(), workers = g.workers();
+    CHECK(before < 1);
+    CHECK(g.set_paused(ids[0], true));
+    CHECK(g.jobs() == jobs - 3 * kBuildingInfo[kFoundry].jobs); CHECK(g.workers() == workers); CHECK(g.labour() > before);
+    CHECK(g.set_paused(ids[0], false)); CHECK(g.jobs() == jobs);
+    REFUSED(g, g.set_paused(-1, true)); REFUSED(g, g.set_paused(g.log.sites[0].id, true));      // the station employs nobody
+    const int enemy = push_site(g, kFoundry, Z("tol")); REFUSED(g, g.set_paused(enemy, true));
+}
+
+static void purchases_cost_take_time_and_may_be_lost() {
+    const int tar = Z("tar"), loco = int(kMarket.size()) - 1;
+    CHECK(kMarket[0].good == kRifles && kMarket[loco].good == kNoGood);
+    for (bool border : {false, true}) {
+        int came = 0, lost = 0;
+        for (std::uint32_t seed = 1; seed <= 60; ++seed) {
+            Game g = bare(seed); g.home.funds = 100; set_stock(g, tar, kRifles, 0);
+            CHECK(g.price(0, border) == (border ? 18 : 12));
+            CHECK(g.buy(0, border)); CHECK(g.home.funds == 100 - g.price(0, border));
+            for (int w = 1; w < (border ? 2 : 4); ++w) { g.end_week(); CHECK(g.stock(tar, kRifles) == 0); CHECK(g.home.orders.size() == 1); }
+            g.end_week(); CHECK(g.home.orders.empty());
+            const double got = g.stock(tar, kRifles);
+            CHECK(got == 0 || got == kMarket[0].qty); (got > 0 ? came : lost)++;
+        }
+        CHECK(came > lost); CHECK(lost > 0);
+    }
+    int engines = 0;
+    for (std::uint32_t seed = 1; seed <= 20; ++seed) {
+        Game g = bare(seed); const double n = g.log.engines;
+        CHECK(g.buy(loco, true)); g.end_week(); CHECK(g.log.engines == n); g.end_week();
+        CHECK(g.log.engines == n || g.log.engines == n + 1); engines += g.log.engines > n;
+    }
+    CHECK(engines > 10);
+    Game g = bare(); g.home.funds = 1000; set_stock(g, tar, kRifles, 0);
+    REFUSED(g, g.buy(-1, false)); REFUSED(g, g.buy(int(kMarket.size()), false));
+    CHECK(g.buy(0, true));
+    g.log.sites[0].broken = true;
+    for (int w = 0; w < 6; ++w) { g.end_week(); CHECK(g.stock(tar, kRifles) == 0); CHECK(g.home.orders.size() == 1); }
+    g.log.sites[0].broken = false; g.end_week(); CHECK(g.home.orders.empty());
+    for (int i = 0; i < 8; ++i) CHECK(g.buy(0, false));
+    REFUSED(g, g.buy(0, false));                                   // eight on the way at most
+    g.home.orders.clear(); g.home.funds = 11; REFUSED(g, g.buy(0, false));
+}
+
+static void exports_turn_stock_into_funds() {
+    Game a = bare(); const int tar = Z("tar"); set_stock(a, tar, kIron, 30);
+    Game b = a;
+    REFUSED(b, (b.set_export(kSteel, 1), false)); UNCHANGED(b, b.set_export(kIron, 3)); UNCHANGED(b, b.set_export(kIron, -1));
+    b.set_export(kIron, 2); a.end_week(); b.end_week();
+    CHECK(std::abs(a.stock(tar, kIron) - b.stock(tar, kIron) - 12) < 1e-9);
+    CHECK(std::abs(b.home.funds - a.home.funds - 6) < 1e-9);
+}
+
+static void trains_stay_within_their_locomotives() {
+    Game g(kRepublic, 1, 2); busy_trains(g); g.log.engines = 2;
+    const Forecast f = g.forecast();
+    double work = 0; std::vector<double> flow(map().edges.size(), 0);
+    for (const Shipment& s : f.t.sent) for (std::size_t i = 1; i < s.path.size(); ++i) {
+        const int e = map().edge(s.path[i - 1], s.path[i]); CHECK(e >= 0); if (e < 0) continue;
+        flow[e] += s.qty; if (g.log.rail[e]) work += s.qty;
+    }
+    CHECK(f.t.work_max == 2 * 25); CHECK(std::abs(work - f.t.work) < 1e-6); CHECK(f.t.work <= f.t.work_max + 1e-6);
+    CHECK(f.t.no_engine > 0);                                      // otherwise the limit was never reached
+    for (std::size_t e = 0; e < flow.size(); ++e) { CHECK(std::abs(flow[e] - f.t.used[e]) < 1e-6); CHECK(f.t.used[e] <= f.capacity[e] + 1e-6); }
+}
+
+static void without_coal_half_the_trains_stop() {
+    Game g = bare(); busy_trains(g); clear_good(g, kCoal);
+    std::erase_if(g.log.sites, [](const Site& s) { return s.kind == kArrivals; });
+    CHECK(!g.log.cold); CHECK(g.forecast().t.work_max == g.log.engines * 25);
+    g.end_week(); CHECK(g.last.work > 30); CHECK(g.log.cold);
+    CHECK(g.forecast().t.work_max == g.log.engines * 12.5);
+    set_stock(g, Z("mad"), kCoal, 500); g.end_week(); CHECK(!g.log.cold);
+}
+
+static void coal_yards_and_foundries() {
+    Game g(kRepublic, 1, 1); int towns = 0, woods = 0;
+    for (int z = 0; z < kZones; ++z) if (g.owns(z, kRepublic)) {
+        const Terrain t = map().zones[z].terrain;
+        if (t == kCity || t == kSuburb) { ++towns; CHECK(!g.can_build(kCoalYard, z)); REFUSED(g, g.build(kCoalYard, z)); }
+        else woods += g.can_build(kCoalYard, z);
+    }
+    CHECK(towns > 0 && woods > 0);
+    Game h = bare(); const int mad = Z("mad"); push_site(h, kFoundry, mad);
+    set_stock(h, mad, kIron, 20); set_stock(h, mad, kCoal, 0);
+    Forecast f = h.forecast(); CHECK(f.out.back().qty == 0); CHECK(f.out.back().missing == kCoal);
+    set_stock(h, mad, kCoal, 20); f = h.forecast(); CHECK(f.out.back().qty > 0);
+}
+
+static void flak_stops_most_bombs() {
+    int hits[2] = {};
+    for (bool flak : {false, true}) for (std::uint32_t seed = 1; seed <= 300; ++seed) {
+        Game g = bare(seed); g.difficulty = 2; g.week = 5; g.log.engines = 4;   // no spare locomotive to lose
+        push_site(g, kFarm, Z("alc"), 3);
+        if (flak) push_site(g, kFlak, Z("val"));                   // next to Alcalá, not in it
+        CHECK(map().edge(Z("val"), Z("alc")) >= 0);
+        g.end_week();
+        for (const Site& s : g.log.sites) if (s.kind == kFarm) hits[flak] += s.broken;
+    }
+    CHECK(hits[0] > 100); CHECK(hits[1] > 0); CHECK(hits[1] * 2 < hits[0]);
+}
+
+static void dilemmas() {
+    for (int d = 0; d < int(kDilemmas.size()); ++d) {
+        const auto& c = kDilemmas[std::size_t(d)].choice; const int n = int(c.size());
+        CHECK(n > 0 && c.back().effect.funds >= 0);
+        for (int o = 0; o < n; ++o) {
+            Game g(kRepublic, 1, 1); g.home.dilemma = d; g.home.funds = 100;
+            UNCHANGED(g, g.choose(-1)); UNCHANGED(g, g.choose(n));
+            g.choose(o); CHECK(g.home.dilemma == -1); CHECK(g.home.funds == 100 + c[std::size_t(o)].effect.funds);
+            UNCHANGED(g, g.choose(o));
+            if (c[std::size_t(o)].effect.funds < 0) { g.home.dilemma = d; g.home.funds = -c[std::size_t(o)].effect.funds - 1; UNCHANGED(g, g.choose(o)); }
+        }
+    }
+    Game a = bare(), b = a; a.home.dilemma = 0;                    // unanswered: the last option at week end
+    CHECK(kDilemmas[0].choice.back().effect.support == -6);
+    a.end_week(); b.end_week();
+    CHECK(a.home.dilemma == -1); CHECK(std::abs(b.home.support - a.home.support - 6) < 1e-9);
+}
+
+static void standing_orders() {
+    // T is yours and attacked from A; B, yours and out of A's reach, is where the defender falls back.
+    int T = -1, A = -1, B = -1;
+    for (int t = 0; t < kZones && T < 0; ++t) if (t != kMadrid)
+        for (const Neighbour& a : map().next[t]) for (const Neighbour& b : map().next[t])
+            if (T < 0 && a.zone != b.zone && map().edge(a.zone, b.zone) < 0 && a.zone != kMadrid) T = t, A = a.zone, B = b.zone;
+    CHECK(T >= 0); if (T < 0) return;
+    long loss[kStances] = {}; double defence[kStances] = {};
+    for (int s = 0; s < kStances; ++s) {
+        Game g = bare(); g.week = 12;
+        for (Zone& z : g.zones) z = {kNational, 0};
+        g.zones[T].owner = g.zones[B].owner = kRepublic;
+        const int def = add_unit(g, kRepublic, kInfantry, 2, T); add_unit(g, kNational, kInfantry, 30, A);
+        UNCHANGED(g, g.set_orders(def, kStances, kNormalCare)); UNCHANGED(g, g.set_orders(def, Stance(-1), kNormalCare));
+        UNCHANGED(g, g.set_orders(def, kHoldFast, kCares)); UNCHANGED(g, g.set_orders(def + 1, kHoldFast, kSaving));   // an enemy division
+        UNCHANGED(g, g.set_orders(-1, kHoldFast, kSaving));
+        g.set_orders(def, Stance(s), kNormalCare);
+        defence[s] = g.odds({1}, T).defence;
+        g.ai_military(kNational);
+        CHECK(g.battles.size() == 1); if (g.battles.size() == 1) loss[s] = g.battles[0].defender_losses;
+    }
+    CHECK(std::abs(defence[kHoldFast] / defence[kNormalStance] - 1.15) < 1e-9); CHECK(std::abs(defence[kElastic] / defence[kNormalStance] - .85) < 1e-9);
+    CHECK(loss[kHoldFast] > loss[kNormalStance]); CHECK(loss[kElastic] < loss[kNormalStance]);
+
+    Game a = bare(); const int id = add_unit(a, kRepublic, kInfantry, 4, Z("mad")); Game b = a;
+    b.set_orders(id, kNormalStance, kSaving); a.end_week(); b.end_week();
+    const Unit& x = a.units[a.unit_index(id)]; const Unit& y = b.units[b.unit_index(id)];
+    CHECK(y.ammo > x.ammo); CHECK(y.food > x.food);
+}
+
+static void attack_plans() {
+    Game g = bare(); const int mad = Z("mad"), from = map().next[mad][0].zone;
+    g.zones[mad] = {kNational, 3}; g.zones[from] = {kRepublic, 0};
+    add_unit(g, kRepublic, kArtillery, 2, from); add_unit(g, kNational, kInfantry, 4, mad);
+    const Odds p = g.odds({0}, mad), b = g.odds({0}, mad, nullptr, kBarrage), n = g.odds({0}, mad, nullptr, kNightAttack);
+    CHECK(std::abs(b.attack / p.attack - 1.6) < 1e-9); CHECK(b.defence == p.defence);
+    CHECK(std::abs(n.attack / p.attack - .88) < 1e-9);
+    const double river = map().edges[map().edge(from, mad)].river ? 1.2 : 1;
+    CHECK(std::abs(p.defence / n.defence - (1 + .14 * 3) / (1 + .14 * 1) * river) < 1e-9);
+    UNCHANGED(g, g.attack({0}, mad, false, kPlans)); UNCHANGED(g, g.attack({0}, mad, false, Plan(-1)));
+    Game h = g; g.attack({0}, mad, false); h.attack({0}, mad, false, kBarrage);
+    CHECK(h.units[h.unit_index(g.last_unit - 1)].ammo < g.units[g.unit_index(g.last_unit - 1)].ammo);
+}
+
+static void paid_operations() {
+    int good = 0, bad = 0;
+    for (std::uint32_t seed = 1; seed <= 30; ++seed) {
+        Game g(kRepublic, 1, seed); g.home.funds = 10;
+        const double ammo = g.sides[kNational].stock[eAmmo], mood = g.home.mood;
+        CHECK(g.sabotage()); CHECK(g.home.funds == 0);
+        if (g.sides[kNational].stock[eAmmo] < ammo) ++good; else { ++bad; CHECK(g.home.mood == mood - 2); }
+        g.home.funds = 9; REFUSED(g, g.sabotage());
+    }
+    CHECK(good > 0 && bad > 0);
+    Game g(kRepublic, 1, 1); const int tol = Z("tol");
+    g.home.funds = 4; REFUSED(g, g.hire_spies()); REFUSED(g, g.bomb(tol));
+    g.home.funds = 100; CHECK(g.hire_spies()); CHECK(g.home.funds == 95);
+    for (int w = 0; w < 4; ++w, ++g.week) REFUSED(g, g.hire_spies());
+    CHECK(g.hire_spies());
+    REFUSED(g, g.bomb(-1)); REFUSED(g, g.bomb(kZones)); REFUSED(g, g.bomb(Z("mad")));
+    const double trench = g.zones[tol].trench, funds = g.home.funds; const auto at = g.units_in(tol); CHECK(!at.empty()); if (at.empty()) return;
+    const Unit was = g.units[at[0]];
+    CHECK(g.bomb(tol)); CHECK(g.home.funds == funds - 12); CHECK(g.zones[tol].trench == std::max(0., trench - 1));
+    CHECK(g.units[at[0]].men < was.men); CHECK(g.units[at[0]].morale < was.morale);
+    REFUSED(g, g.bomb(tol));                                       // once a week
+    ++g.week; CHECK(g.bomb(tol));
+    g.units[at[0]].men = 7; ++g.week; g.home.funds = 100; CHECK(g.bomb(tol)); CHECK(g.units[at[0]].men <= 7);
+}
+
+static void reviewed_defects() {
+    {   // a repair never takes the crew of a work under way
+        Game g(kRepublic, 1, 5); disarm_enemy(g); g.log.works.clear(); g.log.sites[0].broken = true;
+        for (int z = 0; z < kZones; ++z) set_stock(g, z, kSteel, 0);
+        int n = 0; for (int z = 0; z < kZones && n < 2; ++z) if (g.build(kDepot, z)) ++n;
+        const Work* c = nullptr; for (int z = 0; z < kZones && !c; ++z) c = g.build(kCoalYard, z);
+        CHECK(n == 2 && c); const int id = c->id;
+        g.end_week(); g.repair(g.log.sites[0].id);
+        CHECK(!g.log.works.empty() && g.log.works[0].id == id && g.log.works[0].started);
+        g.end_week(); CHECK(std::none_of(g.log.works.begin(), g.log.works.end(), [&](const Work& w) { return w.id == id; }));
+    }
+    {   // selling iron never starves your own foundries
+        double steel[2]{};
+        for (int lot = 0; lot < 2; ++lot) {
+            Game g(kRepublic, 1, 5); for (Site& s : g.log.sites) if (s.kind == kMine) s.broken = true;
+            set_stock(g, Z("mad"), kIron, 0); g.set_export(kIron, lot);
+            for (int w = 0; w < 5; ++w) { disarm_enemy(g); g.home.seen = ~0u; g.home.dilemma = -1; for (Site& s : g.log.sites) if (s.kind != kMine) s.broken = false; g.end_week(); }
+            for (const Site& s : g.log.sites) if (s.kind == kFoundry) steel[lot] += s.made;
+        }
+        CHECK(steel[0] > 5); CHECK(std::abs(steel[0] - steel[1]) < .01);
+    }
+    {   // without locomotives the roads still work
+        Game g(kRepublic, 1, 5); g.log.engines = 0; const Forecast f = g.forecast(); double q = 0; for (const Shipment& s : f.t.sent) q += s.qty;
+        CHECK(f.t.work == 0); CHECK(q > 5);
+    }
+    {   // goods you do not have cannot be promised
+        Game g(kRepublic, 1, 5); g.home.dilemma = 0; for (int z = 0; z < kZones; ++z) set_stock(g, z, kFood, 0);
+        CHECK(!g.can_choose(0)); CHECK(g.can_choose(2)); g.choose(0); CHECK(g.home.dilemma == 0);
+    }
+}
+
+static void no_support_loses_the_war() {
+    Game g(kRepublic, 1, 1); g.home.support = 1;
+    g.end_week(); CHECK(g.over && g.over->winner == kNational);
+    REFUSED(g, g.set_law(kHours, 1)); REFUSED(g, g.buy(0, false)); REFUSED(g, g.sabotage()); REFUSED(g, g.hire_spies()); REFUSED(g, g.bomb(Z("tol")));
+}
+
+static void save_keeps_the_home_front() {
+    Game g(kRepublic, 1, 4); g.home.funds = 60;
+    CHECK(g.set_law(kRations, 2)); CHECK(g.buy(3, true)); g.set_export(kGrain, 2); CHECK(g.hire_spies()); CHECK(g.bomb(Z("tol")));
+    CHECK(g.set_paused(g.log.sites[0].id, true)); const int id = g.units[0].id; g.set_orders(id, kElastic, kFirst);
+    g.home.dilemma = 3; g.home.seen = 8; g.home.mood = -2.5; g.home.fed = .75; g.home.enlisted = 9;
+    g.log.engines = 6.5; g.log.cold = true; g.log.wounded = 4; std::swap(g.log.order[0], g.log.order[3]); set_stock(g, Z("mad"), kCoal, 3.5);
+    Game h; CHECK(load(h, save(g))); CHECK(save(h) == save(g));
+    CHECK(h.home.law == g.home.law && h.home.changed == g.home.changed && h.home.exports == g.home.exports);
+    CHECK(h.home.funds == g.home.funds && h.home.dilemma == 3 && h.home.seen == 8 && h.home.spies_until == 5 && h.home.struck == 1);
+    CHECK(h.home.mood == -2.5 && h.home.fed == .75 && h.home.enlisted == 9);
+    CHECK(h.home.orders.size() == 1 && h.home.orders[0].item == 3 && h.home.orders[0].left == 2 && h.home.orders[0].border);
+    CHECK(h.log.engines == 6.5 && h.log.cold && h.log.order == g.log.order && h.stock(Z("mad"), kCoal) == 3.5);
+    CHECK(h.log.sites[0].paused); CHECK(h.units[0].stance == kElastic && h.units[0].care == kFirst);
+    auto rejected = [&](auto change) { Game x = g; change(x); Game y; return !load(y, save(x)); };
+    CHECK(rejected([](Game& x) { x.home.law[0] = 3; }));
+    CHECK(rejected([](Game& x) { x.home.exports[0] = 3; }));
+    CHECK(rejected([](Game& x) { x.home.dilemma = int(kDilemmas.size()); }));
+    CHECK(rejected([](Game& x) { x.home.orders[0].item = 99; }));
+    CHECK(rejected([](Game& x) { x.home.funds = -1; }));
+    CHECK(rejected([](Game& x) { x.log.engines = -1; }));
+    CHECK(rejected([](Game& x) { x.units[0].stance = kStances; }));
+}
+
+// Saves written by earlier versions, given on the command line (none is kept in the repository).
+static void old_save_loads(const char* path) {
+    std::string bytes; if (std::FILE* f = std::fopen(path, "rb")) { char b[4096]; for (std::size_t n; (n = std::fread(b, 1, sizeof b, f)) > 0;) bytes.append(b, n); std::fclose(f); }
+    Game g; CHECK(bytes.size() > 8 && load(g, bytes)); if (bytes.size() <= 8 || !load(g, bytes)) return;
+    std::printf("old save %s: version %d, week %d\n", path, bytes[4], g.week);
+    if (bytes[4] < 3) { CHECK(g.log.engines == 8 && g.home.support == 62 && g.log.order.back() == kCities); double coal = 0; for (int z = 0; z < kZones; ++z) coal += g.stock(z, kCoal); CHECK(coal == 14); }
+    Game h; CHECK(load(h, save(g)) && save(h) == save(g));
+    for (int w = 0; w < 30 && !g.over; ++w) { orders(g); g.end_week(); }
+    CHECK(load(h, save(g)));
+}
+
+int main(int argc, char** argv) {
     transport_conserves_goods();
     edges_respect_capacity();
     provenance_of_finished_divisions();
@@ -337,6 +642,23 @@ int main() {
     save_load_round_trip();
     illegal_attacks_change_nothing();
     load_rejects_impossible_values();
+    laws_wait_three_weeks();
+    support_target_is_the_sum_of_its_parts();
+    pausing_frees_workers();
+    purchases_cost_take_time_and_may_be_lost();
+    exports_turn_stock_into_funds();
+    trains_stay_within_their_locomotives();
+    without_coal_half_the_trains_stop();
+    coal_yards_and_foundries();
+    flak_stops_most_bombs();
+    dilemmas();
+    standing_orders();
+    attack_plans();
+    paid_operations();
+    reviewed_defects();
+    no_support_loses_the_war();
+    save_keeps_the_home_front();
+    for (int i = 1; i < argc; ++i) old_save_loads(argv[i]);
     std::printf(failures ? "%d CHECK failure(s)\n" : "all rules hold\n", failures);
     return failures ? 1 : 0;
 }

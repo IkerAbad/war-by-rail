@@ -7,21 +7,51 @@ const std::array<GoodInfo, kGoods> kGoodInfo{{
     {"Hierro", "vagones", 0x7d5a4a, 1}, {"Químicos", "vagones", 0x8a6bb0, 1}, {"Grano", "vagones", 0xc99a2e, 1},
     {"Acero", "vagones", 0x5b6f82, 1}, {"Munición", "vagones", 0xc4472f, 1}, {"Víveres", "vagones", 0x5a8f3c, 1},
     {"Reclutas", "reclutas", 0x2f7f86, 100}, {"Fusiles", "fusiles", 0xa0622d, 100}, {"Ametralladoras", "ametralladoras", 0x6b4b86, 10},
-    {"Cañones", "cañones", 0x3f4c5c, 4}, {"Carros", "carros", 0x70622a, 5}}};
+    {"Cañones", "cañones", 0x3f4c5c, 4}, {"Carros", "carros", 0x70622a, 5}, {"Carbón", "vagones", 0x33302e, 1}}};
 
 const std::array<BuildingInfo, kBuildings> kBuildingInfo{{
-    {"Mina de hierro", "Saca hierro. Solo donde hay yacimiento.", 3, 3, kIron, kNoTech, {{}, {kIron, 8}}},
-    {"Planta química", "Hace los químicos de la pólvora. Solo donde hay yacimiento.", 4, 3, kChem, kNoTech, {{}, {kChem, 6}}},
-    {"Granja", "Da grano para los víveres. Solo en tierra fértil.", 2, 2, kGrain, kNoTech, {{}, {kGrain, 9}}},
-    {"Fundición", "Convierte hierro en acero. Sin acero no hay armas, munición ni obras.", 6, 4, kNoGood, kNoTech, {{{{kIron, 8}}}, {kSteel, 8}}},
-    {"Panificadora", "Convierte grano en víveres para la tropa.", 3, 2, kNoGood, kNoTech, {{{{kGrain, 8}}}, {kFood, 16}}},
-    {"Fábrica de munición", "Convierte acero y químicos en munición.", 5, 3, kNoGood, kNoTech, {{{{kSteel, 2}, {kChem, 3}}}, {kAmmo, 12}}},
-    {"Fábrica de armas", "Fabrica fusiles, ametralladoras, cañones o carros. Tú eliges qué.", 6, 4},
-    {"Oficina de reclutamiento", "Alista a la gente de la zona. Las ciudades dan muchos más reclutas.", 1, 1},
-    {"Centro de instrucción", "Aquí se juntan reclutas y armas y se forma cada división. Hace una por nivel a la vez.", 4, 3},
-    {"Depósito", "Reparte munición, víveres y reemplazos a las divisiones cercanas. Atiende a 5 por nivel.", 3, 2},
-    {"Hospital", "Recupera a la mitad de los heridos y los devuelve como reclutas.", 3, 3, kNoGood, kFieldHospitals},
-    {"Estación de llegadas", "Por aquí entra lo que viene de fuera del mapa.", 0, 0, kNoGood, kNoTech, {}, true}}};
+    {"Mina de hierro", "Saca hierro para el acero o para venderlo fuera. Solo donde hay yacimiento.", 3, 3, 20, kIron, kNoTech, {{}, {kIron, 8}}},
+    {"Planta química", "Hace los químicos de la pólvora. Solo donde hay yacimiento.", 4, 3, 15, kChem, kNoTech, {{}, {kChem, 6}}},
+    {"Granja", "Da grano para los víveres. Solo en tierra fértil.", 2, 2, 15, kGrain, kNoTech, {{}, {kGrain, 9}}},
+    {"Fundición", "Convierte hierro y carbón en acero. Sin acero no hay armas, munición ni obras.", 6, 4, 25, kNoGood, kNoTech, {{{{kIron, 8}, {kCoal, 3}}}, {kSteel, 8}}},
+    {"Panificadora", "Convierte grano en víveres para la tropa y las ciudades.", 3, 2, 15, kNoGood, kNoTech, {{{{kGrain, 8}}}, {kFood, 16}}},
+    {"Fábrica de munición", "Convierte acero y químicos en munición.", 5, 3, 25, kNoGood, kNoTech, {{{{kSteel, 2}, {kChem, 3}}}, {kAmmo, 12}}},
+    {"Fábrica de armas", "Fabrica fusiles, ametralladoras, cañones o carros. Tú eliges qué.", 6, 4, 30},
+    {"Oficina de reclutamiento", "Alista a la gente de la zona. Las ciudades dan muchos más reclutas, pero dejan de trabajar.", 1, 1},
+    {"Centro de instrucción", "Aquí se juntan reclutas y armas y se forma cada división. Hace una por nivel a la vez.", 4, 3, 5},
+    {"Depósito", "Reparte munición, víveres y reemplazos a las divisiones cercanas. Atiende a 5 por nivel.", 3, 2, 5},
+    {"Hospital", "Recupera a la mitad de los heridos y los devuelve como reclutas. Los heridos sin atender bajan el apoyo.", 3, 3, 10, kNoGood, kFieldHospitals},
+    {"Estación de llegadas", "Por aquí entra y sale lo que viene de fuera del mapa.", 0, 0, 0, kNoGood, kNoTech, {}, true},
+    {"Carbonera", "Hace carbón de leña para las fundiciones y las locomotoras. En bosque y sierra rinde la mitad más. No se puede en ciudad.", 0, 2, 10, kNoGood, kNoTech, {{}, {kCoal, 6}}},
+    {"Taller ferroviario", "Monta una locomotora cada dos semanas por nivel. Sin locomotoras, la carga se queda en el andén.", 4, 3, 20},
+    {"Defensa antiaérea", "Protege esta zona y las vecinas de los bombardeos.", 3, 2, 5}}};
+
+const std::array<LawInfo, kLaws> kLawInfo{{
+    {"Jornada", "Cuánto se trabaja en fábricas, minas y granjas.", {{{"48 horas", "Producción normal", 1, 0}, {"60 horas", "+12 % de producción", 1.12, -6}, {"Día y noche", "+25 % de producción, pero cada semana puede romperse un edificio", 1.25, -14}}}},
+    {"Raciones", "Cuánto comen las ciudades.", {{{"Reducidas", "Las ciudades comen un 35 % menos", .65, -10}, {"Normales", "Consumo normal", 1, 0}, {"Generosas", "Las ciudades comen un 35 % más", 1.35, 7}}}},
+    {"Reclutamiento", "A quién llaman las oficinas.", {{{"Voluntarios", "−30 % de reclutas", .7, 5}, {"Quintas", "Reclutas normales", 1, 0}, {"Movilización general", "+50 % de reclutas", 1.5, -10}}}},
+    {"Mano de obra", "Quién trabaja en la retaguardia.", {{{"Voluntaria", "Trabajadores normales", 1, 0}, {"Llamamiento", "+15 % de trabajadores", 1.15, -3}, {"Trabajo obligatorio", "+30 % de trabajadores", 1.3, -9}}}},
+    {"Propaganda", "Cuesta fondos cada semana.", {{{"Ninguna", "No cuesta nada", 0, 0}, {"Radio y carteles", "2 fondos por semana", 1, 5, 2}, {"Gran campaña", "5 fondos por semana", 2, 10, 5}}}},
+    {"Instrucción", "Cuánto se prepara cada división nueva.", {{{"Rápida", "1 semana. Sale con menos moral", 1, 0}, {"Normal", "2 semanas", 2, 0}, {"Completa", "4 semanas. Sale con experiencia y más moral", 4, 0}}}}}};
+
+const std::array<MarketItem, 9> kMarket{{{"Fusiles", kRifles, 10, 12}, {"Ametralladoras", kMg, 4, 11}, {"Cañones", kGuns, 4, 14}, {"Carros", kTanks, 3, 16}, {"Munición", kAmmo, 14, 10},
+    {"Víveres", kFood, 16, 7}, {"Carbón", kCoal, 16, 6}, {"Acero", kSteel, 8, 8}, {"Locomotora", kNoGood, 1, 9}}};
+
+const std::vector<Dilemma> kDilemmas{
+    {"Refugiados en la estación", "Han llegado miles de personas huyendo del frente. No traen nada, pero pueden trabajar y alistarse.", {{"Acogerlas y darles de comer", {.support = 6, .food = -12, .recruits = 6}}, {"Ponerlas a trabajar en las obras", {.support = -3, .steel = 6, .food = -5}}, {"Mandarlas más lejos", {.support = -6}}}},
+    {"Los ferroviarios piden descanso", "Llevan semanas sin parar y las locomotoras tampoco.", {{"Darles una paga extra", {.funds = -7, .support = 4}}, {"Parar dos máquinas y repararlas", {.support = 2, .coal = -5, .engines = 1}}, {"Que sigan", {.support = -5, .engines = -1}}}},
+    {"Un comerciante extranjero", "Ofrece fusiles usados a buen precio. Nadie responde de cómo están.", {{"Comprarlos todos", {.funds = -12, .rifles = 14}}, {"Comprar la mitad", {.funds = -7, .rifles = 7}}, {"No fiarse", {}}}},
+    {"Campanas para fundir", "Un taller propone fundir verjas y campanas para hacer acero.", {{"Fundirlo todo", {.support = -8, .steel = 14}}, {"Solo las verjas", {.support = -2, .steel = 6}}, {"No tocar nada", {.support = 2}}}},
+    {"Falta sangre y vendas", "Los médicos avisan: sin material, muchos heridos no volverán.", {{"Comprar material", {.funds = -9, .support = 4, .recruits = 5, .wounded = -8}}, {"Pedir donantes a la población", {.support = 1, .recruits = 2, .wounded = -3}}, {"No hay medios", {.support = -5, .morale = -4}}}},
+    {"Permisos para la tropa", "Los mandos piden unos días de descanso antes del próximo ataque.", {{"Conceder permisos", {.support = 4, .recruits = -3, .morale = 10}}, {"Solo rancho caliente y tabaco", {.funds = -4, .food = -6, .morale = 6}}, {"Negarlos", {.morale = -6}}}},
+    {"Acaparadores", "Hay almacenes privados llenos mientras la gente hace cola.", {{"Requisarlos", {.funds = -3, .support = 3, .food = 14}}, {"Comprar a su precio", {.funds = -9, .food = 14}}, {"Mirar a otro lado", {.funds = 5, .support = -7}}}},
+    {"Un tren de carbón sin dueño", "Está parado en una vía muerta. Lo reclaman las fundiciones y los barrios.", {{"Para la industria", {.support = -4, .coal = 14}}, {"Para calentar las casas", {.support = 7}}, {"Venderlo", {.funds = 7}}}},
+    {"Colecta popular", "Los vecinos quieren organizar una colecta para el frente.", {{"Pedir dinero", {.funds = 10, .support = -2}}, {"Pedir ropa y comida", {.food = 8, .morale = 5}}, {"Dejarlo para otro momento", {.support = 1}}}},
+    {"Prensa extranjera", "Unos periodistas quieren visitar el frente y las fábricas.", {{"Enseñárselo todo", {.funds = 8, .support = 2, .ammo = -4}}, {"Una visita preparada", {.funds = 4}}, {"Prohibir la entrada", {.support = -2}}}},
+    {"Munición defectuosa", "Una partida entera falla. Puede ser descuido o sabotaje.", {{"Retirarla y revisar", {.steel = -3, .ammo = -10}}, {"Repartirla igual", {.support = -2, .morale = -8}}, {"Buscar culpables", {.support = -6, .ammo = -5}}}},
+    {"Maquinaria a la venta", "Un taller que cierra vende sus máquinas y una locomotora vieja.", {{"Comprar la locomotora", {.funds = -7, .engines = 1}}, {"Comprar la chatarra", {.funds = -4, .steel = 8}}, {"No comprar", {}}}},
+    {"Jóvenes que quieren alistarse", "Una agrupación entera se presenta en las oficinas. Son obreros cualificados.", {{"Al frente con ellos", {.support = -2, .recruits = 12, .morale = 3}}, {"Que sigan en las fábricas", {.support = -1, .steel = 5, .ammo = 5}}, {"Que elija cada uno", {.support = 4, .recruits = 4}}}},
+    {"Frío en las trincheras", "La helada ha llegado antes de tiempo.", {{"Repartir carbón y mantas", {.funds = -3, .coal = -8, .morale = 8}}, {"Pedir mantas a las casas", {.support = -4, .morale = 5}}, {"Aguantar", {.morale = -9}}}}};
 
 const std::array<BattalionInfo, kBattalions> kBattalionInfo{{
     {"Milicia", "Voluntarios con poca instrucción. Baratos y rápidos de formar, sirven para ocupar zonas tranquilas.", 500, 1.5, 2.5, .6, {{{kRecruits, 5}, {kRifles, 3}}}, {{{eRifles, 4}}}},

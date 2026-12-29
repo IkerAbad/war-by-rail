@@ -9,8 +9,9 @@ namespace syl {
 
 namespace {
 constexpr double kEps = .05;
-constexpr GoodAmount kFromOutside[3] = {{kIron, 4}, {kChem, 2}, {kSteel, 1}};  // the steel lets you repair after losing the only foundry
-bool keeps_origin(Good g) { return g >= kRecruits; }
+constexpr GoodAmount kFromOutside[4] = {{kIron, 4}, {kChem, 2}, {kSteel, 1}, {kCoal, 5}};  // the steel lets you repair after losing the only foundry
+constexpr double kEngineWork = 25, kCoalPerWork = 1 / 60.;  // wagon-sections a week per locomotive; coal per wagon-section
+bool keeps_origin(Good g) { return !is_bulk(g); }
 double replaced(Good g) { return g == kRecruits ? 1 : .6; }  // part of the weapons is saved when men fall
 bool converts(const Site& s) { return s.kind == kArmsPlant || kBuildingInfo[s.kind].recipe.in[0].good != kNoGood; }
 }  // namespace
@@ -58,10 +59,12 @@ double Game::tech_factor(const Site& s) const {
     if (s.kind == kFoundry && mine(kNewFurnaces)) m *= 1.4;
     if (s.kind == kAmmoPlant && mine(kSerialAmmo)) m *= 1.4;
     if (s.kind == kArmsPlant && mine(kAssembly)) m *= 1.5;
-    return m;
+    if (const Terrain t = map().zones[s.zone].terrain; s.kind == kCoalYard && (t == kForest || t == kSierra)) m *= 1.5;
+    return m * effect(kHours) * labour() * zeal();
 }
 double Game::capacity(const Site& s) const {
-    if (s.kind == kOffice) return map().zones[s.zone].people * level_factor(s);
+    if (s.kind == kOffice) return map().zones[s.zone].people * level_factor(s) * effect(kDraft) * std::clamp(home.support / 60, .4, 1.3);
+    if (s.kind == kRailShop) return .5 * level_factor(s) * labour() * zeal();
     if (s.kind == kHospital) return 6 * level_factor(s);
     const Recipe r = recipe(s);
     return r.out.good == kNoGood ? 0 : r.out.qty * level_factor(s) * tech_factor(s);
@@ -75,13 +78,14 @@ void Game::produce() {
         if (s.kind == kArrivals) { for (const GoodAmount& a : kFromOutside) put(s.zone, a.good, a.qty); o.active = true; continue; }
         if (s.kind == kOffice) {
             const double m = capacity(s), q = std::min(m, std::max(0., kMaxZonePower - stock(s.zone, kRecruits)));
-            put(s.zone, kRecruits, q, origin_zone(s.zone)); s.made += q; o = {kRecruits, q, m, kNoGood, false, true}; continue;
+            put(s.zone, kRecruits, q, origin_zone(s.zone)); s.made += q; home.enlisted += q; o = {kRecruits, q, m, kNoGood, false, true}; continue;
         }
         if (s.kind == kHospital) {
             const double m = capacity(s), q = std::min(log.wounded * .5, m);
             log.wounded = std::max(0., log.wounded - q * 2);
             put(s.zone, kRecruits, q, s.id); s.made += q; o = {kRecruits, q, m, kNoGood, false, true}; continue;
         }
+        if (s.kind == kRailShop) { log.engines += capacity(s); s.made += capacity(s); o.active = true; continue; }
         const Recipe r = recipe(s);
         if (r.out.good == kNoGood) continue;
         const double level = level_factor(s), cap = capacity(s);
@@ -105,7 +109,7 @@ std::map<int, int> Game::assign_depots() const {
     for (const Site& s : log.sites) if (s.kind == kDepot && works_here(s)) room[s.id] = 5 * s.level;
     std::vector<const Unit*> U;
     for (const Unit& u : units) if (u.side == player) U.push_back(&u);
-    std::stable_sort(U.begin(), U.end(), [&](auto a, auto b) { const bool x = front(a->zone), y = front(b->zone); return x != y ? x : a->id < b->id; });
+    std::stable_sort(U.begin(), U.end(), [&](auto a, auto b) { if (a->care != b->care) return a->care < b->care; const bool x = front(a->zone), y = front(b->zone); return x != y ? x : a->id < b->id; });
     const int range = depot_range();
     for (const Unit* u : U) {
         std::array<int, kZones> d; d.fill(-1); d[u->zone] = 0;
@@ -150,7 +154,7 @@ template <class Ok, class Free> std::vector<int> Game::route(int from, Ok ok, Fr
 Transport Game::transport() {
     struct Demand { Priority why; int zone; Good good; double qty; };
     const std::size_t E = map().edges.size();
-    Transport T; T.depot_of = assign_depots(); T.used.assign(E, 0); T.stuck.assign(E, 0);
+    Transport T; T.work_max = log.engines * kEngineWork * (log.cold ? .5 : 1); T.depot_of = assign_depots(); T.used.assign(E, 0); T.stuck.assign(E, 0);
     std::vector<Demand> D;
     auto add = [&](Priority p, int z, Good g, double q) { if (q > .01) D.push_back({p, z, g, q}); };
 
@@ -165,8 +169,9 @@ Transport Game::transport() {
         if (it == depots.end()) it = depots.insert(depots.end(), {z, {}});
         const double f = std::min(12., 100 - u.men) / 100;
         auto& d = it->second;
+        const double save = u.care == kSaving ? .6 : 1;
         d[kFood] += food_need(u) * ((100 - u.food) / 100 + .5);
-        d[kAmmo] += ammo_need(u) * ((100 - u.ammo) / 100 + (front(u.zone) ? .45 : .15));
+        d[kAmmo] += ammo_need(u) * ((100 - u.ammo) / 100 + (front(u.zone) ? .45 : .15)) * save;
         for (const GoodAmount& a : needs(u.mix)) if (keeps_origin(a.good)) d[a.good] += a.qty * f * replaced(a.good);
     }
     for (auto& [z, d] : depots) for (Good g : {kFood, kAmmo, kRecruits, kRifles, kMg, kGuns, kTanks}) add(kFront, z, g, d[g] * 1.1);
@@ -176,16 +181,18 @@ Transport Game::transport() {
         if (r.drill >= 0 || !owns(r.zone, player) || places[r.zone]-- <= 0) continue;
         for (const GoodAmount& a : r.need) add(kDivisions, r.zone, a.good, a.qty - total(r.got[a.good]));
     }
+    for (int z = 0; z < kZones; ++z) if (owns(z, player)) add(kCities, z, kFood, city_food(z) * 1.15);
+    for (const Site& s : log.sites) if (s.kind == kArrivals && works_here(s)) { for (Good g : {kIron, kChem, kGrain}) add(kTrade, s.zone, g, home.exports[g] * 6); break; }
     // raw materials for the factories, with some margin
     for (const Site& s : log.sites) if (works_here(s) && converts(s)) for (const GoodAmount& a : recipe(s).in) if (a.good != kNoGood) add(kIndustry, s.zone, a.good, a.qty * level_factor(s) * 1.6);
     for (std::size_t i = 0; i < log.works.size() && int(i) < crews(); ++i) if (!log.works[i].started) add(kWorks, log.works[i].zone, kSteel, log.works[i].steel);
 
     std::vector<std::array<double, kGoods>> need(kZones); for (auto& n : need) n.fill(0);
-    for (const Demand& d : D) need[d.zone][d.good] += d.qty;
+    for (const Demand& d : D) if (d.why != kTrade) need[d.zone][d.good] += d.qty;
     auto spare = [&](int z, Good g) { return std::max(0., stock(z, g) - need[z][g]); };
     auto room = [&](int e) { return edge_capacity(e) - T.used[e]; };
     auto rank = [&](const Demand& d) {
-        int p = -1; for (int i = 0; i < 3; ++i) if (log.order[i] == d.why) p = i;
+        int p = d.why == kTrade ? kPriorities : -1; for (int i = 0; i < kPriorities; ++i) if (log.order[i] == d.why) p = i;
         return p * 10 + (d.good == kFood ? 0 : d.good == kAmmo ? 1 : d.good == kRecruits ? 2 : 3);
     };
     std::stable_sort(D.begin(), D.end(), [&](const Demand& a, const Demand& b) { return rank(a) < rank(b); });
@@ -194,16 +201,20 @@ Transport Game::transport() {
         double& here = local[d.zone][d.good];
         if (here < 0) here = stock(d.zone, d.good);
         double left = d.qty - here; here = std::max(0., here - d.qty);
+        bool idle = false;
         for (int g = 0; left > kEps && g < 14; ++g) {
-            const std::vector<int> p = route(d.zone, [&](int z) { return spare(z, d.good) > kEps; }, [&](int e) { return room(e) > kEps; });
+            const std::vector<int> p = route(d.zone, [&](int z) { return spare(z, d.good) > kEps; }, [&](int e) { return room(e) > kEps && (!idle || !log.rail[e]); });
             if (p.empty()) break;
             double q = std::min(left, spare(p[0], d.good));
             for (std::size_t i = 1; i < p.size(); ++i) q = std::min(q, room(map().edge(p[i - 1], p[i])));
+            int rails = 0; for (std::size_t i = 1; i < p.size(); ++i) rails += log.rail[map().edge(p[i - 1], p[i])] > 0;
+            if (rails) { const double most = (T.work_max - T.work) / rails; if (most <= kEps) { idle = true; continue; } q = std::min(q, most); T.work += q * rails; }  // no locomotives left: try the roads
             for (const Lot& l : take(p[0], d.good, q)) put(d.zone, d.good, l.qty, l.from);
             for (std::size_t i = 1; i < p.size(); ++i) T.used[map().edge(p[i - 1], p[i])] += q;
             T.sent.push_back({d.good, q, p, d.why}); left -= q;
         }
-        if (left > .3) {
+        if (left > .3 && idle) { T.no_engine += left; T.missing[d.good].qty += left; }
+        else if (left > .3) {
             const std::vector<int> p = route(d.zone, [&](int z) { return spare(z, d.good) > kEps; }, [](int) { return true; });
             for (std::size_t i = 1; i < p.size(); ++i) { const int e = map().edge(p[i - 1], p[i]); if (room(e) <= kEps) T.stuck[e] += left; }
             T.missing[d.good].qty += left;
@@ -216,8 +227,8 @@ Transport Game::transport() {
 void Game::supply(const Transport& T) {
     std::vector<Unit*> U;
     for (Unit& u : units) if (u.side == player) U.push_back(&u);
-    std::stable_sort(U.begin(), U.end(), [&](auto a, auto b) { const bool x = front(a->zone), y = front(b->zone); return x != y ? x : a->ammo < b->ammo; });
-    for (Unit* u : U) { u->ammo = std::max(0., u->ammo - (front(u->zone) ? 9 : 2)); u->food = std::max(0., u->food - 24); }
+    std::stable_sort(U.begin(), U.end(), [&](auto a, auto b) { const bool x = front(a->zone), y = front(b->zone); if (a->care != b->care) return a->care < b->care; return x != y ? x : a->ammo < b->ammo; });
+    for (Unit* u : U) { const double k = u->care == kSaving ? .6 : 1; u->ammo = std::max(0., u->ammo - (front(u->zone) ? 9 : 2) * k); u->food = std::max(0., u->food - 24 * k); }
     for (Unit* u : U) {
         auto it = T.depot_of.find(u->id); u->depot = it == T.depot_of.end() ? int(kDepotFar) : it->second;
         const Site* s = u->depot > 0 ? site(u->depot) : nullptr;
@@ -240,10 +251,13 @@ void Game::supply(const Transport& T) {
     }
     for (Unit* u : U) {
         if (u->food < 15) u->morale = std::max(5., u->morale - 12);
-        else u->morale = std::min(100., u->morale + (front(u->zone) ? 7 : 14) * (u->depot > 0 ? 1 : .4) * (mine(kVeteranStaff) ? 1.5 : 1));
+        else u->morale = std::min(100., u->morale + (front(u->zone) ? 7 : 14) * (u->depot > 0 ? 1 : .4) * (mine(kVeteranStaff) ? 1.5 : 1) * zeal());
         u->ready = true;
     }
 }
+
+// Trains burn coal from any store; without it the locomotives run on firewood and half of them stay idle next week.
+void Game::burn_coal(double work) { const double want = work * kCoalPerWork; log.cold = want > .5 && take_any(kCoal, want) < want * .6; }
 
 // --- works -----------------------------------------------------------------
 int Game::slots_used(int z) const {
@@ -257,8 +271,9 @@ std::string Game::why_not(Building k, int z) const {
     if (b.fixed || !owns(z, player)) return "Solo en tu territorio.";
     if (b.tech != kNoTech && !mine(b.tech)) return "Falta investigar " + std::string(kPlayerTech[b.tech].name);
     if (b.site != kNoGood && map().zones[z].site != b.site) return "No hay yacimiento";
+    if (const Terrain t = map().zones[z].terrain; k == kCoalYard && (t == kCity || t == kSuburb)) return "En la ciudad no hay leña";
     if (slots_used(z) >= map().zones[z].slots) return "No queda sitio";
-    if (k == kDepot || k == kOffice || k == kHospital) {
+    if (k == kDepot || k == kOffice || k == kHospital || k == kFlak) {
         const bool there = std::any_of(log.sites.begin(), log.sites.end(), [&](const Site& s) { return s.zone == z && s.kind == k; }) ||
                            std::any_of(log.works.begin(), log.works.end(), [&](const Work& w) { return w.zone == z && w.kind == k; });
         if (there) return "Ya hay una: mejórala";
@@ -268,8 +283,9 @@ std::string Game::why_not(Building k, int z) const {
 bool Game::in_works(Job j, int target) const { return std::any_of(log.works.begin(), log.works.end(), [&](const Work& w) { return w.job == j && w.target == target; }); }
 const Work* Game::add_work(Work w) {
     w.id = ++log.last_id; w.weeks = w.left = build_weeks(w.weeks);
-    log.works.push_back(std::move(w));
-    return &log.works.back();
+    auto at = log.works.end();                             // repairs jump the queue, behind the works under way, which do_works keeps first
+    if (w.job == Job::kRepair) at = std::find_if(log.works.begin(), log.works.end(), [](const Work& x) { return !x.started && x.job != Job::kRepair; });
+    return &*log.works.insert(at, std::move(w));
 }
 const Work* Game::build(Building k, int z) {
     if (!can_build(k, z)) return nullptr;
@@ -286,7 +302,7 @@ const Work* Game::upgrade(int id) {
 const Work* Game::repair(int id) {
     const Site* s = site(id);
     if (!s || !s->broken || !owns(s->zone, player) || in_works(Job::kRepair, id)) return nullptr;
-    Work w; w.job = Job::kRepair; w.target = id; w.zone = s->zone; w.steel = 1; w.weeks = 1; w.name = "Reparar " + site_name(*s);
+    Work w; w.job = Job::kRepair; w.target = id; w.zone = s->zone; w.steel = s->kind == kArrivals ? 0 : 1; w.weeks = 1; w.name = "Reparar " + site_name(*s);
     return add_work(std::move(w));
 }
 const Work* Game::lay_rail(int a, int b) {
@@ -303,7 +319,7 @@ void Game::cancel_work(int id) {
 }
 void Game::set_product(int id, Good g) {
     Site* s = site(id);
-    if (s && s->kind == kArmsPlant && g >= kRifles && g <= kTanks && (g != kTanks || mine(kTankTech))) s->product = g, s->automatic = false;
+    if (!over && s && s->kind == kArmsPlant && g >= kRifles && g <= kTanks && (g != kTanks || mine(kTankTech))) s->product = g, s->automatic = false;
 }
 void Game::set_automatic(int id) { if (Site* s = site(id); s && s->kind == kArmsPlant) { s->automatic = true; choose_products(); } }
 // Automatic arms plants make what will hold back the divisions being raised for longest;
@@ -340,6 +356,7 @@ void Game::do_works() {
         news.push_back("Obra terminada: " + w.name + ".");
     }
     std::erase_if(log.works, [&](const Work& w) { return std::find(done.begin(), done.end(), w.id) != done.end(); });
+    std::stable_partition(log.works.begin(), log.works.end(), [](const Work& w) { return w.started; });  // a crew never leaves a work half done
     log.out.resize(log.sites.size());
 }
 
@@ -376,7 +393,7 @@ void Game::drill() {
         if (!owns(r.zone, player)) { gone.push_back(r.id); news.push_back("Se pierde la " + r.name + ": su centro de instrucción ha caído."); continue; }
         if (places[r.zone]-- <= 0) continue;
         if (r.drill < 0) {
-            if (std::all_of(r.need.begin(), r.need.end(), [&](const GoodAmount& a) { return a.qty - total(r.got[a.good]) <= .1; })) { r.drill = 2; news.push_back(r.name + " ya lo tiene todo y empieza la instrucción: 2 semanas."); }
+            if (std::all_of(r.need.begin(), r.need.end(), [&](const GoodAmount& a) { return a.qty - total(r.got[a.good]) <= .1; })) { r.drill = int(effect(kTrainingLaw)); r.course = home.law[kTrainingLaw]; news.push_back(r.name + " ya lo tiene todo y empieza la instrucción: " + std::to_string(r.drill) + (r.drill == 1 ? " semana." : " semanas.")); }
             continue;
         }
         if (r.drill > 0) r.drill--;
@@ -390,7 +407,7 @@ void Game::drill() {
         for (const Lot& l : r.got[kRecruits]) if (l.from < 0 && (!most || l.qty > most->qty)) most = &l;
         const std::string name = r.name + (most ? " «" + origin_name(most->from) + "»" : "");
         Unit& u = add_unit(player, name, r.mix, z);
-        u.ammo = 40; u.food = 60; u.morale = 75; u.from = r.got;
+        u.ammo = 40; u.food = 60; u.morale = r.course == 0 ? 55 : r.course == 2 ? 90 : 75; u.xp = r.course == 2 ? 1.5 : 0; u.from = r.got;
         u.history = {{r.since, "Encargada en " + std::string(map().zones[r.zone].name)}, {week, "Formada y lista"}};
         news.push_back(name + " está lista en " + std::string(map().zones[z].name) + ".");
     }
@@ -400,7 +417,7 @@ void Game::drill() {
 // --- forecast --------------------------------------------------------------
 // What would happen if the week ended now, without touching anything.
 Forecast Game::forecast() const {
-    Game g; g.week = week; g.player = player; g.units = units; g.zones = zones; g.sides = sides; g.log = log;
+    Game g; g.week = week; g.player = player; g.units = units; g.zones = zones; g.sides = sides; g.log = log; g.home = home;
     Forecast f;
     g.produce(); f.out = g.log.out; f.stock = g.log.stock;
     g.do_works(); f.t = g.transport();
@@ -420,7 +437,10 @@ Balance Game::balance(const Forecast& f) const {
         B[o.good].in += o.qty;
         if (converts(s)) for (const GoodAmount& a : recipe(s).in) if (a.good != kNoGood) B[a.good].out += a.qty * level_factor(s);
     }
-    for (const Unit& u : units) if (u.side == player) { B[kFood].out += food_need(u) * .24; B[kAmmo].out += ammo_need(u) * (front(u.zone) ? .2 : .03); }
+    for (const Unit& u : units) if (u.side == player) { const double k = u.care == kSaving ? .6 : 1; B[kFood].out += food_need(u) * .24 * k; B[kAmmo].out += ammo_need(u) * (front(u.zone) ? .2 : .03) * k; }
+    for (int z = 0; z < kZones; ++z) if (owns(z, player)) B[kFood].out += city_food(z);
+    if (gate_open()) for (Good g : {kIron, kChem, kGrain}) B[g].out += home.exports[g] * 6;
+    B[kCoal].out += f.t.work * kCoalPerWork;
     return B;
 }
 

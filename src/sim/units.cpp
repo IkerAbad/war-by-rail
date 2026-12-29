@@ -87,14 +87,15 @@ bool Game::relocate(int i, int z) {
     return true;
 }
 
-double Game::strength(const Unit& u, bool attacking, Terrain ter, double trench, bool enemy_at) const {
-    static constexpr double kVsRepublic[3] = {.73, .79, .95}, kVsNational[3] = {.68, .81, .97};
+double Game::strength(const Unit& u, bool attacking, Terrain ter, double trench, bool enemy_at, Plan plan) const {
+    static constexpr double kVsRepublic[3] = {.70, .75, .90}, kVsNational[3] = {.68, .79, .91};
     double s = 0;
     for (auto [b, c] : u.mix) {
         double v = (attacking ? kBattalionInfo[b].attack : kBattalionInfo[b].defence) * c;
         if ((b == kInfantry || b == kMilitia) && has(u.side, kDrill)) v *= 1.1;
         if (b == kMgBn && !attacking && has(u.side, kCrossfire)) v *= 1.25;
         if (b == kArtillery && attacking && has(u.side, kRangedFire)) v *= 1.2;
+        if (b == kArtillery && plan == kBarrage) v *= 1.6;
         if (b == kTankBn) {
             if (ter == kSierra || ter == kCity || ter == kSuburb || ter == kForest) v *= .6;
             if (enemy_at) v *= .5;
@@ -104,11 +105,13 @@ double Game::strength(const Unit& u, bool attacking, Terrain ter, double trench,
     }
     if (has(u.side, kVeteranStaff)) s *= 1.1;
     if (attacking && has(u.side, kCombinedArms) && u.mix.count(kInfantry) && u.mix.count(kArtillery) && u.mix.count(kTankBn)) s *= 1.2;
+    if (u.side == player) s *= (attacking || u.stance == kNormalStance ? 1 : u.stance == kHoldFast ? 1.15 : .85) * (u.care == kSaving ? .9 : 1);
+    if (attacking && plan == kNightAttack) s *= .88;
     if (u.side != player) s *= (player == kRepublic ? kVsRepublic : kVsNational)[difficulty];
     return s * (u.men / 100) * (.5 + u.morale / 200) * (u.ammo >= 15 ? 1 : .45) * (1 + u.xp * .05);
 }
 
-Odds Game::odds(const std::vector<int>& at, int z, std::vector<Factor>* why) const {
+Odds Game::odds(const std::vector<int>& at, int z, std::vector<Factor>* why, Plan plan) const {
     const Side s = units[at[0]].side;
     const std::vector<int> df = units_in(z);
     const Terrain ter = map().zones[z].terrain;
@@ -117,11 +120,12 @@ Odds Game::odds(const std::vector<int>& at, int z, std::vector<Factor>* why) con
     auto any_at = [&](const std::vector<int>& v) { return std::any_of(v.begin(), v.end(), [&](int i) { return units[i].mix.count(kAntiTank); }); };
     if (has(s, kInfiltration)) trench = std::max(0., trench - 1);
     if (sappers) trench = std::max(0., trench - 1);
+    if (plan == kNightAttack) trench = std::max(0., trench - 2);
     Odds o; double base = 0;
     const bool df_at = any_at(df), at_at = any_at(at);
-    for (int i : at) o.attack += strength(units[i], true, ter, trench, df_at);
+    for (int i : at) o.attack += strength(units[i], true, ter, trench, df_at, plan);
     for (int i : df) base += strength(units[i], false, ter, 0, at_at);
-    const bool river = !df.empty() && !sappers && std::all_of(at.begin(), at.end(), [&](int i) { const int e = map().edge(units[i].zone, z); return e >= 0 && map().edges[e].river; });
+    const bool river = !df.empty() && !sappers && plan != kNightAttack && std::all_of(at.begin(), at.end(), [&](int i) { const int e = map().edge(units[i].zone, z); return e >= 0 && map().edges[e].river; });
     const double mt = kTerrainInfo[ter].defence;
     o.defence = base * (mt * (1 + .14 * trench) * (river ? 1.2 : 1));
     o.ratio = o.defence ? o.attack / o.defence : 99;
@@ -131,6 +135,8 @@ Odds Game::odds(const std::vector<int>& at, int z, std::vector<Factor>* why) con
         if (o.defence) F.push_back({o.ratio >= 1, "Fuerza del ataque " + n(o.attack) + " contra " + n(o.defence) + " de la defensa, ya con el terreno contado"});
         if (mt > 1) F.push_back({false, std::string(kTerrainInfo[ter].name) + ": el defensor rinde un " + n(mt * 100 - 100) + " % más"});
         if (trench) { std::string t = trench == std::floor(trench) ? n(trench) : n(std::floor(trench)) + ",5"; F.push_back({false, "Trincheras de nivel " + t + ": +" + n(trench * 14) + " % para el defensor"}); }
+        if (plan == kBarrage) F.push_back({true, "Preparación artillera: tu artillería rinde un 60 % más y gasta casi el doble"});
+        if (plan == kNightAttack) F.push_back({true, "De noche: dos niveles menos de trinchera y sin castigo por el río, pero atacas un 12 % peor"});
         if (river) F.push_back({false, "Se ataca cruzando un río: +20 % para el defensor. Los zapadores lo anulan"});
         const auto dry = [&](const std::vector<int>& v) { return std::count_if(v.begin(), v.end(), [&](int i) { return units[i].ammo < 15; }); };
         if (auto k = dry(at)) F.push_back({false, (k == 1 ? "Una división tuya ataca" : std::to_string(k) + " divisiones tuyas atacan") + std::string(" sin munición: rinde menos de la mitad")});
@@ -153,10 +159,10 @@ int Game::retreat(const Unit& u) const {
     return best;
 }
 
-Battle Game::fight(std::vector<int> at, int z, bool keep_front) {
+Battle Game::fight(std::vector<int> at, int z, bool keep_front, Plan plan) {
     const Side s = units[at[0]].side, e = other(s);
     Battle R; R.side = s; R.zone = z;
-    const Odds P = odds(at, z, s == player ? &R.factors : nullptr);
+    const Odds P = odds(at, z, s == player ? &R.factors : nullptr, plan);
     const std::vector<int> df = units_in(z);
     R.won = random() < P.chance; R.chance = P.chance;
     for (int i : at) R.attackers.push_back(units[i].id);
@@ -180,12 +186,13 @@ Battle Game::fight(std::vector<int> at, int z, bool keep_front) {
         for (int i : at) {
             Unit& u = units[i];
             R.attacker_losses += lose(u, std::clamp((R.won ? 8 : 12) / std::pow(r, .6) * spread(), 3., 30.));
-            u.ammo = std::max(0., u.ammo - (has(s, kForwardDumps) ? 24 : 32)); u.morale = std::clamp(u.morale - (R.won ? 6 : 20), 5., 100.); u.xp = std::min(4., u.xp + .3);
+            u.ammo = std::max(0., u.ammo - (has(s, kForwardDumps) ? 24 : plan == kBarrage ? 55 : 32)); u.morale = std::clamp(u.morale - (R.won ? 6 : 20), 5., 100.); u.xp = std::min(4., u.xp + .3);
         }
         for (int i : df) {
             Unit& u = units[i];
-            R.defender_losses += lose(u, std::clamp((R.won ? 13 : 7) * std::pow(r, .6) * spread(), 3., 38.));
-            u.ammo = std::max(0., u.ammo - (has(e, kForwardDumps) ? 17 : 23)); u.morale = std::clamp(u.morale - (R.won ? 24 : 5), 5., 100.); u.xp = std::min(4., u.xp + .3);
+            const double stand = u.stance == kHoldFast ? 1.3 : u.stance == kElastic ? .6 : 1;
+            R.defender_losses += lose(u, std::clamp((R.won ? 13 : 7) * std::pow(r, .6) * spread(), 3., 38.) * stand);
+            u.ammo = std::max(0., u.ammo - (has(e, kForwardDumps) ? 17 : 23)); u.morale = std::clamp(u.morale - (R.won ? (u.stance == kElastic ? 10 : 24) : 5), 5., 100.); u.xp = std::min(4., u.xp + .3);
         }
     }
     R.attacker_wounded = R.attacker_losses; R.defender_wounded = R.defender_losses;

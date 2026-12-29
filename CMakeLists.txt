@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(sierra_y_llano VERSION 0.1.1 LANGUAGES C CXX ASM)
+project(sierra_y_llano VERSION 0.2.0 LANGUAGES C CXX ASM)
 option(SYL_DEV "Test driver: scripts, screenshots and random clicks" OFF)
 option(SYL_GAME "Build the game window (needs ext/<platform>, see tools/deps.sh)" ON)
 option(SYL_SANITIZE "Address and undefined behaviour sanitizers" OFF)
@@ -17,7 +17,7 @@ if(SYL_SANITIZE)
   add_link_options(-fsanitize=address,undefined)
 endif()
 
-add_library(sim STATIC src/sim/data.cpp src/sim/units.cpp src/sim/logistics.cpp src/sim/game.cpp src/sim/save.cpp)
+add_library(sim STATIC src/sim/data.cpp src/sim/units.cpp src/sim/logistics.cpp src/sim/home.cpp src/sim/game.cpp src/sim/save.cpp)
 target_compile_options(sim PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
 
 enable_testing()

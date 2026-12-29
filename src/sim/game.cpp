@@ -48,8 +48,8 @@ Game::Game(Side p, int dif, std::uint32_t seed) : difficulty(dif), player(p), rn
     using Pair = std::pair<const char*, const char*>;
     const std::vector<Pair> vr{{"bui", "col"}, {"col", "mad"}, {"mad", "val"}, {"val", "alc"}, {"alc", "gua"}, {"val", "arg"}, {"arg", "tar"}, {"arg", "chi"}, {"chi", "ara"}};
     const std::vector<Pair> vn{{"smv", "tor"}, {"tal", "tor"}, {"tal", "tor"}, {"tol", "tor"}, {"tor", "nvc"}, {"nvc", "smv"}, {"smv", "avi"}, {"avi", "seg"}, {"ill", "tor"}, {"get", "ill"}};
-    const std::vector<K> kr{{"mad", {{kAmmo, 45}, {kFood, 35}, {kRifles, 20}, {kMg, 4}, {kGuns, 3}, {kRecruits, 30}, {kSteel, 16}, {kIron, 8}, {kChem, 5}}}, {"gua", {{kAmmo, 8}, {kFood, 10}}}, {"ara", {{kAmmo, 6}, {kFood, 8}}}, {"alc", {{kGrain, 8}}}};
-    const std::vector<K> kn{{"nvc", {{kAmmo, 40}, {kFood, 30}}}, {"tor", {{kRifles, 20}, {kMg, 4}, {kGuns, 5}, {kRecruits, 25}, {kSteel, 12}, {kGrain, 6}, {kIron, 6}}}, {"seg", {{kAmmo, 14}, {kFood, 14}}}, {"sig", {{kAmmo, 25}, {kFood, 30}}}, {"tol", {{kSteel, 8}, {kChem, 4}}}};
+    const std::vector<K> kr{{"mad", {{kAmmo, 45}, {kFood, 35}, {kRifles, 20}, {kMg, 4}, {kGuns, 3}, {kRecruits, 30}, {kSteel, 16}, {kIron, 8}, {kChem, 5}, {kCoal, 14}}}, {"gua", {{kAmmo, 8}, {kFood, 10}}}, {"ara", {{kAmmo, 6}, {kFood, 8}}}, {"alc", {{kGrain, 8}}}};
+    const std::vector<K> kn{{"nvc", {{kAmmo, 40}, {kFood, 30}}}, {"tor", {{kRifles, 20}, {kMg, 4}, {kGuns, 5}, {kRecruits, 25}, {kSteel, 12}, {kGrain, 6}, {kIron, 6}, {kCoal, 14}}}, {"seg", {{kAmmo, 14}, {kFood, 14}}}, {"sig", {{kAmmo, 25}, {kFood, 30}}}, {"tol", {{kSteel, 8}, {kChem, 4}}}};
     const bool r = p == kRepublic;
     for (const S& s : r ? sr : sn) add_site(s.k, Z(s.z), s.n);
     for (const Pair& v : r ? vr : vn) log.rail[M.edge(Z(v.first), Z(v.second))]++;
@@ -179,18 +179,19 @@ void Game::enemy_economy(Side s) {
 }
 
 // --- the week ----------------------------------------------------------------
-Battle Game::attack(const std::vector<int>& at, int z, bool keep_front) {
+Battle Game::attack(const std::vector<int>& at, int z, bool keep_front, Plan plan) {
     Battle refused; refused.side = player; refused.zone = z; refused.won = false; refused.chance = 0;
-    if (over || at.empty() || z < 0 || z >= kZones || owns(z, player)) return refused;
+    if (over || at.empty() || z < 0 || z >= kZones || owns(z, player) || plan < 0 || plan >= kPlans) return refused;
     std::vector<int> ids;
     for (int i : at) {
         if (i < 0 || i >= int(units.size()) || units[i].side != player || !units[i].ready || map().edge(units[i].zone, z) < 0) return refused;
         if (std::find(ids.begin(), ids.end(), units[i].id) != ids.end()) return refused;
         ids.push_back(units[i].id);
     }
-    const Battle R = fight(at, z, keep_front);
+    const Battle R = fight(at, z, keep_front, plan);
     battles.pop_back();
     log.wounded += double(R.attacker_wounded) / 100;
+    home.mood += R.won ? (R.line ? 2 : 1 + map().zones[z].value * .4) : -1.5;
     if (R.won && !R.line && !over) { put(z, kAmmo, 4); put(z, kFood, 4); }
     for (int id : ids) if (const int i = unit_index(id); i >= 0)
         units[i].history.push_back({week, (R.line ? "Rompe una línea en " : R.won ? "Toma " : "Fracasa ante ") + std::string(map().zones[z].name)});
@@ -198,6 +199,7 @@ Battle Game::attack(const std::vector<int>& at, int z, bool keep_front) {
 }
 void Game::after_battles(const std::vector<Zone>& before) {
     for (Site& s : log.sites) if (before[s.zone].owner == player && !owns(s.zone, player)) s.broken = true;
+    for (int z = 0; z < kZones; ++z) if (before[z].owner == player && !owns(z, player)) home.mood -= 1.5 + map().zones[z].value * .6;
     for (int z = 0; z < kZones; ++z) if (before[z].owner == player && !owns(z, player)) for (Lots& l : log.stock[z]) l.clear();
 }
 void Game::research() {
@@ -260,14 +262,18 @@ void Game::end_week() {
     produce(); do_works(); last = transport();
     const auto rank = [&](Priority p) { return std::find(log.order.begin(), log.order.end(), p); };
     if (rank(kDivisions) < rank(kFront)) collect(training_places());  // the player's order also decides who takes first
-    supply(last); drill(); research();
+    if (rank(kCities) < rank(kFront)) feed_cities();
+    supply(last);
+    if (rank(kCities) >= rank(kFront)) feed_cities();
+    drill(); research(); burn_coal(last.work); trade(); raids(); home_front();
+    if (over) return;
     for (int z = 0; z < kZones; ++z) if (owns(z, player)) {
         const auto here = units_in(z);
         if (!here.empty()) zones[z].trench = std::min(3., zones[z].trench + (std::any_of(here.begin(), here.end(), [&](int i) { return units[i].mix.count(kSappers); }) ? 1 : .5));
     }
     if (madrid_lines < 3 && week - madrid_week >= 2) { madrid_lines++; madrid_week = week; }
     ++week;
-    arrivals(); choose_products();
+    arrivals(); next_dilemma(); choose_products();
     if (week > kWeeks) finish();
     else if (points(player) < 12) over = Verdict{e, "Tu frente se ha hundido: ya no te quedan zonas con las que rehacerte."};
 }

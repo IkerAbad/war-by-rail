@@ -20,13 +20,16 @@ struct Cfg {
     bool only_farm_ammo = false;
     bool alltech = false;          // start with the whole tree, to value late content on its own
     unsigned no_building = 0;      // bitmask of Building
+    int gift = -1, gifts = 2;       // building given for free in week 2, to see what it is worth
     unsigned no_branch = 0;        // bitmask of branches 0..3
     int first_branch = -1;         // research this branch first
     int design = -1;               // -1: smart mix, else default design 0..2
     unsigned no_bat = 0;           // bitmask of optional battalions never used
     int max_raising = 2;
+    bool govern = true, trade = true, coal = true, engines = true, flak = true, dilemmas = true, sorties = true;  // home front
+    std::array<int, kLaws> law{-1, -1, -1, -1, -1, -1};      // fixed law, -1: the bot decides
 };
-static const char* kB[] = {"mine", "chem", "farm", "foundry", "bakery", "ammo", "arms", "office", "training", "depot", "hospital"};
+static const char* kB[] = {"mine", "chem", "farm", "foundry", "bakery", "ammo", "arms", "office", "training", "depot", "hospital", "arrivals", "coalyard", "railshop", "flak"};
 static const char* kBr[] = {"transport", "industry", "fire", "troops"};
 
 static Cfg parse(const std::string& v) {
@@ -34,8 +37,8 @@ static Cfg parse(const std::string& v) {
     while (a <= v.size()) {
         std::size_t b = v.find('+', a); if (b == std::string::npos) b = v.size();
         const std::string t = v.substr(a, b - a); a = b + 1;
-        if (t == "idle") c.fight = c.build = c.upgrade = c.repair = c.rail = c.raise = c.research = c.products = false;
-        else if (t == "passive") c.build = c.upgrade = c.repair = c.rail = c.raise = c.research = c.products = false;
+        if (t == "idle") c.fight = c.build = c.upgrade = c.repair = c.rail = c.raise = c.research = c.products = c.govern = c.trade = c.dilemmas = c.sorties = false;
+        else if (t == "passive") c.build = c.upgrade = c.repair = c.rail = c.raise = c.research = c.products = c.govern = c.trade = c.dilemmas = c.sorties = false;
         else if (t == "sensible") {}
         else if (t == "alltech") c.alltech = true;
         else if (t == "farmammo") { c.only_farm_ammo = true; c.rail = c.raise = c.research = c.repair = c.products = false; }
@@ -49,6 +52,10 @@ static Cfg parse(const std::string& v) {
         else if (t == "no-upgrade") c.upgrade = false;
         else if (t == "no-repair") c.repair = false;
         else if (t == "no-products") c.products = false;
+        else if (t == "no-govern") c.govern = false;
+        else if (t == "no-trade") c.trade = false;
+        else if (t == "no-dilemmas") c.dilemmas = false;
+        else if (t == "no-sorties") c.sorties = false;
         else if (t == "no-sappers") c.no_bat |= 1u << kSappers;
         else if (t == "no-medics") c.no_bat |= 1u << kMedics;
         else if (t == "no-tanks") c.no_bat |= 1u << kTankBn;
@@ -56,7 +63,8 @@ static Cfg parse(const std::string& v) {
         else if (t == "no-trucks") c.no_bat |= 1u << kTrucks;
         else {
             bool ok = false;
-            for (int i = 0; i < 11; ++i) if (t == std::string("no-") + kB[i]) c.no_building |= 1u << i, ok = true;
+            if (t.size() == 5 && t.rfind("law", 0) == 0 && t[3] >= '0' && t[3] < '0' + kLaws) c.law[t[3] - '0'] = t[4] - '0', ok = true;   // "law02": hours at level 2
+            for (int i = 0; i < kBuildings; ++i) if (t == std::string("gift-") + kB[i]) c.gift = i, ok = true; else if (t == std::string("no-") + kB[i]) c.no_building |= 1u << i, ok = true;
             for (int i = 0; i < 4; ++i) { if (t == std::string("no-") + kBr[i]) c.no_branch |= 1u << i, ok = true; if (t == std::string("first-") + kBr[i]) c.first_branch = i, ok = true; }
             if (!ok) { std::fprintf(stderr, "unknown %s\n", t.c_str()); std::exit(1); }
         }
@@ -89,11 +97,47 @@ struct Bot {
         return g.build(k, can[0]);
     }
 
+    // a plain, careful government: keep support up, spend the rest where it hurts
+    void home(Game& g, const Balance& B, const Forecast& P) {
+        Home& h = g.home;
+        for (int l = 0; l < kLaws; ++l) if (c.law[l] >= 0) g.set_law(Law(l), c.law[l]);
+        if (c.dilemmas && h.dilemma >= 0) {
+            const auto& ch = kDilemmas[h.dilemma].choice; int best = -1; double bv = -1e9;
+            for (int i = 0; i < int(ch.size()); ++i) { const Effects& e = ch[i].effect; if (!g.can_choose(i)) continue;
+                const double v = e.funds + e.support * (h.support < 50 ? 1.5 : .8) + e.steel * .9 + e.food * .4 + e.ammo * .7 + e.coal * .4 + e.recruits * .4 + e.rifles + e.engines * 7 + e.morale * .8 - e.wounded * .2; if (v > bv) bv = v, best = i; }
+            g.choose(best);
+        }
+        if (c.govern) {
+            auto free = [&](int l) { return c.law[l] < 0; };
+            const double t = g.support_target();
+            if (free(kPress)) { if (t < 55 && h.funds > 12) g.set_law(kPress, std::min(2, h.law[kPress] + 1)); else if (t > 74) g.set_law(kPress, std::max(0, h.law[kPress] - 1)); }
+            if (free(kLabour)) { if (g.labour() < .92 && t > 50) g.set_law(kLabour, std::min(2, h.law[kLabour] + 1)); }
+            if (free(kHours)) { if (t > 60 && h.law[kHours] == 0) g.set_law(kHours, 1); else if (t < 42) g.set_law(kHours, 0); }
+            if (free(kRations)) { if (h.fed < .8) g.set_law(kRations, 0); else if (h.fed > .97) g.set_law(kRations, 1); }
+        }
+        if (!c.trade) return;
+        for (Good x : {kIron, kChem, kGrain}) g.set_export(x, B[x].have > 25 ? 1 : 0);
+        for (int guard = 0; guard < 3; ++guard) {
+            int coming[9]{}; for (const Purchase& p : h.orders) coming[p.item]++;
+            int want = -1;
+            if (P.t.no_engine > 6 && !coming[8]) want = 8;
+            else if (B[kCoal].have < 8 && B[kCoal].in < B[kCoal].out && !coming[6]) want = 6;
+            else if (B[kFood].have < 25 && B[kFood].in < B[kFood].out && coming[5] < 2) want = 5;
+            else if (B[kAmmo].have < 25 && coming[4] < 2) want = 4;
+            else if (B[kGuns].have < 3 && coming[2] < 1) want = 2;
+            else if (B[kMg].have < 4 && coming[1] < 1) want = 1;
+            else if (B[kSteel].have < 6 && coming[7] < 1) want = 7;
+            else if (B[kRifles].have < 10 && coming[0] < 1) want = 0;
+            else if (h.funds > 45) want = B[kSteel].have < 25 ? 7 : B[kAmmo].have < 60 ? 4 : B[kGuns].have < 8 ? 2 : 0;
+            if (want < 0 || !g.buy(want, h.funds > g.price(want, true) + 15)) break;
+        }
+    }
     void economy(Game& g) {
         research(g);
         if (c.repair) for (std::size_t i = 0; i < g.log.sites.size(); ++i) if (g.log.sites[i].broken && g.owns(g.log.sites[i].zone, g.player) && allowed(g.log.sites[i].kind)) g.repair(g.log.sites[i].id);
-        if (!c.build && !c.upgrade && !c.raise && !c.rail && !c.products) return;
+        if (!c.build && !c.upgrade && !c.raise && !c.rail && !c.products && !c.govern && !c.trade && !c.dilemmas) return;
         const Forecast P = g.forecast(); const Balance B = g.balance(P);
+        home(g, B, P);
         std::vector<int> rear; for (int z = 0; z < kZones; ++z) if (g.owns(z, g.player) && !g.front(z)) rear.push_back(z);
         const bool hosp = g.mine(kFieldHospitals);
         std::vector<double> stuck = P.t.stuck;
@@ -114,11 +158,17 @@ struct Bot {
             if (hosp && allowed(kHospital) && g.log.wounded > 4 && std::none_of(g.log.sites.begin(), g.log.sites.end(), [](const Site& s) { return s.kind == kHospital; })) if (try_build(g, rear, kHospital)) continue;
             auto ratio = [&](Good x) { return (B[x].in + B[x].have * .12) / std::max(1., B[x].out); };
             if (ratio(kGrain) < 1 && try_build(g, rear, kFarm)) continue;
+            if (ratio(kCoal) < 1.1 && try_build(g, rear, kCoalYard)) continue;
+            if (P.t.no_engine > 8 && std::none_of(g.log.sites.begin(), g.log.sites.end(), [](const Site& s) { return s.kind == kRailShop; }) && try_build(g, rear, kRailShop)) continue;
             if (ratio(kIron) < 1 && try_build(g, rear, kMine)) continue;
             if (ratio(kChem) < 1 && try_build(g, rear, kChemPlant)) continue;
             double worst = 1e9; Building need = kNoBuilding;
             for (auto [x, k, m] : {std::tuple{kFood, kBakery, 1.1}, std::tuple{kAmmo, kAmmoPlant, 1.3}, std::tuple{kSteel, kFoundry, 1.2}}) if (allowed(k) && ratio(x) / m < 1 && ratio(x) / m < worst) worst = ratio(x) / m, need = k;
             if (need != kNoBuilding && try_build(g, rear, need)) continue;
+            if (g.week > 3 && rnd() < .35 && std::count_if(g.log.sites.begin(), g.log.sites.end(), [](const Site& s) { return s.kind == kFlak; }) < 2 && allowed(kFlak)) {
+                int z = -1, n = 0; for (int y : rear) { int k = 0; for (const Site& s : g.log.sites) k += s.zone == y; if (k > n && g.can_build(kFlak, y)) n = k, z = y; }
+                if (z >= 0 && g.build(kFlak, z)) continue;
+            }
             static const Building any[] = {kTraining, kArmsPlant, kFoundry, kAmmoPlant, kOffice};
             try_build(g, rear, any[int(rnd() * 5)]);
         }
@@ -165,6 +215,8 @@ template <class H> static Res play(Side s, int d, int i, const Cfg& cfg, H hook)
     Game g(s, d, seed_of(i)); Bot b{cfg, seed_of(i) * 7u + 11u}; Res R; const int n0 = g.sides[s].raised;
     if (cfg.alltech) for (int t = 0; t < kPlayerTechs; ++t) g.sides[s].tech[t] = true;
     while (!g.over) {
+        if (cfg.gift >= 0 && g.week == 2) for (int n = 0, z = 0; z < kZones * 2 && n < cfg.gifts; ++z) if (const int y = z % kZones; g.owns(y, s) && (z >= kZones || !g.front(y)) && (g.why_not(Building(cfg.gift), y).empty() || cfg.gift == kHospital)) {
+            Site x; x.id = ++g.log.last_id; x.kind = Building(cfg.gift); x.zone = y; if (x.kind == kArmsPlant) x.product = kRifles, x.automatic = true; g.log.sites.push_back(x); g.log.out.resize(g.log.sites.size()); ++n; }
         hook(g); R.pts.push_back(g.points(kRepublic));
         b.turn(g);
         if (!g.over) g.end_week();
@@ -232,17 +284,17 @@ static void take_away(Game& g, int z) {
 }
 // what actually limits the sensible bot
 static void diag(int N) {
-    static const char* g_[] = {"iron","chem","grain","steel","ammo","food","recr","rifl","mg","guns","tank"};
+    static const char* g_[] = {"iron","chem","grain","steel","ammo","food","recr","rifl","mg","guns","tank","coal"};
     for (int s = 0; s < 2; ++s) {
         double uw = 0, dry = 0, hungry = 0, nodep = 0, fullp = 0, outw = 0, fr = 0, ind0 = 0, ind1 = 0, gw = 0, rail = 0, ammo = 0, food = 0, men = 0, waitr = 0;
-        double miss[kGoods]{}, lack[kGoods]{}, have[kGoods]{}, idle_full = 0, idle_missing[kGoods]{}, plant = 0;
+        double work = 0, wmax = 0, noeng = 0, sup = 0, fund = 0, lab = 0, fed = 0, eng = 0; double miss[kGoods]{}, lack[kGoods]{}, have[kGoods]{}, idle_full = 0, idle_missing[kGoods]{}, plant = 0;
         for (int i = 0; i < N; ++i) {
             Game g(Side(s), 1, seed_of(i)); Bot b{Cfg{}, seed_of(i) * 7u + 11u};
             auto levels = [&] { int n = 0; for (auto& x : g.log.sites) if (x.kind != kArrivals && g.works_here(x)) n += x.level; return n; };
             ind0 += levels();
             while (!g.over) {
                 b.turn(g); if (g.over) break; g.end_week(); if (g.over) break;
-                gw++;
+                gw++; work += g.last.work; wmax += g.last.work_max; noeng += g.last.no_engine; sup += g.home.support; fund += g.home.funds; lab += g.labour(); fed += g.home.fed; eng += g.log.engines;
                 for (const Unit& u : g.units) if (u.side == s) { uw++; dry += u.ammo < 15; hungry += u.food < 15; nodep += u.depot <= 0; fullp += u.depot == kDepotFull; fr += g.front(u.zone); ammo += u.ammo; food += u.food; men += u.men; }
                 for (int k = 0; k < kGoods; ++k) { miss[k] += g.last.missing[k].qty; }
                 for (std::size_t j = 0; j < g.log.out.size(); ++j) { const Output& o = g.log.out[j]; const Site& x = g.log.sites[j]; if (!o.active || x.kind == kArrivals || o.max <= 0) continue; plant += 1; if (o.full) idle_full += 1; else if (o.missing != kNoGood) idle_missing[o.missing] += 1; }
@@ -253,6 +305,7 @@ static void diag(int N) {
         }
         std::printf("%s d1: unit-weeks ammo<15 %.1f%% food<15 %.1f%% no depot %.1f%% (full %.1f%%) front %.0f%% avg ammo %.0f food %.0f men %.0f | levels %.1f -> %.1f | plants full-stock %.0f%%, short of:", kS[s], 100 * dry / uw, 100 * hungry / uw, 100 * nodep / uw, 100 * fullp / uw, 100 * fr / uw, ammo / uw, food / uw, men / uw, ind0 / N, ind1 / N, 100 * idle_full / plant);
         for (int k = 0; k < kGoods; ++k) if (idle_missing[k] / plant > .005) std::printf(" %s %.0f%%", g_[k], 100 * idle_missing[k] / plant);
+        std::printf("\n   home: work %.0f of %.0f, no engine %.1f, engines %.1f, support %.0f, funds %.0f, labour %.2f, fed %.2f", work / gw, wmax / gw, noeng / gw, eng / gw, sup / gw, fund / gw, lab / gw, fed / gw);
         std::printf("\n   avg stock:"); for (int k = 0; k < kGoods; ++k) std::printf(" %s %.0f", g_[k], have[k] / gw);
         std::printf("\n   unmet demand/week:"); for (int k = 0; k < kGoods; ++k) if (miss[k] / gw > .05) std::printf(" %s %.1f", g_[k], miss[k] / gw);
         std::printf(" | raisings waiting for goods %.1f\n", waitr / gw);
@@ -284,6 +337,21 @@ static void snow(int N) {
     }
 }
 
+// one game week by week
+static void trace(int seed) {
+    for (int s = 0; s < 2; ++s) {
+        Game g(Side(s), 1, seed_of(seed)); Bot b{Cfg{}, seed_of(seed) * 7u + 11u};
+        while (!g.over) {
+            const Forecast f = g.forecast(); const Balance B = g.balance(f);
+            int lv = 0, br = 0, un = 0; for (auto& x : g.log.sites) if (x.kind != kArrivals) (x.broken ? br : lv) += g.owns(x.zone, g.player) ? x.level : 0; for (auto& u : g.units) un += u.side == s;
+            std::printf("%s w%2d pts %2d units %2d lv %2d broken %d sup %2.0f->%2.0f funds %2.0f lab %.2f fed %.2f eng %.1f | steel %2.0f (%+.0f) coal %2.0f (%+.0f) food %2.0f (%+.0f) ammo %2.0f (%+.0f) |", s ? "N" : "R", g.week, g.points(Side(s)), un, lv, br, g.home.support, g.support_target(), g.home.funds, g.labour(), g.home.fed, g.log.engines, B[kSteel].have, B[kSteel].in - B[kSteel].out, B[kCoal].have, B[kCoal].in - B[kCoal].out, B[kFood].have, B[kFood].in - B[kFood].out, B[kAmmo].have, B[kAmmo].in - B[kAmmo].out);
+            b.turn(g); for (auto& w : g.log.works) std::printf(" %s%s", w.name.c_str(), w.started ? "" : "?"); std::printf("\n");
+            if (!g.over) { g.end_week(); for (auto& n : g.news) if (n.find("ombardeo") != n.npos || n.find("isturbios") != n.npos) std::printf("      %s\n", n.c_str()); }
+        }
+        std::printf("%s\n", g.over->text.c_str());
+    }
+}
+
 int main(int argc, char** argv) {
     if (argc < 3) return 1;
     const int N = std::atoi(argv[1]);
@@ -291,6 +359,7 @@ int main(int argc, char** argv) {
         if (!std::strcmp(argv[a], "timing")) timing(N);
         else if (!std::strcmp(argv[a], "snow")) snow(N);
         else if (!std::strcmp(argv[a], "diag")) diag(N);
+        else if (!std::strcmp(argv[a], "trace")) trace(N);
         else table(N, argv[a]);
     }
 }

@@ -119,7 +119,7 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
     for (int z = 0; z < kZones; ++z) {
         const ZoneInfo& i = M.zones[z]; const Vec p = S(i.pos); const auto here = g_.units_in(z); const bool own = g_.owns(z, me);
         if (p.x < -120 || p.y < -80 || p.x > size.x + 120 || p.y > size.y + 80) continue;
-        const bool seen = own || std::any_of(M.next[z].begin(), M.next[z].end(), [&](auto& n) { return g_.owns(n.zone, me); });
+        const bool seen = own || g_.home.spies_until > g_.week || std::any_of(M.next[z].begin(), M.next[z].end(), [&](auto& n) { return g_.owns(n.zone, me); });
         if (!supply || !own) {
             if (!here.empty() && seen) {
                 const float w = (float(here.size()) * 17 + 9) * u, x0 = p.x - w / 2;
@@ -213,7 +213,7 @@ void App::draw_links(Canvas& c, Rml::Element& e) {
     const auto o = e.GetAbsoluteOffset(Rml::BoxArea::Content); const float dp = ctx_->GetDensityIndependentPixelRatio();
     struct Card { Vec at, size; bool ok; };
     auto card = [&](Good g) -> Card { auto* x = doc_->GetElementById("card-" + std::to_string(g)); if (!x) return {{}, {}, false}; const auto p = x->GetAbsoluteOffset(Rml::BoxArea::Border) - o; const auto s = x->GetBox().GetSize(Rml::BoxArea::Border); return {{p.x, p.y}, {s.x, s.y}, true}; };
-    for (auto [a, b] : {std::pair{kIron, kSteel}, {kSteel, kAmmo}, {kChem, kAmmo}, {kGrain, kFood}, {kSteel, kRifles}, {kSteel, kMg}, {kSteel, kGuns}, {kSteel, kTanks}}) {
+    for (auto [a, b] : {std::pair{kIron, kSteel}, {kCoal, kSteel}, {kSteel, kAmmo}, {kChem, kAmmo}, {kGrain, kFood}, {kSteel, kRifles}, {kSteel, kMg}, {kSteel, kGuns}, {kSteel, kTanks}}) {
         const Card A = card(a), B = card(b);
         if (!A.ok || !B.ok) continue;
         const float x = A.at.x + A.size.x, X = B.at.x, Y = B.at.y + 34 * dp;

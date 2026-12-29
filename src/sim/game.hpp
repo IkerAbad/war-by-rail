@@ -3,6 +3,8 @@
 // last bit, so compare outcomes, not the bytes of two saves.
 #pragma once
 #include "data.hpp"
+#include <algorithm>
+#include <cmath>
 #include <map>
 #include <optional>
 #include <string>
@@ -42,12 +44,16 @@ struct Template {
 struct Event { int week; std::string text; };
 using Provenance = std::array<Lots, kGoods>;
 
+enum Stance : std::int8_t { kNormalStance, kHoldFast, kElastic, kStances };
+enum Care : std::int8_t { kFirst, kNormalCare, kSaving, kCares };
+enum Plan : std::int8_t { kPlainAttack, kBarrage, kNightAttack, kPlans };
 enum : int { kDepotFull = -1, kDepotFar = -2 };
 struct Unit {
     int id = 0; Side side = kRepublic; std::string name; Mix mix; int zone = 0;
     double men = 100, ammo = 85, food = 90, morale = 80, xp = 0;
     bool ready = true; int depot = kDepotFar;
     std::optional<Provenance> from; std::vector<Event> history;
+    Stance stance = kNormalStance; Care care = kNormalCare;  // standing orders of the player
 };
 
 struct Zone { Side owner = kRepublic; double trench = 0; };
@@ -60,22 +66,24 @@ struct SideState {
 };
 
 struct Site { int id = 0; Building kind{}; int zone = 0, level = 1; Good product = kNoGood; bool broken = false; double made = 0;
-              bool automatic = false; };                    // an arms plant that chooses what to make
+              bool automatic = false;                       // an arms plant that chooses what to make
+              bool paused = false; };                       // closed by the player to free its workers
 struct Output { Good good = kNoGood; double qty = 0, max = 0; Good missing = kNoGood; bool full = false; bool active = false; };
 
 enum class Job : std::int8_t { kBuild, kUpgrade, kRepair, kRail };
 struct Work { int id = 0; Job job{}; Building kind = kNoBuilding; int target = -1, zone = 0; double steel = 0; int weeks = 1, left = 1; bool started = false; std::string name; };
 
 struct Raising {                                           // a division being raised
-    int id = 0; std::string name, design; Mix mix; std::vector<GoodAmount> need; Provenance got; int drill = -1; int zone = 0, since = 0;
+    int id = 0; std::string name, design; Mix mix; std::vector<GoodAmount> need; Provenance got; int drill = -1; int zone = 0, since = 0; std::int8_t course = 1;  // course: the training law when it began
 };
 
-enum Priority : std::int8_t { kFront, kDivisions, kIndustry, kWorks = -1 };
+enum Priority : std::int8_t { kFront, kDivisions, kIndustry, kCities, kPriorities, kTrade = 10, kWorks = -1 };
 struct Shipment { Good good; double qty; std::vector<int> path; Priority why; };  // path: destination first
 struct Shortage { double qty = 0, blocked = 0; };
 struct Transport {
     std::map<int, int> depot_of;                           // unit id -> building id or kDepotFull / kDepotFar
     std::vector<double> used, stuck; std::vector<Shipment> sent; std::array<Shortage, kGoods> missing{};
+    double work = 0, work_max = 0, no_engine = 0;           // wagons times rail sections; wagons left without a locomotive
 };
 
 struct Logistics {
@@ -84,9 +92,21 @@ struct Logistics {
     std::vector<int> rail;                                  // level per edge
     std::vector<std::array<Lots, kGoods>> stock;            // per zone
     std::vector<Work> works; std::vector<Raising> raising;
-    std::array<Priority, 3> order{kFront, kDivisions, kIndustry};
-    double wounded = 0;
+    std::array<Priority, kPriorities> order{kFront, kDivisions, kCities, kIndustry};
+    double engines = 8;                                     // locomotives; a workshop adds fractions
+    double wounded = 0; bool cold = false;                  // cold: the trains ran out of coal last week
 };
+
+// The home front: laws, workers, public support and trade.
+struct Purchase { int id = 0, item = 0, left = 0; bool border = false; };
+struct Home {
+    double support = 62, mood = 0, funds = 40, fed = 1, enlisted = 0;  // enlisted: hundreds of workers gone to the army
+    std::array<std::int8_t, kLaws> law{0, 1, 1, 0, 0, 1}; std::array<int, kLaws> changed{};  // week of the last change
+    std::array<std::int8_t, kGoods> exports{};              // 0, 1 or 2 lots of iron, chemicals or grain a week
+    std::vector<Purchase> orders; std::uint32_t seen = 0;   // dilemmas already used
+    int dilemma = -1, spies_until = 0, struck = 0;          // struck: week of the last own bombing
+};
+struct Part { std::string text; double value; };
 
 struct Factor { bool good; std::string text; };
 struct Odds { double attack = 0, defence = 0, ratio = 0, chance = 0; };
@@ -113,7 +133,7 @@ public:
     std::vector<Unit> units; std::vector<Zone> zones; std::array<SideState, 2> sides; Logistics log;
     std::vector<Battle> battles;                            // of the last week
     std::vector<std::string> news; Transport last; std::optional<Verdict> over;
-    std::uint32_t tutorial = 0;
+    std::uint32_t tutorial = 0; Home home;
 
     // --- queries
     bool owns(int z, Side s) const { return zones[z].owner == s; }
@@ -131,12 +151,22 @@ public:
     double stock(int z, Good g) const { return total(log.stock[z][g]); }
     std::vector<int> reach(const Unit& u) const;            // zones, in the order they are found
     double danger(int z, Side s) const;
-    Odds odds(const std::vector<int>& attackers, int z, std::vector<Factor>* why = nullptr) const;
+    Odds odds(const std::vector<int>& attackers, int z, std::vector<Factor>* why = nullptr, Plan plan = kPlainAttack) const;
     bool blocked(Side s, const Mix& m) const;               // needs something not researched yet
-    bool works_here(const Site& s) const { return owns(s.zone, player) && !s.broken; }
+    bool works_here(const Site& s) const { return owns(s.zone, player) && !s.broken && !s.paused; }
     double capacity(const Site& s) const;
     Recipe recipe(const Site& s) const;
     double edge_capacity(int e) const;
+    double effect(Law l) const { return kLawInfo[l].option[std::size_t(home.law[l])].effect; }
+    int people() const;                                     // of your zones
+    double workers() const; double jobs() const;            // hundreds of people
+    double labour() const { const double j = jobs(); return j > 0 ? std::min(1., std::max(.3, workers() / j)) : 1; }
+    double zeal() const { return std::min(1.15, std::max(.75, .7 + home.support / 200)); }  // what support does to output and morale
+    std::vector<Part> support_parts() const; double support_target() const;
+    double income() const; double city_food(int z) const;
+    bool can_choose(int option) const;
+    bool gate_open() const;                                 // the arrivals station works
+    double price(int item, bool border) const { return std::ceil(kMarket[std::size_t(item)].price * (border ? 1.5 : 1)); }
     int depot_range() const { return mine(kFarDepots) ? 3 : 2; }
     int crews() const { return mine(kRailCorps) ? 4 : 3; }
     int build_weeks(int w) const { int r = w - (mine(kRailCorps) ? 1 : 0); return r < 1 ? 1 : r; }
@@ -153,7 +183,10 @@ public:
     // --- player orders. An illegal one changes nothing: move and raise return false, attack a
     // battle without attackers and the works a null pointer. A Work* is valid until the next order.
     bool move(int unit, int z);
-    Battle attack(const std::vector<int>& attackers, int z, bool keep_front);
+    Battle attack(const std::vector<int>& attackers, int z, bool keep_front, Plan plan = kPlainAttack);
+    bool set_law(Law l, int option); bool buy(int item, bool border); void set_export(Good g, int lots); void choose(int option);
+    bool sabotage(); bool hire_spies(); bool bomb(int z);   // paid with funds
+    bool set_paused(int site, bool on); void set_orders(int unit, Stance s, Care c);
     const Work* build(Building k, int z); const Work* upgrade(int site); const Work* repair(int site); const Work* lay_rail(int a, int b);
     void cancel_work(int id);
     bool raise(const Template& t, int z); void cancel_raising(int id);
@@ -170,8 +203,8 @@ private:
     void collect(std::array<int, kZones> places);
     std::array<int, kZones> training_places() const;
     Unit& add_unit(Side s, std::string name, Mix m, int z);
-    double strength(const Unit& u, bool attacking, Terrain t, double trench, bool enemy_at) const;
-    Battle fight(std::vector<int> attackers, int z, bool keep_front);
+    double strength(const Unit& u, bool attacking, Terrain t, double trench, bool enemy_at, Plan plan = kPlainAttack) const;
+    Battle fight(std::vector<int> attackers, int z, bool keep_front, Plan plan = kPlainAttack);
     int retreat(const Unit& u) const;
     // enemy economy
     double enemy_rate(Side s, EnemyGood g) const; int enemy_recruits(Side s) const;
@@ -185,6 +218,7 @@ private:
     std::map<int, int> assign_depots() const;
     const Work* add_work(Work w);
     template <class Ok, class Free> std::vector<int> route(int from, Ok ok, Free free) const;
+    void feed_cities(); void home_front(); void raids(); void trade(); void apply(const Effects& e); double take_any(Good g, double q); void burn_coal(double work); void give(Good g, double q); void next_dilemma();
     void after_battles(const std::vector<Zone>& before); void arrivals(); void finish();
 };
 

@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <format>
+#include <utility>
 
 namespace syl {
 namespace {
@@ -68,7 +69,7 @@ void App::refresh() {
         doc_->GetElementById("lsupply")->SetClass("on", layer_ == Layer::kSupply); doc_->GetElementById("ltroops")->SetClass("on", layer_ == Layer::kTroops);
         redraw("map");
     } else {
-        set("pagebox", view_ == View::kChain ? rml_chain() : view_ == View::kDivisions ? rml_divisions() : view_ == View::kResearch ? rml_research() : rml_help());
+        set("pagebox", view_ == View::kChain ? rml_chain() : view_ == View::kDivisions ? rml_divisions() : view_ == View::kHome ? rml_home() : view_ == View::kResearch ? rml_research() : rml_help());
         redraw("links");
     }
 }
@@ -154,12 +155,12 @@ void App::click_zone(int z) {
 void App::begin_attack(int z, std::set<int> ids) {
     const auto C = can_attack(z); if (C.empty()) return;
     if (ids.empty()) { for (int i : C) if (g_.units[i].ammo > 25 && g_.units[i].morale > 40 && ids.size() < 5) ids.insert(g_.units[i].id); if (ids.empty()) for (int i : C) if (ids.size() < 5) ids.insert(g_.units[i].id); }
-    target_ = z; attackers_ = std::move(ids); keep_front_ = true; show_attack();
+    target_ = z; attackers_ = std::move(ids); keep_front_ = true; plan_ = kPlainAttack; show_attack();
 }
 
 void App::act(const std::string& v, const std::string& a) {
     const int n = to_int(a);
-    if (v == "close") { close_dialog(); if (playing_) refresh(); return; }
+    if (v == "close") { close_dialog(); if (playing_) refresh(); if (std::exchange(report_, false) && !g_.over && g_.home.dilemma >= 0) show_dilemma(); return; }
     if (v == "fullscreen") { if (toggle_fullscreen) toggle_fullscreen(); return; }
     if (v == "exit") { quit_ = true; return; }
     if (view_ == View::kStart) {
@@ -170,12 +171,13 @@ void App::act(const std::string& v, const std::string& a) {
         return refresh();
     }
     if (!playing_) return;
-    if (v == "endweek") { close_dialog(); return end_week(); }
+    if (v == "endweek") { close_dialog(); report_ = false; return end_week(); }
     if (!trains_.empty()) return;                          // only the animation is running
     if (v == "menu") { close_dialog(); return leave(); }
     if (v == "view") {
-        view_ = a == "map" ? View::kMap : a == "chain" ? View::kChain : a == "divisions" ? View::kDivisions : a == "research" ? View::kResearch : View::kHelp; tool_ = from_ = -1;
+        view_ = a == "map" ? View::kMap : a == "chain" ? View::kChain : a == "divisions" ? View::kDivisions : a == "home" ? View::kHome : a == "research" ? View::kResearch : View::kHelp; tool_ = from_ = -1;
         if (view_ == View::kChain) g_.tutorial |= 1;
+        doc_->GetElementById("pagebox")->SetScrollTop(0);
         if (view_ == View::kDivisions) {
             auto& d = g_.sides[g_.player].designs; if (!has_draft_ && !d.empty()) { design_ = 0; draft_ = d[0]; has_draft_ = true; }
             bool ok = false; int first = -1; for (const Site& s : g_.log.sites) if (s.kind == kTraining && g_.works_here(s)) { if (first < 0) first = s.zone; ok |= s.zone == design_zone_; } if (!ok) design_zone_ = first;
@@ -197,7 +199,23 @@ void App::act(const std::string& v, const std::string& a) {
     if (v == "rail") { if (n < 0 || n >= int(map().edges.size())) return; return done(g_.lay_rail(map().edges[n].a, map().edges[n].b)); }
     if (v == "cancel") { g_.cancel_work(n); autosave(); return refresh(); }
     if (v == "product") { if (const int p = second_int(a); p < 0) g_.set_automatic(n); else g_.set_product(n, Good(p)); autosave(); return refresh(); }
-    if (v == "first") { if (n > 0 && n < 3) std::swap(g_.log.order[n - 1], g_.log.order[n]); autosave(); return refresh(); }
+    if (v == "first") { if (n > 0 && n < kPriorities) std::swap(g_.log.order[n - 1], g_.log.order[n]); autosave(); return refresh(); }
+    if (v == "law") { if (!g_.set_law(Law(n), second_int(a))) toast("Una ley no se puede volver a cambiar hasta pasadas tres semanas."); autosave(); return refresh(); }
+    if (v == "buy") { if (!g_.buy(n, second_int(a) == 1)) toast(g_.home.orders.size() >= 8 ? "No caben más pedidos: espera a que lleguen." : "No te llegan los fondos."); else toast("Pedido hecho. Llegará a la estación de llegadas."); autosave(); return refresh(); }
+    if (v == "export") { g_.set_export(Good(n), second_int(a)); autosave(); return refresh(); }
+    if (v == "dilemma") { if (g_.home.dilemma >= 0) show_dilemma(); return; }
+    if (v == "choose") { g_.choose(n); if (g_.home.dilemma < 0) close_dialog(); autosave(); return refresh(); }
+    if (v == "sabotage" || v == "spies") {
+        const std::size_t old = g_.news.size(); const bool ok = v == "spies" ? g_.hire_spies() : g_.sabotage();
+        toast(!ok ? "No te llegan los fondos." : v == "spies" ? "Durante cuatro semanas verás todas las divisiones enemigas." : g_.news.size() > old ? g_.news.back() : ""); autosave(); return refresh();
+    }
+    if (v == "bomb") { toast(g_.bomb(n) ? "Bombardeado: menos trincheras, menos moral y algunas bajas." : "Solo un bombardeo por semana, y cuesta 12 fondos."); autosave(); return refresh(); }
+    if (v == "pause") { if (const Site* s = g_.site(n)) g_.set_paused(n, !s->paused); autosave(); return refresh(); }
+    if (v == "orders") {                                   // "orders unit stance care"
+        const auto p = a.find(' '), q = a.find(' ', p + 1); if (q == std::string::npos) return;
+        g_.set_orders(n, Stance(to_int(std::string_view(a).substr(p + 1))), Care(to_int(std::string_view(a).substr(q + 1)))); autosave(); refresh(); return show_unit(n);
+    }
+    if (v == "plan") { if (n >= 0 && n < kPlans) plan_ = Plan(n); return show_attack(); }
     if (v == "mark") { if (!marked_.erase(n)) marked_.insert(n); return refresh(); }
     if (v == "attack") return begin_attack(n, {});
     if (v == "pick") { if (!attackers_.erase(n) && attackers_.size() < 5) attackers_.insert(n); return show_attack(); }
@@ -205,7 +223,7 @@ void App::act(const std::string& v, const std::string& a) {
     if (v == "fight") {
         std::vector<int> A; for (int i : can_attack(target_)) if (attackers_.count(g_.units[i].id)) A.push_back(i);
         if (A.empty()) return;
-        const Battle b = g_.attack(A, target_, keep_front_); if (b.attackers.empty()) return close_dialog(); zone_ = target_; marked_.clear(); autosave(); refresh();
+        const Battle b = g_.attack(A, target_, keep_front_, plan_); if (b.attackers.empty()) return close_dialog(); zone_ = target_; marked_.clear(); autosave(); refresh();
         if (g_.over) return show_end();
         std::string h = rml_battle(b, true) + "<h3>Lo que contó</h3>";
         for (const Factor& f : b.factors) h += std::format("<div class=\"factor {}\"><b>{}</b><span>{}</span></div>", f.good ? "good" : "bad", f.good ? "+" : "−", esc(f.text));
@@ -243,8 +261,8 @@ void App::key(Rml::Input::KeyIdentifier k) {
     if (k == KI_ESCAPE) { if (dialog_open()) queue("close"); else if (tool_ >= 0) queue("tool -1"); else if (view_ != View::kMap) queue("view map"); else if (zone_ >= 0 || edge_ >= 0) { select_zone(-1); refresh(); } return; }
     if (k == KI_RETURN) return queue(dialog_open() ? "close" : "endweek");
     if (dialog_open()) return;
-    static constexpr const char* views[] = {"map", "chain", "divisions", "research", "help"};
-    if (k >= KI_1 && k <= KI_5) return queue(std::string("view ") + views[k - KI_1]);
+    static constexpr const char* views[] = {"map", "chain", "divisions", "home", "research", "help"};
+    if (k >= KI_1 && k <= KI_6) return queue(std::string("view ") + views[k - KI_1]);
     if (k == KI_TAB && view_ == View::kMap) return queue(layer_ == Layer::kSupply ? "layer 1" : "layer 0");
     if (k == KI_ADD || k == KI_OEM_PLUS) queue("zoom 1");
     if (k == KI_SUBTRACT || k == KI_OEM_MINUS) queue("zoom -1");

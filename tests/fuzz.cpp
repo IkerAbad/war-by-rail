@@ -41,9 +41,12 @@ static void invariants(const Game& g) {
     for (const Site& s : g.log.sites) { CHECK(s.level >= 1 && s.level <= 3); }
     for (int v : g.log.rail) CHECK(v >= 0 && v <= 3);
     CHECK(g.log.wounded >= 0); CHECK(g.madrid_lines >= 0 && g.madrid_lines <= 3);
+    CHECK(g.home.support >= 0 && g.home.support <= 100); CHECK(g.home.funds >= 0); CHECK(g.log.engines >= 0);
+    CHECK(g.home.fed >= 0 && g.home.fed <= 1); CHECK(g.home.orders.size() <= 8);
 }
 static void after_week(const Game& g) {
     for (std::size_t e = 0; e < g.last.used.size(); ++e) CHECK(g.last.used[e] <= g.edge_capacity(int(e)) + 1e-6);
+    CHECK(g.last.work <= g.last.work_max + 1e-6);
     std::map<int, int> served;
     for (auto [unit, depot] : g.last.depot_of) if (depot > 0) ++served[depot];
     for (auto [id, n] : served) { const Site* s = g.site(id); CHECK(s && s->kind == kDepot && n <= 5 * s->level); }
@@ -67,9 +70,9 @@ static void order(Game& g) {
     const Side p = g.player;
     const int z = pick(kZones), z2 = pick(kZones), wrong = pick(2) ? -pick(5) : g.log.last_id + 1 + pick(100);
     const int some_site = g.log.sites.empty() ? 0 : g.log.sites[pick(int(g.log.sites.size()))].id;
-    switch (pick(14)) {
+    switch (pick(23)) {
         case 0: {                                                   // move: legal or not
-            if (g.units.empty()) break;
+            if (g.units.empty() || g.over) break;
             const int i = pick(int(g.units.size()));
             if (g.units[i].side != p) { refused(g, "move of an enemy division", [&] { return g.move(i, z); }); break; }
             const auto r = g.reach(g.units[i]);
@@ -81,7 +84,7 @@ static void order(Game& g) {
             if (g.over || g.owns(z, p)) break;
             std::vector<int> at;
             for (std::size_t i = 0; i < g.units.size() && at.size() < 5; ++i) { const Unit& u = g.units[i]; if (u.side == p && u.ready && map().edge(u.zone, z) >= 0 && pick(4)) at.push_back(int(i)); }
-            if (!at.empty()) g.attack(at, z, pick(2));
+            if (!at.empty()) g.attack(at, z, pick(2), Plan(pick(kPlans)));
             break;
         }
         case 2: {                                                   // illegal attack, tried on a copy
@@ -90,7 +93,7 @@ static void order(Game& g) {
             if (u.side != p) break;
             const char* why = g.owns(z, p) ? "attack on own zone" : map().edge(u.zone, z) < 0 ? "attack on a zone that is not a neighbour" : !u.ready ? "attack by a division that already acted" : nullptr;
             if (!why) break;
-            Game h = g; h.attack({i}, z, false);
+            Game h = g; h.attack({i}, z, false, Plan(pick(kPlans + 4) - 2));
             if (save(h) != save(g)) violation(std::string("illegal order had an effect: ") + why);
             break;
         }
@@ -134,7 +137,52 @@ static void order(Game& g) {
             if (g.open(t) && R.size() < 2 && std::find(R.begin(), R.end(), t) == R.end()) R.push_back(t);
             break;
         }
-        case 12: std::swap(g.log.order[pick(3)], g.log.order[pick(3)]); break;
+        case 12: std::swap(g.log.order[pick(kPriorities)], g.log.order[pick(kPriorities)]); break;
+        case 13: {
+            const int l = pick(kLaws + 3) - 1, o = pick(6) - 2;
+            const bool legal = !g.over && l >= 0 && l < kLaws && o >= 0 && o <= 2 && g.home.law[std::size_t(l)] != o && (!g.home.changed[std::size_t(l)] || g.week - g.home.changed[std::size_t(l)] >= 3);
+            if (legal) CHECK(g.set_law(Law(l), o)); else refused(g, "set_law", [&] { return g.set_law(Law(l), o); });
+            break;
+        }
+        case 14: {
+            const int item = pick(int(kMarket.size()) + 4) - 2; const bool border = pick(2);
+            const bool legal = !g.over && item >= 0 && item < int(kMarket.size()) && g.home.orders.size() < 8 && g.home.funds >= g.price(item, border);
+            if (legal) CHECK(g.buy(item, border)); else refused(g, "buy", [&] { return g.buy(item, border); });
+            break;
+        }
+        case 15: {
+            const Good good = Good(pick(kGoods + 4) - 2); const int lots = pick(6) - 2;
+            if (g.over || good < kIron || good > kGrain || lots < 0 || lots > 2) refused(g, "set_export", [&] { g.set_export(good, lots); return false; });
+            else g.set_export(good, lots);
+            break;
+        }
+        case 16: {
+            const int o = pick(7) - 2, d = g.home.dilemma;
+            const bool legal = g.can_choose(o); if (g.over || d < 0) CHECK(!legal);
+            if (legal) { g.choose(o); CHECK(g.home.dilemma == -1); } else refused(g, "choose", [&] { g.choose(o); return false; });
+            break;
+        }
+        case 17: if (!g.over && g.home.funds >= 10 && !pick(3)) CHECK(g.sabotage()); else if (g.over || g.home.funds < 10) refused(g, "sabotage", [&] { return g.sabotage(); }); break;
+        case 18: if (!g.over && g.home.funds >= 5 && g.home.spies_until <= g.week) CHECK(g.hire_spies()); else refused(g, "hire_spies", [&] { return g.hire_spies(); }); break;
+        case 19: {
+            const int at = pick(kZones + 6) - 3;
+            if (!g.over && at >= 0 && at < kZones && !g.owns(at, p) && g.home.funds >= 12 && g.home.struck != g.week) CHECK(g.bomb(at));
+            else refused(g, "bomb", [&] { return g.bomb(at); });
+            break;
+        }
+        case 20: {
+            const bool on = !pick(3); const Site* s = g.site(some_site);
+            if (!g.over && s && g.owns(s->zone, p) && (kBuildingInfo[s->kind].jobs || s->kind == kOffice)) CHECK(g.set_paused(some_site, on)); else refused(g, "set_paused", [&] { return g.set_paused(some_site, on); });
+            refused(g, "set_paused wrong id", [&] { return g.set_paused(wrong, on); });
+            break;
+        }
+        case 21: {
+            const int id = pick(g.last_unit + 6) - 3, i = g.unit_index(id);
+            const Stance st = Stance(pick(kStances + 4) - 2); const Care c = Care(pick(kCares + 4) - 2);
+            if (!g.over && i >= 0 && g.units[std::size_t(i)].side == p && st >= 0 && st < kStances && c >= 0 && c < kCares) g.set_orders(id, st, c);
+            else refused(g, "set_orders", [&] { g.set_orders(id, st, c); return false; });
+            break;
+        }
         default: if (!pick(3) && !g.over) g.ai_military(p); break;
     }
 }
@@ -214,6 +262,10 @@ int main(int argc, char** argv) {
             { Game h; const std::string b = save(g); CHECK(load(h, b) && save(h) == b); }
             if (weeks % 7 == 3) damage(g, 12, 3);
         }
+        for (int i = 0; i < 60; ++i) order(g);                      // a finished game takes no more of these
+        refused(g, "set_law after the end", [&] { return g.set_law(kHours, (g.home.law[kHours] + 1) % 3); });
+        refused(g, "buy after the end", [&] { return g.buy(0, false); });
+        invariants(g);
     }
     std::printf("%d games, %d weeks, %d damaged saves (%d loaded, %d broke something)\n", games, weeks, loads, accepted, broken_children);
     for (const auto& [what, f] : found) std::printf("FAIL x%d %s\n      first: %s\n", f.count, what.c_str(), f.first.c_str());

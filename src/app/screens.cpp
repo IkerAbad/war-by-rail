@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <format>
+#include <utility>
 
 namespace syl {
 using std::format; using std::string; using std::string_view; using std::to_string;
@@ -25,7 +26,7 @@ std::uint32_t site_color(Building k, Good p) {
     switch (k) {
         case kMine: return kGoodInfo[kIron].color; case kChemPlant: return kGoodInfo[kChem].color; case kFarm: return kGoodInfo[kGrain].color; case kFoundry: return kGoodInfo[kSteel].color;
         case kBakery: return kGoodInfo[kFood].color; case kAmmoPlant: return kGoodInfo[kAmmo].color; case kOffice: return kGoodInfo[kRecruits].color; case kTraining: return 0x1f5561; case kDepot: return 0x8a5a1c;
-        case kHospital: return 0xb23a55; case kArrivals: return 0x44515c; default: return kGoodInfo[p == kNoGood ? kRifles : p].color;
+        case kHospital: return 0xb23a55; case kArrivals: return 0x44515c; case kCoalYard: return kGoodInfo[kCoal].color; case kRailShop: return 0x24513f; case kFlak: return 0x5a4a7a; default: return kGoodInfo[p == kNoGood ? kRifles : p].color;
     }
 }
 char good_icon(Good g) { return char('a' + g); }
@@ -54,12 +55,15 @@ string goods(const std::array<double, kGoods>& q, bool wide = false) {
     return h.empty() ? "<p class=\"soft\">Nada.</p>" : format("<div class=\"goods{}\">{}</div>", wide ? " wide" : "", h);
 }
 string short_name(int k) {
-    static constexpr const char* n[] = {"Mina", "Química", "Granja", "Fundición", "Víveres", "Munición", "Armas", "Reclutas", "Instrucción", "Depósito", "Hospital"};
+    static constexpr const char* n[] = {"Mina", "Química", "Granja", "Acero", "Víveres", "Munición", "Armas", "Reclutas", "Cuartel", "Depósito", "Hospital", "Llegadas", "Carbón", "Trenes", "Antiaérea"};
     return n[k];
 }
 string factors(const std::vector<Factor>& F) { string h; for (const Factor& f : F) h += format("<div class=\"factor {}\"><b>{}</b><span>{}</span></div>", f.good ? "good" : "bad", f.good ? "+" : "−", esc(f.text)); return h; }
-bool seen(const Game& g, int z) { return g.owns(z, g.player) || std::any_of(map().next[z].begin(), map().next[z].end(), [&](auto& n) { return g.owns(n.zone, g.player); }); }
-Building maker(Good g) { static constexpr Building b[] = {kMine, kChemPlant, kFarm, kFoundry, kAmmoPlant, kBakery, kOffice, kArmsPlant, kArmsPlant, kArmsPlant, kArmsPlant}; return b[g]; }
+bool seen(const Game& g, int z) { return g.owns(z, g.player) || g.home.spies_until > g.week || std::any_of(map().next[z].begin(), map().next[z].end(), [&](auto& n) { return g.owns(n.zone, g.player); }); }
+Building maker(Good g) { static constexpr Building b[] = {kMine, kChemPlant, kFarm, kFoundry, kAmmoPlant, kBakery, kOffice, kArmsPlant, kArmsPlant, kArmsPlant, kArmsPlant, kCoalYard}; return b[g]; }
+string cost(double v) { return n0(v) + (v == 1 ? " fondo" : " fondos"); }
+string signed_n(double v) { return (v < 0 ? "−" : "+") + n0(std::abs(v)); }
+string lots(std::initializer_list<std::pair<string, string>> l) { string h; for (auto& [a, t] : l) h += button(a, t); return h; }
 }  // namespace
 
 // --- what is holding you back ----------------------------------------------------
@@ -75,7 +79,7 @@ static std::vector<Notice> notices(const Game& g, const Forecast& f, const Balan
     std::vector<int> stuck; for (std::size_t e = 0; e < f.t.stuck.size(); ++e) if (f.t.stuck[e] > 0) stuck.push_back(int(e));
     std::stable_sort(stuck.begin(), stuck.end(), [&](int x, int y) { return f.t.stuck[x] > f.t.stuck[y]; });
     bool rail = false;
-    for (Good k : {kFood, kAmmo, kSteel, kIron, kChem, kGrain}) {
+    for (Good k : {kFood, kAmmo, kSteel, kCoal, kIron, kChem, kGrain}) {
         const Shortage& s = f.t.missing[k]; const Site* waiting = nullptr;
         for (std::size_t i = 0; i < l.sites.size() && !waiting; ++i) if (g.works_here(l.sites[i]) && f.out[i].missing == k) waiting = &l.sites[i];
         const bool blocked = s.blocked > s.qty * .5; const int level = k == kFood || k == kAmmo ? 2 : 1;
@@ -90,6 +94,13 @@ static std::vector<Notice> notices(const Game& g, const Forecast& f, const Balan
     std::stable_sort(risk.begin(), risk.end(), [](auto& x, auto& y) { return x.weight > y.weight; });
     for (std::size_t i = 0; i < risk.size() && i < 2; ++i) L.push_back({risk[i].ratio > 1.7 ? 2 : 1, string(zname(risk[i].z)) + " puede caer", "Enfrente hay fuerzas superiores. " + (risk[i].sites ? "Perderías " + plural(risk[i].sites, "edificio", "edificios") + ". " : "") + "Envía refuerzos.", {look(risk[i].z, true)}});
     if (g.player == kRepublic && g.madrid_lines < 3) L.push_back({2, g.madrid_lines == 1 ? "A Madrid le queda 1 línea de defensa" : format("A Madrid le quedan {} líneas de defensa", g.madrid_lines), "Refuérzalo: se rehace una cada dos semanas sin perder otra.", {look(kMadrid, true)}});
+    const Home& H = g.home;
+    if (H.dilemma >= 0) L.push_back({2, string(kDilemmas[std::size_t(H.dilemma)].title), "Hay que decidir. Si no contestas esta semana, se hará lo último de la lista.", {{"dilemma", "Decidir"}}});
+    if (f.t.no_engine > 4) L.push_back({1, "Faltan locomotoras", format("{} vagones cargados se quedan sin máquina. {}", n0(f.t.no_engine), l.cold ? "La semana pasada faltó carbón y la mitad no pudo salir." : "Compra una fuera o levanta un taller ferroviario."), {{"view home", "Comprar"}, {format("tool {}", int(kRailShop)), "Construir taller"}}});
+    else if (l.cold) L.push_back({1, "Trenes sin carbón", "La mitad de las locomotoras no puede salir. Haz una carbonera o compra carbón.", {{format("tool {}", int(kCoalYard)), "Construir carbonera"}, {"view home", "Comprar"}}});
+    if (H.fed < .95) L.push_back({H.fed < .8 ? 2 : 1, "Hambre en las ciudades", format("Han comido al {} %. El apoyo cae y con él la producción.", n0(H.fed * 100)), {{"view home", "Ver raciones"}, {"view chain", "Prioridad de los trenes"}}});
+    if (H.support < 35) L.push_back({2, "La retaguardia no aguanta más", H.support < 30 ? "Hay disturbios que paran fábricas. Si el apoyo se agota, pierdes la guerra." : "Por debajo de 30 empezarán los disturbios.", {{"view home", "Ver por qué"}}});
+    if (g.labour() < .97) L.push_back({1, "Faltan trabajadores", format("Tus fábricas piden {} y hay {}: todo rinde al {} %.", number(g.jobs() * 100), number(g.workers() * 100), n0(g.labour() * 100)), {{"view home", "Ver mano de obra"}}});
     if (const int idle = g.crews() - int(l.works.size()); idle > 0) L.push_back({0, plural(idle, "cuadrilla parada", "cuadrillas paradas"), "Elige algo que construir en la barra de abajo del mapa.", {{"view map", "Ir al mapa"}}});
     if (l.raising.empty() && std::any_of(l.sites.begin(), l.sites.end(), [&](const Site& s) { return s.kind == kTraining && g.works_here(s); })) L.push_back({0, "No estás formando ninguna división", "Diseña una y encárgala.", {{"view divisions", "Ir a Divisiones"}}});
     bool any = false; for (int t = 0; t < kPlayerTechs; ++t) any |= g.open(Tech(t));
@@ -119,17 +130,21 @@ string App::rml_left() const {
 // --- frame -------------------------------------------------------------------
 string App::rml_header() const {
     auto chip = [&](Good g) {
-        const Flow& b = b_[g]; const bool flow = g <= kFood; const double d = flow ? b.in - b.out : b.in; const bool low = flow && d < 0 && b.have < -d * 3;
-        return format("<div class=\"chip{}\" tip=\"{}: lo que tienes y lo que cambia cada semana\">{}<div><b>{}</b><small>{}{}</small></div></div>", low ? " low" : "", kGoodInfo[g].name, ic(good_icon(g), 0xffffff), amount(g, b.have), d >= 0 ? "+" : "−", amount(g, std::abs(d)));
+        const Flow& b = b_[g]; const bool flow = is_bulk(g); const double d = flow ? b.in - b.out : b.in; const bool low = flow && d < 0 && b.have < -d * 3;
+        return format("<div class=\"chip{}\" tip=\"{}: lo que tienes y lo que cambia cada semana\">{}<div><b>{}</b><small>{}{}</small></div></div>", low ? " low" : "", kGoodInfo[g].name, ic(good_icon(g), 0xffffff), amount(g, b.have), d > -.5 / kGoodInfo[g].scale ? "+" : "−", amount(g, std::abs(d)));
     };
     auto group = [&](string_view name, std::initializer_list<Good> l) { string h = format("<div class=\"group\"><div class=\"gname\">{}</div><div class=\"chips\">", name); for (Good g : l) if (g != kTanks || g_.mine(kTankTech) || b_[kTanks].have > .5) h += chip(g); return h + "</div></div>"; };
     return format("<div class=\"brand\"><b>Sierra y Llano</b><span>Semana {} de {}, {}</span></div><div class=\"stock\">{}{}{}</div>{}", g_.week, kWeeks, date(g_.week),
-                  group("Materias", {kIron, kChem, kGrain, kSteel}), group("Frente", {kAmmo, kFood}), group("Ejército", {kRecruits, kRifles, kMg, kGuns, kTanks}), button("endweek", "Terminar semana", "end"));
+                  group("Materias", {kIron, kChem, kGrain, kCoal, kSteel}), group("Frente", {kAmmo, kFood}), group("Ejército", {kRecruits, kRifles, kMg, kGuns, kTanks}), button("endweek", "Terminar semana", "end"));
 }
 string App::rml_nav() const {
     string h; int i = 0;
-    for (auto [v, k, n] : {std::tuple{View::kMap, "map", "Mapa"}, {View::kChain, "chain", "Cadena"}, {View::kDivisions, "divisions", "Divisiones"}, {View::kResearch, "research", "Investigación"}, {View::kHelp, "help", "Cómo se juega"}})
+    for (auto [v, k, n] : {std::tuple{View::kMap, "map", "Mapa"}, {View::kChain, "chain", "Cadena"}, {View::kDivisions, "divisions", "Divisiones"}, {View::kHome, "home", "Retaguardia"}, {View::kResearch, "research", "Investigación"}, {View::kHelp, "help", "Cómo se juega"}})
         h += format("<button class=\"{}\" a=\"view {}\" tip=\"Tecla {}\">{}</button>", view_ == v ? "on" : "", k, ++i, n);
+    const Home& H = g_.home;
+    auto stat = [&](char c, string_view tip, string v, bool bad) { return format("<button class=\"stat{}\" a=\"view home\" tip=\"{}\">{}<span>{}</span></button>", bad ? " low" : "", tip, ic(c, bad ? 0xffab9c : 0xcdd6de), v); };
+    h += "<div class=\"grow\"/>" + stat('s', "Apoyo de la población, de 0 a 100. Cambia lo que producen las fábricas, los reclutas y la moral", n0(H.support), H.support < 40) + stat('t', "Fondos y lo que ganas cada semana", format("{} ({})", n0(H.funds), signed_n(g_.income())), H.funds < 3)
+        + stat('y', "Trabajadores que piden tus edificios y los que hay", format("{} de {}", number(g_.jobs() * 100), number(g_.workers() * 100)), g_.labour() < .97) + stat('N', "Locomotoras", n0(std::floor(g_.log.engines)), f_.t.no_engine > 4 || g_.log.cold);
     return h + format("<div class=\"score\"><b style=\"background-color: {};\">{}</b> puntos tuyos, {} del enemigo</div>", hex(kSideColor[g_.player]), g_.points(g_.player), g_.points(other(g_.player)));
 }
 string App::rml_start() const {
@@ -150,8 +165,11 @@ string App::rml_site(const Site& s) const {
     if (s.broken) t = "<span class=\"bad\">Dañado: no funciona</span>";
     else if (s.kind == kDepot) t = format("Atiende a {} de {} divisiones", std::count_if(f_.t.depot_of.begin(), f_.t.depot_of.end(), [&](auto& x) { return x.second == s.id; }), 5 * s.level);
     else if (s.kind == kTraining) t = plural(s.level, "división", "divisiones") + " a la vez";
-    else if (s.kind == kArrivals) t = "Trae 4 de hierro, 2 de químicos y 1 de acero por semana";
-    else if (o.good != kNoGood) t = format("Hará <b>{}</b> de {} {}", amount(o.good, o.qty), amount(o.good, o.max), o.good <= kFood ? "de " + lower(kGoodInfo[o.good].name) : string(kGoodInfo[o.good].unit));
+    else if (s.paused) t = "Parado por orden tuya: sus trabajadores están libres";
+    else if (s.kind == kArrivals) t = "Trae 4 de hierro, 2 de químicos, 5 de carbón y 1 de acero por semana, más lo que compres";
+    else if (s.kind == kRailShop) t = format("Una locomotora cada {} semanas", dec(1 / std::max(.05, g_.capacity(s))));
+    else if (s.kind == kFlak) t = "Protege esta zona y las vecinas: rechaza tres de cada cuatro bombardeos";
+    else if (o.good != kNoGood) t = format("Hará <b>{}</b> de {} {}", amount(o.good, o.qty), amount(o.good, o.max), is_bulk(o.good) ? "de " + lower(kGoodInfo[o.good].name) : string(kGoodInfo[o.good].unit));
     if (o.missing != kNoGood) t += format(" <span class=\"bad\">Le falta {}</span>", lower(kGoodInfo[o.missing].name));
     if (o.full) t += " <span class=\"bad\">Parado: almacén lleno, nadie se lo lleva</span>";
     string h = format("<div class=\"site\"><div class=\"tile\" style=\"background-color: {};\">{}</div><div class=\"body\"><h4>{}{}</h4><p>{}</p>", hex(s.broken ? 0x8b8b85 : site_color(s.kind, s.product)), ic(site_icon(s.kind), 0xffffff), i.name, i.fixed ? "" : format(" <small>nivel {}</small>", s.level), t);
@@ -162,13 +180,14 @@ string App::rml_site(const Site& s) const {
     }
     const Work* w = nullptr; for (const Work& x : g_.log.works) if ((x.job == Job::kUpgrade || x.job == Job::kRepair) && x.target == s.id) w = &x;
     if (w) h += format("<p class=\"busy\">En obras: {}</p>", w->started ? weeks(w->left) : "esperando acero");
-    else if (s.broken) h += button(format("repair {}", s.id), format("Reparar<small>1 acero, {}</small>", weeks(g_.build_weeks(1))), "b tall");
+    else if (s.broken) h += button(format("repair {}", s.id), format("Reparar<small>{}, {}</small>", s.kind == kArrivals ? "gratis" : "1 acero", weeks(g_.build_weeks(1))), "b tall");
     else if (!i.fixed && s.level < 3) h += button(format("upgrade {}", s.id), format("Ampliar<small>{} acero, {}</small>", i.steel + s.level, weeks(g_.build_weeks(1 + s.level))), "b tall");
+    if (const double n = kBuildingInfo[s.kind].jobs * s.level * 100.; (n > 0 || s.kind == kOffice) && !s.broken) h += link(format("pause {}", s.id), s.paused ? "Volver a abrir" : n > 0 ? format("Parar ({} trabajadores)", number(n)) : "Parar");
     return h + "</div></div>";
 }
 string App::rml_unit(const Unit& u) const {
     const bool on = marked_.count(u.id);
-    return format("<div class=\"unit\"><button class=\"check {} {}\" {}><i class=\"ic\">{}</i></button><div class=\"body\"><button class=\"name\" a=\"unit {}\">{}</button>{}{}</div></div>", on ? "on" : "", u.ready ? "" : "off", u.ready ? format("a=\"mark {}\"", u.id) : "", on ? "v" : " ", u.id, esc(u.name), u.ready ? "" : " <small>ya ha actuado</small>", gauges(u));
+    return format("<div class=\"unit\"><button class=\"check {} {}\" {}><i class=\"ic\">{}</i></button><div class=\"body\"><button class=\"name\" a=\"unit {}\">{}</button>{}{}</div></div>", on ? "on" : "", u.ready ? "" : "off", u.ready ? format("a=\"mark {}\"", u.id) : "", on ? "v" : " ", u.id, esc(u.name), (u.ready ? string() : string(" <small>ya ha actuado</small>")) + (u.stance == kHoldFast ? " <small>resiste</small>" : u.stance == kElastic ? " <small>cede</small>" : "") + (u.care == kFirst ? " <small>preferente</small>" : u.care == kSaving ? " <small>ahorra</small>" : ""), gauges(u));
 }
 string App::rml_edge() const {
     const EdgeInfo& e = map().edges[edge_]; const int n = g_.log.rail[edge_]; const double used = f_.t.used[edge_], cap = f_.capacity[edge_];
@@ -192,6 +211,7 @@ string App::rml_zone() const {
         if (!seen(g_, zone_)) return h + "<p>Está lejos del frente: no sabes qué hay.</p>";
         if (here.empty()) h += "<p>No se ve a nadie defendiendo.</p>"; else h += "<h3>Defensores vistos</h3>";
         for (int i : here) { const Unit& u = g_.units[i]; h += format("<div class=\"row\"><b>{}</b><span>{}, moral {}</span></div>", esc(u.name), u.men > 75 ? "completa" : u.men > 45 ? "con bajas" : "muy castigada", u.morale > 65 ? "alta" : u.morale > 40 ? "media" : "baja"); }
+        if (!here.empty() || g_.zones[zone_].trench >= 1) h += "<p>" + button(format("bomb {}", zone_), "Bombardear desde el aire<small>12 fondos. −1 trinchera, −14 de moral</small>", "b tall", g_.home.struck == g_.week || g_.home.funds < 12) + "</p>";
         return h + (can_attack(zone_).empty() ? "<p>No tienes divisiones vecinas que puedan atacar esta semana.</p>" : button(format("attack {}", zone_), "Preparar ataque", "b main"));
     }
     string troops, industry;
@@ -204,7 +224,7 @@ string App::rml_zone() const {
     bool any = false; for (const Site& s : g_.log.sites) if (s.zone == zone_) { industry += rml_site(s); any = true; }
     if (!any) industry += "<p class=\"soft\">Nada construido.</p>";
     if (z.site != kNoGood) industry += format("<p class=\"soft\">{} Yacimiento o tierra buena para {}.</p>", ic(z.site), lower(kGoodInfo[z.site].name));
-    industry += format("<p class=\"soft\">Una oficina de reclutamiento aquí daría {} reclutas por semana.</p><h3>Almacén</h3>", amount(kRecruits, z.people));
+    industry += format("<p class=\"soft\">Una oficina de reclutamiento aquí daría {} reclutas por semana.</p><h3>Almacén</h3>", amount(kRecruits, z.people * g_.effect(kDraft) * std::clamp(g_.home.support / 60, .4, 1.3)));
     std::array<double, kGoods> st{}; for (int g = 0; g < kGoods; ++g) st[g] = g_.stock(zone_, Good(g));
     industry += goods(st) + "<h3>Vías</h3>";
     for (const Neighbour& n : map().next[zone_]) if (g_.owns(n.zone, g_.player)) industry += format("<div class=\"row\"><button class=\"name\" a=\"edge {}\">{}</button><span>{}</span></div>", n.edge, zname(n.zone), g_.log.rail[n.edge] ? format("{} de {}", n0(f_.t.used[n.edge]), n0(f_.capacity[n.edge])) : "solo carretera");
@@ -235,7 +255,7 @@ string App::rml_works() const {
     for (int k = 0; k < kBuildings; ++k) {
         const BuildingInfo& b = kBuildingInfo[k]; if (b.fixed) continue;
         const bool on = tool_ == k, off = b.tech != kNoTech && !g_.mine(b.tech);
-        h += format("<button class=\"{}{}\" {} tip=\"{}: {}{}\">{}<span>{}</span><small>{} acero</small></button>", on ? "on" : "", off ? " off" : "", off ? "" : format("a=\"tool {}\"", k), b.name, b.help, off ? " Hay que investigarlo." : "", ic(site_icon(Building(k)), on ? 0xffffff : site_color(Building(k), kNoGood)), short_name(k), b.steel);
+        h += format("<button class=\"{}{}\" {} tip=\"{}: {}{}\">{}<span>{}</span><small>{}</small></button>", on ? "on" : "", off ? " off" : "", off ? "" : format("a=\"tool {}\"", k), b.name, b.help, off ? " Hay que investigarlo." : "", ic(site_icon(Building(k)), on ? 0xffffff : site_color(Building(k), kNoGood)), short_name(k), b.steel ? format("{} acero", b.steel) : "gratis");
     }
     h += format("<button class=\"{}\" a=\"tool {}\" tip=\"Vía: une dos zonas vecinas. Pulsa una y luego la otra.\">{}<span>Vía</span><small>4 acero</small></button></div>", tool_ == kRailTool ? "on" : "", kRailTool, ic('r', tool_ == kRailTool ? 0xffffff : 0x24513f));
     if (tool_ >= 0) h += format("<div class=\"hint\"><b>{}</b> {} {}</div>", tool_ == kRailTool ? (from_ >= 0 ? format("Desde {}: pulsa la zona vecina.", zname(from_)) : string("Pulsa la zona donde empieza la vía.")) : format("{}: pulsa una zona verde.", kBuildingInfo[tool_].name), tool_ == kRailTool ? "" : kBuildingInfo[tool_].help, link("tool -1", "Cancelar (Esc)"));
@@ -246,9 +266,9 @@ string App::rml_works() const {
 string App::rml_chain() const {
     std::array<double, kGoods> ordered{};
     for (const Raising& r : g_.log.raising) if (r.drill < 0) for (const GoodAmount& a : r.need) ordered[a.good] += a.qty - total(r.got[a.good]);
-    static constexpr const char* use[] = {"fundiciones", "munición", "víveres", "armas, munición y obras", "divisiones", "divisiones", "divisiones nuevas y bajas", "divisiones nuevas y bajas", "divisiones nuevas", "divisiones nuevas", "divisiones nuevas"};
+    static constexpr const char* use[] = {"fundiciones", "munición", "víveres", "armas, munición y obras", "divisiones", "divisiones y ciudades", "divisiones nuevas y bajas", "divisiones nuevas y bajas", "divisiones nuevas", "divisiones nuevas", "divisiones nuevas", "fundiciones y trenes"};
     auto card = [&](Good g) {
-        const Flow& b = b_[g]; const Shortage& s = f_.t.missing[g]; const bool flow = g <= kFood; const double mx = std::max({b.in, b.out, 1.});
+        const Flow& b = b_[g]; const Shortage& s = f_.t.missing[g]; const bool flow = is_bulk(g); const double mx = std::max({b.in, b.out, 1.});
         bool waiting = false; for (std::size_t i = 0; i < g_.log.sites.size(); ++i) waiting |= g_.works_here(g_.log.sites[i]) && f_.out[i].missing == g;
         string t; const char* c = "good";
         if (flow) {
@@ -270,21 +290,21 @@ string App::rml_chain() const {
             h += format("<div class=\"maker\"><button class=\"name\" a=\"go {}\">{}</button><span>{}</span>{}</div>", x.zone, zname(x.zone), x.broken ? "dañado" : o.active ? amount(g, o.qty) + (o.missing != kNoGood || o.full ? " de " + amount(g, o.max) : "") : "", up ? "<small>en obras</small>" : x.broken ? button(format("repair {}", x.id), "Reparar", "mini") : x.level < 3 ? button(format("upgrade {}", x.id), "Ampliar", "mini") : "<small>máx.</small>");
             if (o.missing != kNoGood || o.full) h += format("<p class=\"bad\">{}</p>", o.full ? "almacén lleno" : "falta " + lower(kGoodInfo[o.missing].name));
         }
-        if (g >= kRifles) for (const Site& x : g_.log.sites) if (x.kind == kArmsPlant && g_.works_here(x) && x.product != g) h += format("<div class=\"maker\"><span class=\"grow\">{}: {}</span>{}</div>", zname(x.zone), lower(kGoodInfo[x.product].name), button(format("product {} {}", x.id, int(g)), "Pasar a esto", "mini"));
+        if (g >= kRifles && g <= kTanks) for (const Site& x : g_.log.sites) if (x.kind == kArmsPlant && g_.works_here(x) && x.product != g) h += format("<div class=\"maker\"><span class=\"grow\">{}: {}</span>{}</div>", zname(x.zone), lower(kGoodInfo[x.product].name), button(format("product {} {}", x.id, int(g)), "Pasar a esto", "mini"));
         return h + format("</div><div class=\"bottom\"><small>Para {}</small>{}</div></div>", use[g], link(format("tool {}", int(maker(g))), "Construir"));
     };
     auto col = [&](string_view n, std::initializer_list<Good> l) { string h = format("<div class=\"col\"><h2>{}</h2>", n); for (Good g : l) if (g != kTanks || g_.mine(kTankTech)) h += card(g); return h + "</div>"; };
     string h = "<div class=\"title\"><h1>Cadena de producción</h1><p>De izquierda a derecha: lo que sacas, lo que haces con ello y para quién es. Rojo es lo que te está frenando.</p></div><div class=\"chain\"><canvas id=\"links\"/>"
-        + col("Sacar", {kIron, kChem, kGrain}) + col("Fundir", {kSteel}) + col("Fabricar", {kAmmo, kFood}) + col("Armar", {kRifles, kMg, kGuns, kTanks}) + col("Gente", {kRecruits}) + "</div><h2>Si no cabe todo en los trenes, primero va…</h2><div class=\"order\">";
-    static constexpr const char* what[3][2] = {{"El frente", "Munición, víveres y reemplazos"}, {"Divisiones nuevas", "Reclutas y armas a los centros"}, {"Las fábricas", "Materias primas"}};
-    for (int i = 0; i < 3; ++i) h += format("<div class=\"prio\"><b class=\"num\">{}</b><div><b>{}</b><span>{}</span></div>{}</div>", i + 1, what[g_.log.order[i]][0], what[g_.log.order[i]][1], i ? button(format("first {}", i), "Subir") : "");
-    return h + "</div><p class=\"soft\">El acero de las obras va siempre por delante.</p>";
+        + col("Sacar", {kIron, kCoal, kChem, kGrain}) + col("Fundir", {kSteel}) + col("Fabricar", {kAmmo, kFood}) + col("Armar", {kRifles, kMg, kGuns, kTanks}) + col("Gente", {kRecruits}) + "</div><h2>Si no cabe todo en los trenes, primero va…</h2><div class=\"order\">";
+    static constexpr const char* what[4][2] = {{"El frente", "Munición, víveres y reemplazos"}, {"Divisiones nuevas", "Reclutas y armas a los centros"}, {"Las fábricas", "Materias primas"}, {"Las ciudades", "Víveres para la población"}};
+    for (int i = 0; i < kPriorities; ++i) h += format("<div class=\"prio\"><b class=\"num\">{}</b><div><b>{}</b><span>{}</span></div>{}</div>", i + 1, what[g_.log.order[i]][0], what[g_.log.order[i]][1], i ? button(format("first {}", i), "Subir") : "");
+    return h + format("</div><p class=\"soft\">El acero de las obras va siempre por delante y lo que vendes fuera, siempre al final. Tus {} locomotoras mueven {} de carga por tramo a la semana; ahora usas {}.</p>", n0(std::floor(g_.log.engines)), n0(f_.t.work_max), n0(f_.t.work));
 }
 
 // --- divisions ---------------------------------------------------------------------
 string App::rml_divisions() const {
     const auto& S = g_.sides[g_.player]; std::vector<const Site*> centres; for (const Site& s : g_.log.sites) if (s.kind == kTraining && g_.works_here(s)) centres.push_back(&s);
-    string h = "<div class=\"title\"><h1>Divisiones</h1><p>Encargas una, los trenes le llevan gente y armas, se instruye dos semanas y sale al mapa. Siempre sabrás de dónde vino cada cosa.</p></div><h2>En formación</h2>";
+    string h = "<div class=\"title\"><h1>Divisiones</h1><p>Encargas una, los trenes le llevan gente y armas, se instruye y sale al mapa. Siempre sabrás de dónde vino cada cosa.</p></div><h2>En formación</h2>";
     if (g_.log.raising.empty()) h += "<p>Ninguna. Diseña una abajo y encárgala.</p>";
     for (const Raising& r : g_.log.raising) {
         h += format("<div class=\"panel\"><div class=\"top\"><h3>{}</h3><span>{}, en {}</span>{}</div>{}<div class=\"supplies\">", r.name, esc(r.design), zname(r.zone), link(format("drop {}", r.id), "Anular"), r.drill >= 0 ? format("<p class=\"busy\">Completa. {}</p>", r.drill > 0 ? "En instrucción: " + weeks(r.drill) + "." : "Lista: espera sitio en la zona.") : "");
@@ -345,6 +365,55 @@ string App::rml_divisions() const {
     return h + "</div>";
 }
 
+// --- the home front ------------------------------------------------------------------
+static string effects_text(const Effects& e) {
+    string s; auto add = [&](double v, string t) { if (v) s += (s.empty() ? "" : ", ") + format("{} {}", signed_n(v), t); };
+    add(e.support, "apoyo"); add(e.funds, "fondos"); add(e.food, "víveres"); add(e.steel, "acero"); add(e.ammo, "munición"); add(e.coal, "carbón"); add(e.recruits * 100, "reclutas"); add(e.rifles * 100, "fusiles");
+    add(e.engines, std::abs(e.engines) == 1 ? "locomotora" : "locomotoras"); add(e.morale, "moral de la tropa"); add(e.wounded * 100, "heridos");
+    return s.empty() ? "Sin efecto" : s;
+}
+void App::show_dilemma() {
+    const Dilemma& d = kDilemmas[std::size_t(g_.home.dilemma)]; string h = format("<h2>{}</h2><p>{}</p><div class=\"answers\">", d.title, d.text);
+    for (std::size_t i = 0; i < d.choice.size(); ++i) { const bool poor = !g_.can_choose(int(i)); h += button(format("choose {}", i), format("<b>{}</b><small>{}{}</small>", d.choice[i].name, effects_text(d.choice[i].effect), poor ? ". No tienes con qué pagarlo" : ""), "answer", poor); }
+    open_dialog(h + "</div><p class=\"soft\">Si terminas la semana sin decidir, se hará lo último.</p>" + link("close", "Pensarlo luego"));
+}
+string App::rml_home() const {
+    const Home& H = g_.home; const double target = g_.support_target();
+    string h = "<div class=\"title\"><h1>Retaguardia</h1><p>La gente que trabaja, come y se alista. Sin ella no hay fábricas ni divisiones.</p></div>";
+    if (H.dilemma >= 0) h += format("<div class=\"panel\"><div class=\"top\"><h3>{}</h3><span>Espera tu decisión</span>{}</div></div>", kDilemmas[std::size_t(H.dilemma)].title, button("dilemma", "Decidir", "b main"));
+    h += format("<div class=\"trio\"><div class=\"panel\"><h3>Apoyo de la población</h3><div class=\"huge {}\"><b>{}</b><span>va hacia {}</span></div>", H.support < 30 ? "bad" : H.support < 45 ? "warn" : "good", n0(H.support), n0(target));
+    bool base = true; for (const Part& p : g_.support_parts()) h += format("<div class=\"row\"><span>{}</span><b class=\"{}\">{}</b></div>", p.text, p.value < 0 ? "bad" : "", std::exchange(base, false) ? n0(p.value) : signed_n(p.value));
+    h += format("<p class=\"soft\">Con este apoyo las fábricas y la moral van al {} % y se alista un {} % de lo normal.</p></div>", n0(g_.zeal() * 100), n0(std::clamp(H.support / 60, .4, 1.3) * 100));
+    h += format("<div class=\"panel\"><h3>Trabajadores</h3><div class=\"huge {}\"><b>{}</b><span>para {} puestos</span></div>", g_.labour() < .85 ? "bad" : g_.labour() < .97 ? "warn" : "good", number(g_.workers() * 100), number(g_.jobs() * 100));
+    std::vector<std::pair<double, string>> J; for (int k = 0; k < kBuildings; ++k) { double n = 0; for (const Site& s : g_.log.sites) if (s.kind == k && g_.works_here(s)) n += kBuildingInfo[k].jobs * s.level; if (n > 0) J.push_back({n, string(kBuildingInfo[k].name)}); }
+    std::stable_sort(J.begin(), J.end(), [](auto& a, auto& b) { return a.first > b.first; });
+    for (std::size_t i = 0; i < J.size() && i < 5; ++i) h += format("<div class=\"row\"><span>{}</span><b>{}</b></div>", J[i].second, number(J[i].first * 100));
+    h += format("<p class=\"soft\">{} De cada diez reclutas, tres dejan un puesto de trabajo. Puedes parar cualquier edificio desde su zona.</p></div>", g_.labour() < 1 ? format("Falta gente: todo rinde al {} %.", n0(g_.labour() * 100)) : "Hay gente para todo.");
+    h += format("<div class=\"panel\"><h3>Fondos</h3><div class=\"huge {}\"><b>{}</b><span>{} por semana</span></div><div class=\"row\"><span>Lo que comen las ciudades</span><b class=\"{}\">{} %</b></div><div class=\"row\"><span>Heridos esperando</span><b>{}</b></div><div class=\"row\"><span>Locomotoras</span><b>{}</b></div>", H.funds < 5 ? "warn" : "good", n0(H.funds), signed_n(g_.income()), H.fed < .95 ? "bad" : "", n0(H.fed * 100), number(g_.log.wounded * 100), dec(g_.log.engines));
+    h += "<p class=\"soft\">Los fondos suben con las zonas que tienes, con el apoyo y con lo que vendes fuera.</p></div></div><h2>Leyes</h2><p class=\"soft\">Cada una se puede cambiar cada tres semanas.</p><div class=\"laws\">";
+    for (int l = 0; l < kLaws; ++l) {
+        const LawInfo& x = kLawInfo[l]; const int wait = H.changed[l] ? 3 - (g_.week - H.changed[l]) : 0;
+        h += format("<div class=\"law\"><h3>{}</h3><p>{}{}</p><div class=\"opts\">", x.name, x.help, wait > 0 ? format(" <span class=\"busy\">Fija {} más.</span>", weeks(wait)) : "");
+        for (int o = 0; o < 3; ++o) { const LawOption& y = x.option[std::size_t(o)]; const bool on = H.law[l] == o; h += button(format("law {} {}", l, o), format("<b>{}</b><small>{}{}</small>", y.name, y.help, y.support ? format(". {} de apoyo", signed_n(y.support)) : ""), on ? "opt on" : "opt", wait > 0 && !on); }
+        h += "</div></div>";
+    }
+    h += format("</div><div class=\"two\"><div class=\"grow\"><h2>Comprar fuera</h2><p class=\"soft\">Por mar tarda 4 semanas y uno de cada cinco se pierde. Por la frontera cuesta la mitad más, tarda 2 y casi nunca falla.{}</p><div class=\"table\">", g_.gate_open() ? "" : " <b class=\"bad\">Tu estación de llegadas no funciona: los pedidos esperan.</b>");
+    for (std::size_t i = 0; i < kMarket.size(); ++i) {
+        const MarketItem& m = kMarket[i]; const int n = int(i); auto b = [&](bool border) { const double p = g_.price(n, border); return button(format("buy {} {}", n, border ? 1 : 0), format("{}: {}", border ? "Frontera" : "Mar", n0(p)), "mini", H.funds < p || H.orders.size() >= 8); };
+        h += format("<div class=\"tr\"><span class=\"c0\">{}{}</span><span class=\"c1\">{}</span><span>{} {}</span></div>", m.good == kNoGood ? ic('N', 0x24513f) : ic(m.good), m.good == kNoGood ? " Locomotora" : " " + string(m.name), m.good == kNoGood ? string("1") : amount(m.good, m.qty) + (is_bulk(m.good) ? " vagones" : ""), b(false), b(true));
+    }
+    h += "</div>"; if (!H.orders.empty()) h += "<h3>En camino</h3>";
+    for (const Purchase& p : H.orders) h += format("<div class=\"row\"><b>{}</b><span>por {}, {}</span></div>", kMarket[std::size_t(p.item)].name, p.border ? "la frontera" : "mar", p.left > 0 ? weeks(p.left) : "esperando la estación");
+    h += "</div><div class=\"grow\"><h2>Vender fuera</h2><p class=\"soft\">Los trenes lo llevan a la estación de llegadas cuando les sobra sitio.</p><div class=\"table\">";
+    static constexpr double price[] = {.5, .8, .4};
+    for (Good g : {kIron, kChem, kGrain}) { h += format("<div class=\"tr\"><span class=\"c0\">{} {}</span><span class=\"c1\">tienes {}</span><span>", ic(g), kGoodInfo[g].name, n0(b_[g].have)); for (int n = 0; n < 3; ++n) h += button(format("export {} {}", int(g), n), n ? format("{} por {}", n * 6, dec(n * 6 * price[g])) : "Nada", H.exports[g] == n ? "mini on" : "mini") + " "; h += "</span></div>"; }
+    h += "</div><h2>Operaciones</h2><div class=\"table\">";
+    h += "<div class=\"tr\"><span class=\"c0\"><b>Red de informadores</b> Cuatro semanas viendo todas las divisiones enemigas</span>" + (H.spies_until > g_.week ? format("<span>{}</span>", weeks(H.spies_until - g_.week)) : button("spies", "5 fondos", "mini", H.funds < 5)) + "</div>";
+    h += "<div class=\"tr\"><span class=\"c0\"><b>Sabotaje</b> Dos de cada tres veces quema un tercio de su munición y un cuarto de sus víveres</span>" + button("sabotage", "10 fondos", "mini", H.funds < 10) + "</div>";
+    h += "<div class=\"tr\"><span class=\"c0\"><b>Bombardeo aéreo</b> Ablanda una zona antes de atacarla. Se ordena desde el mapa, pulsando la zona</span><span>12 fondos</span></div>";
+    return h + "</div></div></div>";
+}
+
 string App::rml_research() const {
     const auto& S = g_.sides[g_.player]; string h = "<div class=\"title\"><h1>Investigación</h1><p>12 puntos por semana. Puedes llevar una o dos a la vez; con dos, se reparten. Cada mejora abre la siguiente.</p></div><div class=\"tree\">";
     for (string_view branch : {"Transporte", "Industria", "Fuego", "Tropa"}) {
@@ -363,12 +432,12 @@ string App::rml_research() const {
 string App::rml_help() const {
     string h = format("<div class=\"title\"><h1>Cómo se juega</h1><p>{}</p></div>", g_.player == kRepublic ? "Conserva Madrid 26 semanas y pierde el menor terreno posible." : "Toma Madrid en 26 semanas o domina las zonas que lo rodean."); int i = 0;
     for (auto [t, p] : {std::pair{"Saca y fabrica", "Hierro para acero. Acero y químicos para munición. Grano para víveres. Acero para armas."}, {"Muévelo", "Todo viaja solo por la mejor ruta, pero cada vía tiene un tope. Si una se pone roja, amplíala o tiende otra. Por carretera caben 5 vagones."},
-                        {"Repártelo", "Una división solo recibe munición, víveres y reemplazos si tiene un depósito a dos zonas o menos."}, {"Forma divisiones", "Diseñas, encargas y el centro de instrucción va juntando reclutas de los pueblos y armas de tus fábricas."}, {"Combate", "En la capa Tropas eliges divisiones y pulsas una zona. Antes de atacar ves la probabilidad y sus razones."}})
+                        {"Repártelo", "Una división solo recibe munición, víveres y reemplazos si tiene un depósito a dos zonas o menos."}, {"Forma divisiones", "Diseñas, encargas y el centro de instrucción va juntando reclutas de los pueblos y armas de tus fábricas."}, {"Combate", "En la capa Tropas eliges divisiones y pulsas una zona. Antes de atacar eliges el plan y ves la probabilidad con sus razones."}, {"Cuida la retaguardia", "Las ciudades comen, trabajan y se alistan. Si pierdes su apoyo, producen menos, protestan y al final se acabó la guerra."}, {"Decide", "Leyes, compras, ventas, órdenes a cada división y problemas que llegan solos. Todo tiene un precio."}})
         h += format("<div class=\"lesson\"><b>{}</b><div><h3>{}</h3><p>{}</p></div></div>", ++i, t, p);
     h += "<h2>Lo que más efecto tiene</h2><div class=\"table narrow\">";
-    for (auto [a, b] : {std::pair{"División sin munición", "Rinde al 45 %"}, {"Sin víveres", "Pierde 12 de moral por semana y no recibe reemplazos"}, {"Cada nivel de trinchera", "+14 % para el defensor"}, {"Madrid", "Doble de defensa y tres líneas que romper una a una"}, {"Zona perdida", "Pierdes lo almacenado y sus edificios quedan dañados"}, {"Zona conquistada", "Algo de munición y víveres, y puedes construir en ella"}}) h += format("<div class=\"tr\"><span class=\"c1\"><b>{}</b></span><span class=\"c0\">{}</span></div>", a, b);
+    for (auto [a, b] : {std::pair{"División sin munición", "Rinde al 45 %"}, {"Locomotoras", "Cada una mueve 25 vagones un tramo de vía por semana. Queman carbón"}, {"Bombardeos", "Dejan un edificio fuera de servicio hasta que lo reparas"}, {"Sin víveres", "Pierde 12 de moral por semana y no recibe reemplazos"}, {"Cada nivel de trinchera", "+14 % para el defensor"}, {"Madrid", "Doble de defensa y tres líneas que romper una a una"}, {"Zona perdida", "Pierdes lo almacenado y sus edificios quedan dañados"}, {"Zona conquistada", "Algo de munición y víveres, y puedes construir en ella"}}) h += format("<div class=\"tr\"><span class=\"c1\"><b>{}</b></span><span class=\"c0\">{}</span></div>", a, b);
     h += "</div><h2>Teclas</h2><div class=\"table narrow\">";
-    for (auto [a, b] : {std::pair{"1 a 5", "Cambiar de pantalla"}, {"Tabulador", "Cambiar entre Suministro y Tropas"}, {"Intro", "Terminar la semana o cerrar un aviso"}, {"Esc", "Cancelar o cerrar"}, {"+ y −", "Acercar y alejar el mapa"}, {"F11", "Pantalla completa"}}) h += format("<div class=\"tr\"><span class=\"c1\"><b>{}</b></span><span class=\"c0\">{}</span></div>", a, b);
+    for (auto [a, b] : {std::pair{"1 a 6", "Cambiar de pantalla"}, {"Tabulador", "Cambiar entre Suministro y Tropas"}, {"Intro", "Terminar la semana o cerrar un aviso"}, {"Esc", "Cancelar o cerrar"}, {"+ y −", "Acercar y alejar el mapa"}, {"F11", "Pantalla completa"}}) h += format("<div class=\"tr\"><span class=\"c1\"><b>{}</b></span><span class=\"c0\">{}</span></div>", a, b);
     return h + "</div><p class=\"soft\">Las cifras, las divisiones y dónde hay fábricas o minas están simplificadas y no son datos históricos.</p>" + button("menu", "Volver al inicio");
 }
 
@@ -386,11 +455,15 @@ void App::show_attack() {
     string h = format("<h2>Ataque a {}</h2><div class=\"two\"><div class=\"grow\"><h3>Quién va</h3>", zname(target_));
     for (int i : C) { const Unit& u = g_.units[i]; const bool on = attackers_.count(u.id), off = !on && A.size() >= 5; h += format("<div class=\"pick\"><button class=\"check {} {}\" {}><i class=\"ic\">{}</i></button><div class=\"grow\"><b>{}</b><small>desde {}, munición {}, moral {}</small></div><span class=\"dot {}\"/></div>", on ? "on" : "", off ? "off" : "", off ? "" : format("a=\"pick {}\"", u.id), on ? "v" : " ", esc(u.name), zname(u.zone), n0(u.ammo), n0(u.morale), css(health(u))); }
     h += format("<div class=\"pick\"><button class=\"check {}\" a=\"keep\"><i class=\"ic\">{}</i></button><span class=\"grow\">Si ganas, no dejar vacía ninguna zona del frente</span></div></div><div class=\"grow\">", keep_front_ ? "on" : "", keep_front_ ? "v" : " ");
+    h += "<h3>Cómo</h3><div class=\"opts\">";
+    for (auto [p, t, tip] : {std::tuple{kPlainAttack, "Normal", "Sin ventajas ni costes"}, {kBarrage, "Con artillería", "Tus cañones rinden un 60 % más. Gastas casi el doble de munición"}, {kNightAttack, "De noche", "Dos trincheras menos y sin castigo por el río. Atacas un 12 % peor"}}) h += button(format("plan {}", int(p)), format("<b>{}</b><small>{}</small>", t, tip), plan_ == p ? "opt on" : "opt");
+    h += "</div>";
     if (A.empty()) h += "<p>Marca al menos una división.</p>";
-    else { std::vector<Factor> F; const Odds o = g_.odds(A, target_, &F); const int p = int(std::floor(o.chance * 100 + .5)); h += format("<div class=\"huge {}\"><b>{} %</b><span>de ganar</span></div><h3>Por qué</h3>{}", p >= 65 ? "good" : p >= 45 ? "warn" : "bad", p, factors(F)); }
+    else { std::vector<Factor> F; const Odds o = g_.odds(A, target_, &F, plan_); const int p = int(std::floor(o.chance * 100 + .5)); h += format("<div class=\"huge {}\"><b>{} %</b><span>de ganar</span></div><h3>Por qué</h3>{}", p >= 65 ? "good" : p >= 45 ? "warn" : "bad", p, factors(F)); }
     open_dialog(h + "</div></div><div class=\"actions\">" + button("fight", "Atacar", "b main", A.empty()) + button("close", "Dejarlo") + "</div>", true);
 }
 void App::show_report() {
+    report_ = true;
     std::array<double, kGoods> moved{}; for (const Shipment& s : g_.last.sent) moved[s.good] += s.qty;
     string h = "<h2>Parte de la semana</h2><h3>Transportado</h3>" + goods(moved, true), miss;
     for (int g = 0; g < kGoods; ++g) if (g_.last.missing[g].qty > 2) miss += (miss.empty() ? "" : ", ") + lower(kGoodInfo[g].name) + " " + amount(Good(g), g_.last.missing[g].qty);
@@ -408,6 +481,11 @@ void App::show_unit(int id) {
     const int i = g_.unit_index(id); if (i < 0 || g_.units[i].side != g_.player) return;
     const Unit& u = g_.units[i]; const MixStats d = stats(u.mix); string mix; for (auto [b, c] : u.mix) mix += (mix.empty() ? "" : ", ") + format("{} de {}", c, lower(kBattalionInfo[b].name));
     string h = format("<h2>{}</h2><p class=\"soft\">En {}. {}. Ataque {}, defensa {}.</p>{}<h3>De dónde viene</h3>", esc(u.name), zname(u.zone), mix, n0(d.attack), n0(d.defence), gauges(u));
+    h = h.substr(0, h.size() - string_view("<h3>De dónde viene</h3>").size()) + "<h3>Si la atacan</h3><div class=\"opts\">";
+    for (auto [s, t, tip] : {std::tuple{kNormalStance, "Defensa normal", "Se retira si pierde"}, {kHoldFast, "Resistir a toda costa", "+15 % de defensa, pero un 30 % más de bajas"}, {kElastic, "Ceder terreno", "−15 % de defensa, un 40 % menos de bajas y pierde menos moral al retirarse"}}) h += button(format("orders {} {} {}", u.id, int(s), int(u.care)), format("<b>{}</b><small>{}</small>", t, tip), u.stance == s ? "opt on" : "opt");
+    h += "</div><h3>Suministro</h3><div class=\"opts\">";
+    for (auto [c, t, tip] : {std::tuple{kFirst, "Preferente", "Coge sitio en el depósito y se sirve antes que las demás"}, {kNormalCare, "Normal", "Primero las del frente"}, {kSaving, "Ahorrar", "Gasta un 40 % menos y rinde un 10 % menos. Se sirve la última"}}) h += button(format("orders {} {} {}", u.id, int(u.stance), int(c)), format("<b>{}</b><small>{}</small>", t, tip), u.care == c ? "opt on" : "opt");
+    h += "</div><h3>De dónde viene</h3>";
     if (!u.from) h += "<p>Ya existía al empezar o llegó de fuera del mapa.</p>";
     else {
         h += "<div class=\"origins\">";

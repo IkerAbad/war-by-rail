@@ -7,7 +7,7 @@
 
 namespace syl {
 
-enum class View { kStart, kMap, kChain, kDivisions, kResearch, kHelp };
+enum class View { kStart, kMap, kChain, kDivisions, kHome, kResearch, kHelp };
 enum class Layer { kSupply, kTroops };
 constexpr int kRailTool = 100;
 
@@ -43,7 +43,7 @@ private:
     // state changes
     void new_game(Side s, int dif); void leave(); void autosave(); void end_week(); void select_zone(int z); void click_zone(int z);
     void done(const Work* w); void toast(std::string t); void open_dialog(std::string rml, bool wide = false); void close_dialog();
-    void begin_attack(int z, std::set<int> ids); void show_attack(); void show_report(); void show_end(); void show_unit(int id);
+    void begin_attack(int z, std::set<int> ids); void show_attack(); void show_dilemma(); void show_report(); void show_end(); void show_unit(int id);
     void refresh(); void set(const char* id, const std::string& rml); void redraw(const char* id);
     std::vector<int> mine() const; std::vector<int> can_attack(int z) const;
     // camera
@@ -52,7 +52,7 @@ private:
     // pictures
     void draw_map(Canvas& c, Rml::Vector2f size); void draw_trains(Canvas& c); void draw_links(Canvas& c, Rml::Element& e); void draw_poster(Canvas& c, Rml::Vector2f size);
     // screens, as RML text
-    std::string rml_start() const, rml_header() const, rml_nav() const, rml_left() const, rml_right() const, rml_works() const, rml_chain() const, rml_divisions() const, rml_research() const, rml_help() const;
+    std::string rml_start() const, rml_header() const, rml_nav() const, rml_left() const, rml_right() const, rml_works() const, rml_chain() const, rml_divisions() const, rml_home() const, rml_research() const, rml_help() const;
     std::string rml_zone() const, rml_edge() const, rml_site(const Site& s) const, rml_unit(const Unit& u) const, rml_battle(const Battle& b, bool ours) const;
 
     Rml::Context* ctx_; Rml::ElementDocument* doc_ = nullptr; std::string save_file_;
@@ -63,7 +63,7 @@ private:
     View view_ = View::kStart; Layer layer_ = Layer::kSupply;
     int zone_ = -1, edge_ = -1, hover_ = -1, tool_ = -1, from_ = -1; std::set<int> marked_;
     int design_ = 0, design_zone_ = -1; Template draft_; bool has_draft_ = false;
-    int target_ = -1; std::set<int> attackers_; bool keep_front_ = true;
+    int target_ = -1; std::set<int> attackers_; bool keep_front_ = true; Plan plan_ = kPlainAttack; bool report_ = false;  // report_: the weekly report is open
     Side start_side_ = kRepublic; int start_dif_ = 0;
     Camera cam_; bool cam_ready_ = false; bool dragging_ = false, moved_ = false; Vec press_; Camera press_cam_;
     std::vector<Train> trains_; double now_ = 0, trains_start_ = 0, toast_until_ = 0, start_time_ = 0;
