@@ -10,6 +10,7 @@ namespace syl {
 namespace {
 constexpr double kEps = .05;
 constexpr GoodAmount kFromOutside[4] = {{kIron, 4}, {kChem, 2}, {kSteel, 1}, {kCoal, 5}};  // the steel lets you repair after losing the only foundry
+constexpr double kTruckWork = .45, kTrucksPerHop = 4;     // wagon-sections a week per truck; trucks to serve a division one zone away
 constexpr double kEngineWork = 25, kCoalPerWork = 1 / 60.;  // wagon-sections a week per locomotive; coal per wagon-section
 bool keeps_origin(Good g) { return !is_bulk(g); }
 double replaced(Good g) { return g == kRecruits ? 1 : .6; }  // part of the weapons is saved when men fall
@@ -53,7 +54,7 @@ std::string Game::origin_name(Origin o) const {
     return s ? site_name(*s) : "Desconocido"_t;
 }
 Recipe Game::recipe(const Site& s) const { return s.kind == kArmsPlant ? arms_recipe(s.product) : kBuildingInfo[s.kind].recipe; }
-double Game::level_factor(const Site& s) const { return s.level == 1 ? 1 : s.level == 2 ? 1.8 : 2.6; }
+double Game::level_factor(const Site& s) const { return (s.level == 1 ? 1 : s.level == 2 ? 1.8 : 2.6) * (1 - s.harm); }
 double Game::tech_factor(const Site& s) const {
     double m = mine(kNightShift) ? 1.2 : 1;
     if (s.kind == kFoundry && mine(kNewFurnaces)) m *= 1.4;
@@ -104,22 +105,22 @@ void Game::produce() {
 double Game::food_need(const Unit& u) const { return stats(u.mix).men / 450.; }
 double Game::ammo_need(const Unit& u) const { return stats(u.mix).ammo; }
 
-std::map<int, int> Game::assign_depots() const {
+std::map<int, int> Game::assign_depots(std::map<int, int>* hops) const {
     std::map<int, int> A; std::map<int, int> room;
-    for (const Site& s : log.sites) if (s.kind == kDepot && works_here(s)) room[s.id] = 5 * s.level;
+    for (const Site& s : log.sites) if (s.kind == kDepot && works_here(s)) room[s.id] = std::max(1, int(5 * s.level * (1 - s.harm) + .5));
     std::vector<const Unit*> U;
     for (const Unit& u : units) if (u.side == player) U.push_back(&u);
     std::stable_sort(U.begin(), U.end(), [&](auto a, auto b) { if (a->care != b->care) return a->care < b->care; const bool x = front(a->zone), y = front(b->zone); return x != y ? x : a->id < b->id; });
     const int range = depot_range();
     for (const Unit* u : U) {
         std::array<int, kZones> d; d.fill(-1); d[u->zone] = 0;
-        std::vector<int> q{u->zone}; int found = 0; bool busy = false;
+        std::vector<int> q{u->zone}; int found = 0, far = 0; bool busy = false;
         for (std::size_t i = 0; i < q.size() && !found; ++i) {
-            for (const Site& s : log.sites) if (s.kind == kDepot && s.zone == q[i] && works_here(s)) { if (room[s.id] > 0) { found = s.id; break; } busy = true; }
+            for (const Site& s : log.sites) if (s.kind == kDepot && s.zone == q[i] && works_here(s)) { if (room[s.id] > 0) { found = s.id; far = d[q[i]]; break; } busy = true; }
             if (found || d[q[i]] >= range) continue;
             for (const Neighbour& n : map().next[q[i]]) if (d[n.zone] < 0 && owns(n.zone, player)) { d[n.zone] = d[q[i]] + 1; q.push_back(n.zone); }
         }
-        if (found) room[found]--;
+        if (found) { room[found]--; if (hops) (*hops)[u->id] = far; }
         A[u->id] = found ? found : busy ? kDepotFull : kDepotFar;
     }
     return A;
@@ -128,7 +129,7 @@ std::map<int, int> Game::assign_depots() const {
 // --- trains ----------------------------------------------------------------
 double Game::edge_capacity(int e) const {
     const int n = log.rail[e];
-    return n ? 20 * n * (mine(kSleepers) ? 1.5 : 1) : mine(kMotor) ? 12 : 5;
+    return (n ? 20 * n * (mine(kSleepers) ? 1.5 : 1) : mine(kMotor) ? 12 : 5) * (1 - log.harm[std::size_t(e)]);
 }
 
 // Cheapest path from `from` to the nearest zone where ok(zone); returns it with the source first.
@@ -154,7 +155,7 @@ template <class Ok, class Free> std::vector<int> Game::route(int from, Ok ok, Fr
 Transport Game::transport() {
     struct Demand { Priority why; int zone; Good good; double qty; };
     const std::size_t E = map().edges.size();
-    Transport T; T.work_max = log.engines * kEngineWork * (log.cold ? .5 : 1); T.depot_of = assign_depots(); T.used.assign(E, 0); T.stuck.assign(E, 0);
+    Transport T; T.work_max = log.engines * kEngineWork * (log.cold ? .5 : 1); T.road_max = log.trucks * road_share() * kTruckWork; T.depot_of = assign_depots(&T.hops); for (auto& [id, h] : T.hops) T.trucks_wanted += h * kTrucksPerHop; T.used.assign(E, 0); T.stuck.assign(E, 0);
     std::vector<Demand> D;
     auto add = [&](Priority p, int z, Good g, double q) { if (q > .01) D.push_back({p, z, g, q}); };
 
@@ -201,19 +202,24 @@ Transport Game::transport() {
         double& here = local[d.zone][d.good];
         if (here < 0) here = stock(d.zone, d.good);
         double left = d.qty - here; here = std::max(0., here - d.qty);
-        bool idle = false;
+        bool idle = false, parked = false;                 // out of locomotives, out of trucks
         for (int g = 0; left > kEps && g < 14; ++g) {
-            const std::vector<int> p = route(d.zone, [&](int z) { return spare(z, d.good) > kEps; }, [&](int e) { return room(e) > kEps && (!idle || !log.rail[e]); });
+            const std::vector<int> p = route(d.zone, [&](int z) { return spare(z, d.good) > kEps; }, [&](int e) { return room(e) > kEps && !(log.rail[e] ? idle : parked); });
             if (p.empty()) break;
             double q = std::min(left, spare(p[0], d.good));
             for (std::size_t i = 1; i < p.size(); ++i) q = std::min(q, room(map().edge(p[i - 1], p[i])));
             int rails = 0; for (std::size_t i = 1; i < p.size(); ++i) rails += log.rail[map().edge(p[i - 1], p[i])] > 0;
-            if (rails) { const double most = (T.work_max - T.work) / rails; if (most <= kEps) { idle = true; continue; } q = std::min(q, most); T.work += q * rails; }  // no locomotives left: try the roads
+            if (rails) { const double most = (T.work_max - T.work) / rails; if (most <= kEps) { idle = true; continue; } q = std::min(q, most); }  // no locomotives left: try the roads
+            const int roads = int(p.size()) - 1 - rails;
+            if (roads) { const double most = (T.road_max - T.road) / roads; if (most <= kEps) { parked = true; continue; } q = std::min(q, most); }
+            if (rails) T.work += q * rails;
+            T.road += q * roads;
             for (const Lot& l : take(p[0], d.good, q)) put(d.zone, d.good, l.qty, l.from);
             for (std::size_t i = 1; i < p.size(); ++i) T.used[map().edge(p[i - 1], p[i])] += q;
             T.sent.push_back({d.good, q, p, d.why}); left -= q;
         }
-        if (left > .3 && idle) { T.no_engine += left; T.missing[d.good].qty += left; }
+        if (left > .3 && parked) { T.no_truck += left; T.missing[d.good].qty += left; }
+        else if (left > .3 && idle) { T.no_engine += left; T.missing[d.good].qty += left; }
         else if (left > .3) {
             const std::vector<int> p = route(d.zone, [&](int z) { return spare(z, d.good) > kEps; }, [](int) { return true; });
             for (std::size_t i = 1; i < p.size(); ++i) { const int e = map().edge(p[i - 1], p[i]); if (room(e) <= kEps) T.stuck[e] += left; }
@@ -229,16 +235,18 @@ void Game::supply(const Transport& T) {
     for (Unit& u : units) if (u.side == player) U.push_back(&u);
     std::stable_sort(U.begin(), U.end(), [&](auto a, auto b) { const bool x = front(a->zone), y = front(b->zone); if (a->care != b->care) return a->care < b->care; return x != y ? x : a->ammo < b->ammo; });
     for (Unit* u : U) { const double k = u->care == kSaving ? .6 : 1; u->ammo = std::max(0., u->ammo - (front(u->zone) ? 9 : 2) * k); u->food = std::max(0., u->food - 24 * k); }
+    const double trucks = log.trucks * (1 - road_share()), served = T.trucks_wanted > trucks ? trucks / T.trucks_wanted : 1;
     for (Unit* u : U) {
+        const auto hop = T.hops.find(u->id); const double reach = hop != T.hops.end() && hop->second > 0 ? served : 1;
         auto it = T.depot_of.find(u->id); u->depot = it == T.depot_of.end() ? int(kDepotFar) : it->second;
         const Site* s = u->depot > 0 ? site(u->depot) : nullptr;
         if (!s || !works_here(*s)) continue;
         const int z = s->zone;
-        auto fill = [&](Good g, double cap, double& v) { if (cap) v = std::min(100., v + total(take(z, g, (100 - v) / 100 * cap)) / cap * 100); };
+        auto fill = [&](Good g, double cap, double& v) { if (cap) v = std::min(100., v + total(take(z, g, (100 - v) / 100 * cap * reach)) / cap * 100); };
         fill(kFood, food_need(*u), u->food); fill(kAmmo, ammo_need(*u), u->ammo);
         if (u->men < 100 && u->food >= 20) {
             const std::vector<GoodAmount> need = needs(u->mix);
-            double x = std::min(12., 100 - u->men);
+            double x = std::min(12., 100 - u->men) * reach;
             for (const GoodAmount& a : need) if (keeps_origin(a.good)) x = std::min(x, stock(z, a.good) / (a.qty * replaced(a.good)) * 100);
             if (x > 0) {
                 for (const GoodAmount& a : need) if (keeps_origin(a.good)) {
@@ -284,7 +292,7 @@ bool Game::in_works(Job j, int target) const { return std::any_of(log.works.begi
 const Work* Game::add_work(Work w) {
     w.id = ++log.last_id; w.weeks = w.left = build_weeks(w.weeks);
     auto at = log.works.end();                             // repairs jump the queue, behind the works under way, which do_works keeps first
-    if (w.job == Job::kRepair) at = std::find_if(log.works.begin(), log.works.end(), [](const Work& x) { return !x.started && x.job != Job::kRepair; });
+    if (w.job == Job::kRepair || w.job == Job::kMend) at = std::find_if(log.works.begin(), log.works.end(), [](const Work& x) { return !x.started && x.job != Job::kRepair && x.job != Job::kMend; });
     return &*log.works.insert(at, std::move(w));
 }
 const Work* Game::build(Building k, int z) {
@@ -295,14 +303,14 @@ const Work* Game::build(Building k, int z) {
 }
 const Work* Game::upgrade(int id) {
     const Site* s = site(id);
-    if (!s || s->level >= 3 || s->broken || !owns(s->zone, player) || in_works(Job::kUpgrade, id) || kBuildingInfo[s->kind].fixed) return nullptr;
+    if (!s || s->level >= 3 || s->broken || s->harm > 0 || !owns(s->zone, player) || in_works(Job::kUpgrade, id) || kBuildingInfo[s->kind].fixed) return nullptr;
     Work w; w.job = Job::kUpgrade; w.target = id; w.zone = s->zone; w.steel = kBuildingInfo[s->kind].steel + s->level; w.weeks = 1 + s->level; w.name = "Ampliar "_t + site_name(*s);
     return add_work(std::move(w));
 }
 const Work* Game::repair(int id) {
     const Site* s = site(id);
-    if (!s || !s->broken || !owns(s->zone, player) || in_works(Job::kRepair, id)) return nullptr;
-    Work w; w.job = Job::kRepair; w.target = id; w.zone = s->zone; w.steel = s->kind == kArrivals ? 0 : 1; w.weeks = 1; w.name = "Reparar "_t + site_name(*s);
+    if (!s || (!s->broken && s->harm <= 0) || !owns(s->zone, player) || in_works(Job::kRepair, id)) return nullptr;
+    Work w; w.job = Job::kRepair; w.target = id; w.zone = s->zone; w.steel = repair_steel(*s); w.weeks = 1; w.name = "Reparar "_t + site_name(*s);
     return add_work(std::move(w));
 }
 const Work* Game::lay_rail(int a, int b) {
@@ -313,6 +321,21 @@ const Work* Game::lay_rail(int a, int b) {
     w.name = std::string(log.rail[e] ? "Ampliar"_t : "Tender"_t) + " vía "_t + std::string(map().zones[a].name) + "–" + std::string(map().zones[b].name);
     return add_work(std::move(w));
 }
+const Work* Game::mend(int e) {
+    if (e < 0 || e >= int(map().edges.size()) || log.harm[std::size_t(e)] <= 0 || in_works(Job::kMend, e)) return nullptr;
+    const EdgeInfo& i = map().edges[std::size_t(e)];
+    if (!owns(i.a, player) || !owns(i.b, player)) return nullptr;
+    Work w; w.job = Job::kMend; w.target = e; w.zone = stock(i.a, kSteel) >= stock(i.b, kSteel) ? i.a : i.b; w.steel = log.rail[e] ? 1 : 0; w.weeks = 1;
+    w.name = "Reparar "_t + (log.rail[e] ? "la vía "_t : "la carretera "_t) + std::string(map().zones[i.a].name) + "–" + std::string(map().zones[i.b].name);
+    return add_work(std::move(w));
+}
+int Game::repair_all() {
+    int n = 0; std::vector<int> ids; for (const Site& s : log.sites) ids.push_back(s.id);
+    for (int id : ids) n += repair(id) != nullptr;
+    for (std::size_t e = 0; e < log.harm.size(); ++e) n += mend(int(e)) != nullptr;
+    return n;
+}
+bool Game::set_truck_share(int s) { if (over || s < 0 || s > 2) return false; log.truck_share = std::int8_t(s); return true; }
 void Game::cancel_work(int id) {
     for (const Work& w : log.works) if (w.id == id && w.started) put(w.zone, kSteel, w.steel);
     std::erase_if(log.works, [&](const Work& w) { return w.id == id; });
@@ -340,7 +363,7 @@ void Game::choose_products() {
 void Game::do_works() {
     std::erase_if(log.works, [&](const Work& w) {
         if (!owns(w.zone, player)) return true;
-        if (w.job != Job::kRail) return false;
+        if (w.job != Job::kRail && w.job != Job::kMend) return false;
         const EdgeInfo& e = map().edges[w.target];
         return !owns(e.a, player) || !owns(e.b, player);
     });
@@ -352,7 +375,8 @@ void Game::do_works() {
         done.push_back(w.id);
         if (w.job == Job::kBuild) add_site(w.kind, w.zone);
         else if (w.job == Job::kRail) log.rail[w.target]++;
-        else if (Site* s = site(w.target)) { if (w.job == Job::kRepair) s->broken = false; else s->level++; }
+        else if (w.job == Job::kMend) log.harm[std::size_t(w.target)] = 0;
+        else if (Site* s = site(w.target)) { if (w.job == Job::kRepair) s->broken = false, s->harm = 0; else s->level++; }
         news.push_back("Obra terminada: "_t + w.name + ".");
     }
     std::erase_if(log.works, [&](const Work& w) { return std::find(done.begin(), done.end(), w.id) != done.end(); });

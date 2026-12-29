@@ -34,8 +34,8 @@ static std::array<LawInfo, kLaws> kLawInfoText{{
     {"Propaganda", "Cuesta fondos cada semana.", {{{"Ninguna", "No cuesta nada", 0, 0}, {"Radio y carteles", "2 fondos por semana", 1, 5, 2}, {"Gran campaña", "5 fondos por semana", 2, 10, 5}}}},
     {"Instrucción", "Cuánto se prepara cada división nueva.", {{{"Rápida", "1 semana. Sale con menos moral", 1, 0}, {"Normal", "2 semanas", 2, 0}, {"Completa", "4 semanas. Sale con experiencia y más moral", 4, 0}}}}}};
 
-static std::array<MarketItem, 9> kMarketText{{{"Fusiles", kRifles, 10, 12}, {"Ametralladoras", kMg, 4, 11}, {"Cañones", kGuns, 4, 14}, {"Carros", kTanks, 3, 16}, {"Munición", kAmmo, 14, 10},
-    {"Víveres", kFood, 16, 7}, {"Carbón", kCoal, 16, 6}, {"Acero", kSteel, 8, 8}, {"Locomotora", kNoGood, 1, 9}}};
+static std::array<MarketItem, 10> kMarketText{{{"Fusiles", kRifles, 10, 12}, {"Ametralladoras", kMg, 4, 11}, {"Cañones", kGuns, 4, 14}, {"Carros", kTanks, 3, 16}, {"Munición", kAmmo, 14, 10},
+    {"Víveres", kFood, 16, 7}, {"Carbón", kCoal, 16, 6}, {"Acero", kSteel, 8, 8}, {"Locomotora", kNoGood, 1, 9}, {"Camiones", kNoGood, 40, 10}}};
 
 static std::vector<Dilemma> kDilemmasText{
     {"Refugiados en la estación", "Han llegado miles de personas huyendo del frente. No traen nada, pero pueden trabajar y alistarse.", {{"Acogerlas y darles de comer", {.support = 6, .food = -12, .recruits = 6}}, {"Ponerlas a trabajar en las obras", {.support = -3, .steel = 6, .food = -5}}, {"Mandarlas más lejos", {.support = -6}}}},
@@ -102,7 +102,7 @@ static std::array<TechInfo, kTechs> kEnemyTechText = [] {
 const std::array<GoodInfo, kGoods>& kGoodInfo = kGoodInfoText;
 const std::array<BuildingInfo, kBuildings>& kBuildingInfo = kBuildingInfoText;
 const std::array<LawInfo, kLaws>& kLawInfo = kLawInfoText;
-const std::array<MarketItem, 9>& kMarket = kMarketText;
+const std::array<MarketItem, 10>& kMarket = kMarketText;
 const std::vector<Dilemma>& kDilemmas = kDilemmasText;
 const std::array<BattalionInfo, kBattalions>& kBattalionInfo = kBattalionInfoText;
 const std::array<TechInfo, kTechs>& kPlayerTech = kPlayerTechText;

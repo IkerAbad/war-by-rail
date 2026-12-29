@@ -33,7 +33,7 @@ struct GoodAmount { Good good = kNoGood; double qty = 0; };
 
 struct LawOption { std::string_view name, help; double effect, support, cost = 0; };
 struct LawInfo { std::string_view name, help; std::array<LawOption, 3> option; };
-struct MarketItem { std::string_view name; Good good; double qty, price; };  // kNoGood: a locomotive
+struct MarketItem { std::string_view name; Good good; double qty, price; };  // kNoGood: locomotives or trucks
 struct Effects { double funds = 0, support = 0, steel = 0, food = 0, ammo = 0, coal = 0, recruits = 0, rifles = 0, engines = 0, morale = 0, wounded = 0; };
 struct Choice { std::string_view name; Effects effect; };
 struct Dilemma { std::string_view title, text; std::vector<Choice> choice; };
@@ -56,7 +56,8 @@ struct SideInfo { std::string_view name; std::vector<int> sources; };
 extern const std::array<GoodInfo, kGoods>& kGoodInfo;
 extern const std::array<BuildingInfo, kBuildings>& kBuildingInfo;
 extern const std::array<LawInfo, kLaws>& kLawInfo;
-extern const std::array<MarketItem, 9>& kMarket;
+extern const std::array<MarketItem, 10>& kMarket;
+constexpr int kEngineItem = 8, kTruckItem = 9;
 extern const std::vector<Dilemma>& kDilemmas;
 extern const std::array<BattalionInfo, kBattalions>& kBattalionInfo;
 extern const std::array<TechInfo, kTechs>& kPlayerTech;   // cost 0: not in the player's tree
@@ -67,6 +68,7 @@ const SideInfo& side_info(Side s);
 void each_table_text(void (*f)(std::string_view&));         // names and explanations, for set_language
 const Recipe& arms_recipe(Good product);                 // rifles, mg, guns or tanks
 
+constexpr double kKmPerUnit = .163;                         // map units to kilometres
 constexpr int kWeeks = 26, kStack = 4, kZones = 34, kMaxZonePower = 90;
 
 struct Point { float x, y; };

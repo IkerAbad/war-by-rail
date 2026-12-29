@@ -40,7 +40,7 @@ Game::Game(Side p, int dif, std::uint32_t seed) : difficulty(dif), player(p), rn
     }
     for (const Unit& u : units) sides[u.side].raised++;
 
-    log.stock.resize(kZones); log.rail.assign(M.edges.size(), 0);
+    log.stock.resize(kZones); log.rail.assign(M.edges.size(), 0); log.harm.assign(M.edges.size(), 0); home.raiders = std::array{7., 9., 12.}[std::size_t(dif)];
     struct S { const char* z; Building k; int n = 1; };
     struct K { const char* z; std::vector<GoodAmount> g; };
     const std::vector<S> sr{{"bui", kMine}, {"ara", kChemPlant}, {"alc", kFarm}, {"gua", kFarm}, {"mad", kFoundry}, {"alc", kBakery, 2}, {"mad", kArmsPlant}, {"mad", kAmmoPlant}, {"mad", kOffice}, {"mad", kTraining}, {"mad", kDepot}, {"gua", kDepot}, {"ara", kDepot}, {"tar", kArrivals}};
@@ -189,7 +189,7 @@ Battle Game::attack(const std::vector<int>& at, int z, bool keep_front, Plan pla
         ids.push_back(units[i].id);
     }
     const Battle R = fight(at, z, keep_front, plan);
-    battles.pop_back();
+    battles.pop_back(); record_battle(R);
     log.wounded += double(R.attacker_wounded) / 100;
     home.mood += R.won ? (R.line ? 2 : 1 + map().zones[z].value * .4) : -1.5;
     if (R.won && !R.line && !over) { put(z, kAmmo, 4); put(z, kFood, 4); }
@@ -198,7 +198,7 @@ Battle Game::attack(const std::vector<int>& at, int z, bool keep_front, Plan pla
     return R;
 }
 void Game::after_battles(const std::vector<Zone>& before) {
-    for (Site& s : log.sites) if (before[s.zone].owner == player && !owns(s.zone, player)) s.broken = true;
+    for (Site& s : log.sites) if (before[s.zone].owner == player && !owns(s.zone, player)) s.broken = true, s.harm = 0;
     for (int z = 0; z < kZones; ++z) if (before[z].owner == player && !owns(z, player)) home.mood -= 1.5 + map().zones[z].value * .6;
     for (int z = 0; z < kZones; ++z) if (before[z].owner == player && !owns(z, player)) for (Lots& l : log.stock[z]) l.clear();
 }
@@ -257,6 +257,7 @@ void Game::end_week() {
     for (const Battle& b : battles) log.wounded += double(b.side == player ? b.attacker_wounded : b.defender_wounded) / 100;
     for (const Battle& b : battles) for (int id : b.defenders) if (const int i = unit_index(id); i >= 0 && units[i].side == player)
         units[i].history.push_back({week, (b.line ? "Pierde una línea en "_t : b.won ? "Pierde "_t : "Resiste en "_t) + std::string(map().zones[b.zone].name)});
+    for (const Battle& b : battles) record_battle(b);
     if (over) return;
     enemy_economy(e);
     produce(); do_works(); last = transport();

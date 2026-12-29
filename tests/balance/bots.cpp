@@ -1,5 +1,5 @@
 // Balance harness: scripted economic bots over the rules core.
-// Build: g++ -O2 -std=c++20 -pthread tests/balance/bots.cpp src/sim/*.cpp -o /tmp/balance/bots
+// Build: g++ -O2 -std=c++20 -pthread -Ibuild-dev/text tests/balance/bots.cpp src/sim/*.cpp -o /tmp/balance/bots
 // Run:   bots N VARIANT [VARIANT...]     (N games per side and difficulty; seeds are paired across variants)
 //        bots N timing | snow            (how early it is decided / industry loss experiment)
 // A VARIANT is a base name plus "+flag" modifiers, see parse(). Military orders are always ai_military.
@@ -115,12 +115,15 @@ struct Bot {
             if (free(kHours)) { if (t > 60 && h.law[kHours] == 0) g.set_law(kHours, 1); else if (t < 42) g.set_law(kHours, 0); }
             if (free(kRations)) { if (h.fed < .8) g.set_law(kRations, 0); else if (h.fed > .97) g.set_law(kRations, 1); }
         }
+        if (c.govern) g.set_truck_share(P.t.no_truck > 3 && P.t.trucks_wanted < g.log.trucks * .28 ? 2 : P.t.trucks_wanted > g.log.trucks * .55 ? 0 : 1);
         if (!c.trade) return;
         for (Good x : {kIron, kChem, kGrain}) g.set_export(x, B[x].have > 25 ? 1 : 0);
         for (int guard = 0; guard < 3; ++guard) {
-            int coming[9]{}; for (const Purchase& p : h.orders) coming[p.item]++;
+            if (c.repair) for (std::size_t e = 0; e < g.log.harm.size(); ++e) if (g.log.harm[e] > .3) g.mend(int(e));
+            int coming[10]{}; for (const Purchase& p : h.orders) coming[p.item]++;
             int want = -1;
             if (P.t.no_engine > 6 && !coming[8]) want = 8;
+            else if ((P.t.no_truck > 4 || P.t.trucks_wanted > g.log.trucks * (1 - g.road_share())) && !coming[9]) want = 9;
             else if (B[kCoal].have < 8 && B[kCoal].in < B[kCoal].out && !coming[6]) want = 6;
             else if (B[kFood].have < 25 && B[kFood].in < B[kFood].out && coming[5] < 2) want = 5;
             else if (B[kAmmo].have < 25 && coming[4] < 2) want = 4;
@@ -134,7 +137,7 @@ struct Bot {
     }
     void economy(Game& g) {
         research(g);
-        if (c.repair) for (std::size_t i = 0; i < g.log.sites.size(); ++i) if (g.log.sites[i].broken && g.owns(g.log.sites[i].zone, g.player) && allowed(g.log.sites[i].kind)) g.repair(g.log.sites[i].id);
+        if (c.repair) for (std::size_t i = 0; i < g.log.sites.size(); ++i) if ((g.log.sites[i].broken || g.log.sites[i].harm > 0) && g.owns(g.log.sites[i].zone, g.player) && allowed(g.log.sites[i].kind)) g.repair(g.log.sites[i].id);
         if (!c.build && !c.upgrade && !c.raise && !c.rail && !c.products && !c.govern && !c.trade && !c.dilemmas) return;
         const Forecast P = g.forecast(); const Balance B = g.balance(P);
         home(g, B, P);
@@ -287,14 +290,14 @@ static void diag(int N) {
     static const char* g_[] = {"iron","chem","grain","steel","ammo","food","recr","rifl","mg","guns","tank","coal"};
     for (int s = 0; s < 2; ++s) {
         double uw = 0, dry = 0, hungry = 0, nodep = 0, fullp = 0, outw = 0, fr = 0, ind0 = 0, ind1 = 0, gw = 0, rail = 0, ammo = 0, food = 0, men = 0, waitr = 0;
-        double work = 0, wmax = 0, noeng = 0, sup = 0, fund = 0, lab = 0, fed = 0, eng = 0; double miss[kGoods]{}, lack[kGoods]{}, have[kGoods]{}, idle_full = 0, idle_missing[kGoods]{}, plant = 0;
+        double trk = 0, trw = 0, notr = 0, road = 0, work = 0, wmax = 0, noeng = 0, sup = 0, fund = 0, lab = 0, fed = 0, eng = 0; double miss[kGoods]{}, lack[kGoods]{}, have[kGoods]{}, idle_full = 0, idle_missing[kGoods]{}, plant = 0;
         for (int i = 0; i < N; ++i) {
             Game g(Side(s), 1, seed_of(i)); Bot b{Cfg{}, seed_of(i) * 7u + 11u};
             auto levels = [&] { int n = 0; for (auto& x : g.log.sites) if (x.kind != kArrivals && g.works_here(x)) n += x.level; return n; };
             ind0 += levels();
             while (!g.over) {
                 b.turn(g); if (g.over) break; g.end_week(); if (g.over) break;
-                gw++; work += g.last.work; wmax += g.last.work_max; noeng += g.last.no_engine; sup += g.home.support; fund += g.home.funds; lab += g.labour(); fed += g.home.fed; eng += g.log.engines;
+                gw++; work += g.last.work; wmax += g.last.work_max; noeng += g.last.no_engine; sup += g.home.support; fund += g.home.funds; lab += g.labour(); fed += g.home.fed; trk += g.log.trucks; trw += g.last.trucks_wanted; notr += g.last.no_truck; road += g.last.road; eng += g.log.engines;
                 for (const Unit& u : g.units) if (u.side == s) { uw++; dry += u.ammo < 15; hungry += u.food < 15; nodep += u.depot <= 0; fullp += u.depot == kDepotFull; fr += g.front(u.zone); ammo += u.ammo; food += u.food; men += u.men; }
                 for (int k = 0; k < kGoods; ++k) { miss[k] += g.last.missing[k].qty; }
                 for (std::size_t j = 0; j < g.log.out.size(); ++j) { const Output& o = g.log.out[j]; const Site& x = g.log.sites[j]; if (!o.active || x.kind == kArrivals || o.max <= 0) continue; plant += 1; if (o.full) idle_full += 1; else if (o.missing != kNoGood) idle_missing[o.missing] += 1; }
@@ -306,6 +309,7 @@ static void diag(int N) {
         std::printf("%s d1: unit-weeks ammo<15 %.1f%% food<15 %.1f%% no depot %.1f%% (full %.1f%%) front %.0f%% avg ammo %.0f food %.0f men %.0f | levels %.1f -> %.1f | plants full-stock %.0f%%, short of:", kS[s], 100 * dry / uw, 100 * hungry / uw, 100 * nodep / uw, 100 * fullp / uw, 100 * fr / uw, ammo / uw, food / uw, men / uw, ind0 / N, ind1 / N, 100 * idle_full / plant);
         for (int k = 0; k < kGoods; ++k) if (idle_missing[k] / plant > .005) std::printf(" %s %.0f%%", g_[k], 100 * idle_missing[k] / plant);
         std::printf("\n   home: work %.0f of %.0f, no engine %.1f, engines %.1f, support %.0f, funds %.0f, labour %.2f, fed %.2f", work / gw, wmax / gw, noeng / gw, eng / gw, sup / gw, fund / gw, lab / gw, fed / gw);
+        std::printf("\n   trucks %.0f, wanted for divisions %.0f, road work %.1f, no truck %.1f", trk / gw, trw / gw, road / gw, notr / gw);
         std::printf("\n   avg stock:"); for (int k = 0; k < kGoods; ++k) std::printf(" %s %.0f", g_[k], have[k] / gw);
         std::printf("\n   unmet demand/week:"); for (int k = 0; k < kGoods; ++k) if (miss[k] / gw > .05) std::printf(" %s %.1f", g_[k], miss[k] / gw);
         std::printf(" | raisings waiting for goods %.1f\n", waitr / gw);

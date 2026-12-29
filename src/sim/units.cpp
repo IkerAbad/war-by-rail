@@ -88,7 +88,7 @@ bool Game::relocate(int i, int z) {
 }
 
 double Game::strength(const Unit& u, bool attacking, Terrain ter, double trench, bool enemy_at, Plan plan) const {
-    static constexpr double kVsRepublic[3] = {.70, .75, .90}, kVsNational[3] = {.68, .79, .91};
+    static constexpr double kVsRepublic[3] = {.70, .73, .88}, kVsNational[3] = {.68, .77, .89};
     double s = 0;
     for (auto [b, c] : u.mix) {
         double v = (attacking ? kBattalionInfo[b].attack : kBattalionInfo[b].defence) * c;
@@ -169,17 +169,24 @@ Battle Game::fight(std::vector<int> at, int z, bool keep_front, Plan plan) {
     for (int i : df) R.defenders.push_back(units[i].id);
     const double r = std::clamp(P.ratio, .25, 4.);
     auto spread = [&] { return .8 + random() * .4; };
+    // what each division leaves on the field; six tenths of the weapons of the fallen are lost
+    auto note = [&](const Unit& u, double x) {
+        auto it = std::find_if(R.toll.begin(), R.toll.end(), [&](const Toll& t) { return t.name == u.name; });
+        if (it == R.toll.end()) it = R.toll.insert(it, Toll{u.name, u.side == player});
+        it->men += stats(u.mix).men * x / 100;
+        for (const GoodAmount& a : needs(u.mix)) if (a.good >= kRifles && a.good <= kTanks) it->arms[std::size_t(a.good - kRifles)] += a.qty * x / 100 * .6;
+    };
     auto lose = [&](Unit& u, double x) {
         if (u.mix.count(kMedics)) x *= .7;
         x = std::min(u.men, x); u.men -= x;
         const long h = long(std::floor(stats(u.mix).men * x / 100 + .5));
-        sides[u.side].losses += h;
+        sides[u.side].losses += h; note(u, x);
         return h;
     };
     // a destroyed division: the men left are lost for good, no hospital sees them
     auto wipe_out = [&](Unit& u) {
         const long h = long(std::floor(stats(u.mix).men * u.men / 100 + .5));
-        sides[u.side].losses += h; (u.side == s ? R.attacker_losses : R.defender_losses) += h;
+        note(u, u.men); sides[u.side].losses += h; (u.side == s ? R.attacker_losses : R.defender_losses) += h;
         R.destroyed.push_back(u.name); u.men = 0;
     };
     if (!df.empty()) {

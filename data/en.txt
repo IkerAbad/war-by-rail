@@ -2586,3 +2586,252 @@ See the whole map
 
 x
 x
+
+La defensa antiaérea rechaza un bombardeo.
+Anti-aircraft fire drives off a raid.
+
+con daños.
+damaged.
+
+Bombardeo de la línea
+Air raid on the line
+
+la vía
+the railway
+
+la carretera
+the road
+
+Reparaciones encargadas: {}.
+Repairs ordered: {}.
+
+Todo lo dañado ya está en obras.
+Everything damaged is already being repaired.
+
+Faltan camiones
+Not enough trucks
+
+{} vagones de carga esperan en las carreteras.
+{} wagons of cargo are waiting on the roads.
+
+El reparto a las divisiones pide {} y hay {}. Les llega menos.
+Supplying the divisions takes {} and there are {}. Less reaches them.
+
+Repartirlos
+Assign them
+
+línea dañada
+damaged line
+
+líneas dañadas
+damaged lines
+
+. Las cuadrillas de la línea tardan semanas: una obra lo arregla en una.
+. The line gangs take weeks: a repair work fixes it in one.
+
+Reparar todo
+Repair everything
+
+Partes
+Reports
+
+Camiones: los que hay y los que pide el reparto a las divisiones
+Trucks: those you have, against those needed to supply the divisions
+
+Dañado al {} %
+{}% damaged
+
+Cortada en parte: pierde un {} % de lo que cabe.
+Partly cut: it loses {}% of its capacity.
+
+Ver el informe
+See the report
+
+Reparación en marcha.
+Repair under way.
+
+Reparar la línea
+Repair the line
+
+Tienes {}. Llevan carga por las carreteras y reparten del depósito a las divisiones. Unos pocos se rompen cada semana.
+You have {}. They carry cargo along the roads and supplies from depots to divisions. A few break down every week.
+
+Casi todos a repartir
+Most to the divisions
+
+Tres cuartos para las divisiones
+Three quarters for supplying divisions
+
+Mitad y mitad
+Half and half
+
+Sirve para casi todo
+Fine for most situations
+
+Casi todos a la carretera
+Most to the roads
+
+Tres cuartos para la carga
+Three quarters for road cargo
+
+El reparto pide {} y tiene {}. La carretera usa {} de carga por tramo y podría mover {}.
+Supplying divisions takes {} and has {}. The roads use {} of cargo per section and could move {}.
+
+Bombardeo sobre {}: {}
+Air raid on {}: {}
+
+Bombardeo de
+Air raid on
+
+Avería en {}: {}
+Breakdown in {}: {}
+
+Disturbios en {}: {}
+Riots in {}: {}
+
+Nuestros aviones bombardean
+Our aircraft bomb
+
+Rompemos una línea en
+We break a line in
+
+Tomamos
+We take
+
+Falla el ataque a
+The attack fails at
+
+Perdemos una línea en
+We lose a line in
+
+Perdemos
+We lose
+
+Resistimos en
+We hold
+
+Rechazado. Aviones derribados: {}
+Driven off. Aircraft shot down: {}
+
+camiones
+trucks
+
+muertos
+dead
+
+Tus bajas: {}. Las suyas: {}
+Your losses: {}. Theirs: {}
+
+bajas enemigas
+enemy casualties
+
+Sin pérdidas de material
+No equipment lost
+
+Perdido:
+Lost:
+
+Bajas
+Losses
+
+Ametr.
+MGs
+
+Semana {}. En el kilómetro {} de {}, entre {} y {}.
+Week {}. At kilometre {} of {}, between {} and {}.
+
+Cabían antes del ataque
+Capacity before the raid
+
+{} vagones
+{} wagons
+
+Cabían después
+Capacity after it
+
+Caben ahora
+Capacity now
+
+Reparar ({}, {})
+Repair ({}, {})
+
+Ya está reparada.
+It is repaired.
+
+Sin obra, las cuadrillas de la línea recuperan un 20 % cada semana.
+Without a repair work, the line gangs recover 20% every week.
+
+Semana {}, en {}.
+Week {}, in {}.
+
+fuera de servicio
+out of action
+
+rinde al {} %
+runs at {}%
+
+funciona al completo
+fully working
+
+Aviones enviados
+Aircraft sent
+
+Aviones atacantes
+Attacking aircraft
+
+Aviones derribados
+Aircraft shot down
+
+Locomotoras destruidas
+Locomotives destroyed
+
+Camiones destruidos
+Trucks destroyed
+
+Vía levantada
+Track torn up
+
+Calzada destrozada
+Road surface destroyed
+
+Carga perdida:
+Cargo lost:
+
+Quemado en el almacén:
+Burnt in the store:
+
+Muertos
+Dead
+
+Heridos
+Wounded
+
+La defensa antiaérea lo rechazó. No hubo daños.
+Anti-aircraft fire drove it off. There was no damage.
+
+{} un {} % de ganar.
+{} a {}% chance to win.
+
+Qué pasó
+What happened
+
+Cómo queda
+How things stand
+
+Bajas por división
+Losses by division
+
+Todo lo que ha pasado, dónde y lo que costó. Pulsa uno para ver el informe completo.
+Everything that has happened, where, and what it cost. Press one to see the full report.
+
+Todavía no hay nada que contar.
+There is nothing to report yet.
+
+Ataques y averías
+Raids and breakdowns
+
+Sin combate: nadie la defendía
+No fight: nobody was defending it
+
+Volver al parte
+Back to the weekly report

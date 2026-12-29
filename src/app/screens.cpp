@@ -54,6 +54,7 @@ string goods(const std::array<double, kGoods>& q, bool wide = false) {
     for (int g = 0; g < kGoods; ++g) if (q[g] > .5) h += put_in("<div class=\"good\">{}<b>{}</b><span>{}</span></div>", ic(Good(g)), amount(Good(g), q[g]), kGoodInfo[g].name);
     return h.empty() ? "<p class=\"soft\">Nada.</p>"_t : put_in("<div class=\"goods{}\">{}</div>", wide ? " wide" : "", h);
 }
+string of(string_view good) { return (language() == Language::kEnglish ? "" : "de ") + lower(good); }  // 8 de acero, 8 steel
 string short_name(int k) {
     static constexpr const char* n[] = {"Mina", "Química", "Granja", "Acero", "Víveres", "Munición", "Armas", "Reclutas", "Cuartel", "Depósito", "Hospital", "Llegadas", "Carbón", "Trenes", "Antiaérea"};
     return tr(n[k]);
@@ -105,8 +106,11 @@ static std::vector<Notice> notices(const Game& g, const Forecast& f, const Balan
     if (l.raising.empty() && std::any_of(l.sites.begin(), l.sites.end(), [&](const Site& s) { return s.kind == kTraining && g.works_here(s); })) L.push_back({0, "No estás formando ninguna división"_t, "Diseña una y encárgala."_t, {{"view divisions", "Ir a Divisiones"_t}}});
     bool any = false; for (int t = 0; t < kPlayerTechs; ++t) any |= g.open(Tech(t));
     if (g.sides[g.player].researching.empty() && any) L.push_back({0, "No investigas nada"_t, "Cada semana sin elegir se pierde."_t, {{"view research", "Ir a Investigación"_t}}});
-    std::vector<int> broken; for (const Site& s : l.sites) if (s.broken && g.owns(s.zone, g.player) && !g.in_works(Job::kRepair, s.id)) broken.push_back(s.zone);
-    if (!broken.empty()) L.push_back({1, plural(long(broken.size()), "edificio dañado"_t, "edificios dañados"_t), list(broken) + ". Repáralo desde su zona."_t, {look(broken[0])}});
+    if (f.t.no_truck > 3 || f.t.trucks_wanted > l.trucks * (1 - g.road_share())) L.push_back({1, "Faltan camiones"_t, f.t.no_truck > 3 ? put_in("{} vagones de carga esperan en las carreteras."_t, n0(f.t.no_truck)) : put_in("El reparto a las divisiones pide {} y hay {}. Les llega menos."_t, n0(f.t.trucks_wanted), n0(l.trucks * (1 - g.road_share()))), {{"view home", "Comprar"_t}, {"view chain", "Repartirlos"_t}}});
+    std::vector<int> cut; for (std::size_t e = 0; e < l.harm.size(); ++e) if (l.harm[e] > .15 && g.owns(map().edges[e].a, g.player) && g.owns(map().edges[e].b, g.player) && !g.in_works(Job::kMend, int(e))) cut.push_back(int(e));
+    if (!cut.empty()) L.push_back({1, plural(long(cut.size()), "línea dañada"_t, "líneas dañadas"_t), ename(cut[0]) + (cut.size() > 1 ? "…" : "") + ". Las cuadrillas de la línea tardan semanas: una obra lo arregla en una."_t, {{put_in("edge {}", cut[0]), "Ver la vía"_t}, {"repairall", "Reparar todo"_t}}});
+    std::vector<int> broken; for (const Site& s : l.sites) if ((s.broken || s.harm > 0) && g.owns(s.zone, g.player) && !g.in_works(Job::kRepair, s.id)) broken.push_back(s.zone);
+    if (!broken.empty()) L.push_back({1, plural(long(broken.size()), "edificio dañado"_t, "edificios dañados"_t), list(broken) + ".", {look(broken[0]), {"repairall", "Reparar todo"_t}}});
     std::stable_sort(L.begin(), L.end(), [](auto& x, auto& y) { return x.level > y.level; });
     return L;
 }
@@ -139,12 +143,12 @@ string App::rml_header() const {
 }
 string App::rml_nav() const {
     string h; int i = 0;
-    for (auto [v, k, n] : {std::tuple{View::kMap, "map", "Mapa"_t}, {View::kChain, "chain", "Cadena"_t}, {View::kDivisions, "divisions", "Divisiones"_t}, {View::kHome, "home", "Gobierno"_t}, {View::kResearch, "research", "Investigación"_t}, {View::kHelp, "help", "Cómo se juega"_t}})
+    for (auto [v, k, n] : {std::tuple{View::kMap, "map", "Mapa"_t}, {View::kChain, "chain", "Cadena"_t}, {View::kDivisions, "divisions", "Divisiones"_t}, {View::kHome, "home", "Gobierno"_t}, {View::kResearch, "research", "Investigación"_t}, {View::kReports, "reports", "Partes"_t}, {View::kHelp, "help", "Cómo se juega"_t}})
         h += put_in("<button class=\"{}\" a=\"view {}\" tip=\"Tecla {}\">{}</button>"_t, view_ == v ? "on" : "", k, ++i, n);
     const Home& H = g_.home;
     auto stat = [&](char c, string_view tip, string v, bool bad) { return put_in("<button class=\"stat{}\" a=\"view home\" tip=\"{}\">{}<span>{}</span></button>", bad ? " low" : "", tip, ic(c, bad ? 0xffab9c : 0xcdd6de), v); };
     h += "<div class=\"grow\"/>" + stat('s', "Apoyo de la población, de 0 a 100. Cambia lo que producen las fábricas, los reclutas y la moral"_t, n0(H.support), H.support < 40) + stat('t', "Fondos y lo que ganas cada semana"_t, put_in("{} ({})", n0(H.funds), signed_n(g_.income())), H.funds < 3)
-        + stat('y', "Trabajadores que piden tus edificios y los que hay"_t, put_in("{} de {}"_t, number(g_.jobs() * 100), number(g_.workers() * 100)), g_.labour() < .97) + stat('N', "Locomotoras"_t, n0(std::floor(g_.log.engines)), f_.t.no_engine > 4 || g_.log.cold);
+        + stat('y', "Trabajadores que piden tus edificios y los que hay"_t, put_in("{} de {}"_t, number(g_.jobs() * 100), number(g_.workers() * 100)), g_.labour() < .97) + stat('N', "Locomotoras"_t, n0(std::floor(g_.log.engines)), f_.t.no_engine > 4 || g_.log.cold) + stat('3', "Camiones: los que hay y los que pide el reparto a las divisiones"_t, n0(g_.log.trucks), f_.t.no_truck > 3 || f_.t.trucks_wanted > g_.log.trucks * (1 - g_.road_share()));
     return h + put_in("<div class=\"score\"><b style=\"background-color: {};\">{}</b> puntos tuyos, {} del enemigo</div>"_t, hex(kSideColor[g_.player]), g_.points(g_.player), g_.points(other(g_.player)));
 }
 string App::rml_start() const {
@@ -169,7 +173,8 @@ string App::rml_site(const Site& s) const {
     else if (s.kind == kArrivals) t = "Trae 4 de hierro, 2 de químicos, 5 de carbón y 1 de acero por semana, más lo que compres"_t;
     else if (s.kind == kRailShop) t = put_in("Una locomotora cada {} semanas"_t, dec(1 / std::max(.05, g_.capacity(s))));
     else if (s.kind == kFlak) t = "Protege esta zona y las vecinas: rechaza tres de cada cuatro bombardeos"_t;
-    else if (o.good != kNoGood) t = put_in("Hará <b>{}</b> de {} {}"_t, amount(o.good, o.qty), amount(o.good, o.max), is_bulk(o.good) ? "de "_t + lower(kGoodInfo[o.good].name) : string(kGoodInfo[o.good].unit));
+    else if (o.good != kNoGood) t = put_in("Hará <b>{}</b> de {} {}"_t, amount(o.good, o.qty), amount(o.good, o.max), is_bulk(o.good) ? of(kGoodInfo[o.good].name) : string(kGoodInfo[o.good].unit));
+    if (s.harm > 0) t += put_in(" <span class=\"bad\">Dañado al {} %</span>"_t, n0(s.harm * 100));
     if (o.missing != kNoGood) t += put_in(" <span class=\"bad\">Le falta {}</span>"_t, lower(kGoodInfo[o.missing].name));
     if (o.full) t += " <span class=\"bad\">Parado: almacén lleno, nadie se lo lleva</span>"_t;
     string h = put_in("<div class=\"site\"><div class=\"tile\" style=\"background-color: {};\">{}</div><div class=\"body\"><h4>{}{}</h4><p>{}</p>", hex(s.broken ? 0x8b8b85 : site_color(s.kind, s.product)), ic(site_icon(s.kind), 0xffffff), i.name, i.fixed ? "" : put_in(" <small>nivel {}</small>"_t, s.level), t);
@@ -180,7 +185,7 @@ string App::rml_site(const Site& s) const {
     }
     const Work* w = nullptr; for (const Work& x : g_.log.works) if ((x.job == Job::kUpgrade || x.job == Job::kRepair) && x.target == s.id) w = &x;
     if (w) h += put_in("<p class=\"busy\">En obras: {}</p>"_t, w->started ? weeks(w->left) : "esperando acero"_t);
-    else if (s.broken) h += button(put_in("repair {}", s.id), put_in("Reparar<small>{}, {}</small>"_t, s.kind == kArrivals ? "gratis"_t : "1 acero"_t, weeks(g_.build_weeks(1))), "b tall");
+    else if (s.broken || s.harm > 0) h += button(put_in("repair {}", s.id), put_in("Reparar<small>{}, {}</small>"_t, g_.repair_steel(s) ? put_in("{} acero"_t, g_.repair_steel(s)) : "gratis"_t, weeks(g_.build_weeks(1))), "b tall");
     else if (!i.fixed && s.level < 3) h += button(put_in("upgrade {}", s.id), put_in("Ampliar<small>{} acero, {}</small>"_t, i.steel + s.level, weeks(g_.build_weeks(1 + s.level))), "b tall");
     if (const double n = kBuildingInfo[s.kind].jobs * s.level * 100.; (n > 0 || s.kind == kOffice) && !s.broken) h += link(put_in("pause {}", s.id), s.paused ? "Volver a abrir"_t : n > 0 ? put_in("Parar ({} trabajadores)"_t, number(n)) : "Parar"_t);
     return h + "</div></div>";
@@ -197,6 +202,12 @@ string App::rml_edge() const {
     const bool stuck = f_.t.stuck[edge_] > 0, ours = g_.owns(e.a, g_.player) && g_.owns(e.b, g_.player);
     string h = put_in("<h2>{}</h2><p class=\"soft\">{}</p><div class=\"huge {}\"><b>{}</b><span>de {} vagones esta semana</span></div>{}<h3>Qué lleva</h3>{}"_t, ename(edge_), n ? put_in("Vía de nivel {}."_t, n) : "Solo hay carretera."_t, stuck ? "bad" : used / cap > .75 ? "warn" : "good", n0(used), n0(cap),
                       stuck ? put_in("<p class=\"alert\">Se quedan {} vagones sin pasar.</p>"_t, n0(f_.t.stuck[edge_])) : "", goods(load));
+    if (const double d = g_.log.harm[std::size_t(edge_)]; d > .02) {
+        h += put_in("<p class=\"alert\">Cortada en parte: pierde un {} % de lo que cabe.</p>"_t, n0(d * 100));
+        const Incident* last = nullptr; for (const Incident& i : g_.incidents) if (i.edge == edge_ && !i.repelled) last = &i;
+        if (last) h += link(put_in("incident {}", last->id), "Ver el informe"_t);
+        if (g_.in_works(Job::kMend, edge_)) h += "<p class=\"busy\">Reparación en marcha.</p>"_t; else if (ours) h += button(put_in("mend {}", edge_), put_in("Reparar la línea<small>{}, {}</small>"_t, n ? "1 acero"_t : "gratis"_t, weeks(g_.build_weeks(1))), "b main tall");
+    }
     if (w) h += put_in("<p class=\"busy\">En obras: {}</p>"_t, w->started ? weeks(w->left) : "esperando acero"_t);
     else if (n < 3 && ours) h += button(put_in("rail {}", edge_), put_in("{}<small>{} acero, {}</small>"_t, n ? "Ampliar vía"_t : "Tender vía"_t, 4 + n, weeks(g_.build_weeks(2 + e.river))), "b tall");
     else if (n >= 3) h += "<p class=\"soft\">Ya está al máximo.</p>"_t;
@@ -298,7 +309,10 @@ string App::rml_chain() const {
         + col("Sacar"_t, {kIron, kCoal, kChem, kGrain}) + col("Fundir"_t, {kSteel}) + col("Fabricar"_t, {kAmmo, kFood}) + col("Armar"_t, {kRifles, kMg, kGuns, kTanks}) + col("Gente"_t, {kRecruits}) + "</div><h2>Si no cabe todo en los trenes, primero va…</h2><div class=\"order\">"_t;
     static constexpr const char* what[4][2] = {{"El frente", "Munición, víveres y reemplazos"}, {"Divisiones nuevas", "Reclutas y armas a los centros"}, {"Las fábricas", "Materias primas"}, {"Las ciudades", "Víveres para la población"}};
     for (int i = 0; i < kPriorities; ++i) h += put_in("<div class=\"prio\"><b class=\"num\">{}</b><div><b>{}</b><span>{}</span></div>{}</div>", i + 1, tr(what[g_.log.order[i]][0]), tr(what[g_.log.order[i]][1]), i ? button(put_in("first {}", i), "Subir"_t) : "");
-    return h + put_in("</div><p class=\"soft\">El acero de las obras va siempre por delante y lo que vendes fuera, siempre al final. Tus {} locomotoras mueven {} de carga por tramo a la semana; ahora usas {}.</p>"_t, n0(std::floor(g_.log.engines)), n0(f_.t.work_max), n0(f_.t.work));
+    return h + put_in("</div><p class=\"soft\">El acero de las obras va siempre por delante y lo que vendes fuera, siempre al final. Tus {} locomotoras mueven {} de carga por tramo a la semana; ahora usas {}.</p>"_t, n0(std::floor(g_.log.engines)), n0(f_.t.work_max), n0(f_.t.work))
+        + put_in("<h2>Camiones</h2><p>Tienes {}. Llevan carga por las carreteras y reparten del depósito a las divisiones. Unos pocos se rompen cada semana.</p><div class=\"opts trucks\">"_t, n0(g_.log.trucks))
+        + button("trucks 0", "<b>Casi todos a repartir</b><small>Tres cuartos para las divisiones</small>"_t, g_.log.truck_share == 0 ? "opt on" : "opt") + button("trucks 1", "<b>Mitad y mitad</b><small>Sirve para casi todo</small>"_t, g_.log.truck_share == 1 ? "opt on" : "opt") + button("trucks 2", "<b>Casi todos a la carretera</b><small>Tres cuartos para la carga</small>"_t, g_.log.truck_share == 2 ? "opt on" : "opt")
+        + put_in("</div><p class=\"soft\">El reparto pide {} y tiene {}. La carretera usa {} de carga por tramo y podría mover {}.</p>"_t, n0(f_.t.trucks_wanted), n0(g_.log.trucks * (1 - g_.road_share())), n0(f_.t.road), n0(f_.t.road_max));
 }
 
 // --- divisions ---------------------------------------------------------------------
@@ -400,7 +414,7 @@ string App::rml_home() const {
     h += put_in("</div><div class=\"two\"><div class=\"grow\"><h2>Comprar fuera</h2><p class=\"soft\">Por mar tarda 4 semanas y uno de cada cinco se pierde. Por la frontera cuesta la mitad más, tarda 2 y casi nunca falla.{}</p><div class=\"table\">"_t, g_.gate_open() ? "" : " <b class=\"bad\">Tu estación de llegadas no funciona: los pedidos esperan.</b>"_t);
     for (std::size_t i = 0; i < kMarket.size(); ++i) {
         const MarketItem& m = kMarket[i]; const int n = int(i); auto b = [&](bool border) { const double p = g_.price(n, border); return button(put_in("buy {} {}", n, border ? 1 : 0), put_in("{}: {}", border ? "Frontera"_t : "Mar"_t, n0(p)), "mini", H.funds < p || H.orders.size() >= 8); };
-        h += put_in("<div class=\"tr\"><span class=\"c0\">{}{}</span><span class=\"c1\">{}</span><span>{} {}</span></div>", m.good == kNoGood ? ic('N', 0x24513f) : ic(m.good), m.good == kNoGood ? " Locomotora"_t : " " + string(m.name), m.good == kNoGood ? string("1") : amount(m.good, m.qty) + (is_bulk(m.good) ? " vagones"_t : ""), b(false), b(true));
+        h += put_in("<div class=\"tr\"><span class=\"c0\">{}{}</span><span class=\"c1\">{}</span><span>{} {}</span></div>", m.good == kNoGood ? ic(n == kEngineItem ? 'N' : '3', 0x24513f) : ic(m.good), " " + string(m.name), m.good == kNoGood ? n0(m.qty) : amount(m.good, m.qty) + (is_bulk(m.good) ? " vagones"_t : ""), b(false), b(true));
     }
     h += "</div>"; if (!H.orders.empty()) h += "<h3>En camino</h3>"_t;
     for (const Purchase& p : H.orders) h += put_in("<div class=\"row\"><b>{}</b><span>por {}, {}</span></div>"_t, kMarket[std::size_t(p.item)].name, p.border ? "la frontera"_t : "mar"_t, p.left > 0 ? weeks(p.left) : "esperando la estación"_t);
@@ -429,6 +443,95 @@ string App::rml_research() const {
     }
     return h + "</div>";
 }
+// --- reports: what happened, where, and what it cost ----------------------------------
+static string line_name(const Game& g, int e) { return (g.log.rail[std::size_t(e)] ? "la vía "_t : "la carretera "_t) + ename(e); }
+string App::incident_title(const Incident& i) const {
+    const string z(zname(i.zone)), what = i.building == kNoBuilding ? "" : string(kBuildingInfo[i.building].name);
+    switch (i.kind) {
+        case Kind::kRaidSite: return put_in("Bombardeo sobre {}: {}"_t, z, what);
+        case Kind::kRaidLine: return "Bombardeo de "_t + line_name(g_, i.edge);
+        case Kind::kBreakdown: return put_in("Avería en {}: {}"_t, z, what);
+        case Kind::kRiot: return put_in("Disturbios en {}: {}"_t, z, what);
+        case Kind::kStrike: return "Nuestros aviones bombardean "_t + z;
+        default: return (i.ours ? i.won ? i.line ? "Rompemos una línea en "_t : "Tomamos "_t : "Falla el ataque a "_t : i.won ? i.line ? "Perdemos una línea en "_t : "Perdemos "_t : "Resistimos en "_t) + z;
+    }
+}
+string App::incident_brief(const Incident& i) const {
+    if (i.repelled) return put_in("Rechazado. Aviones derribados: {}"_t, i.downed);
+    string s; auto add = [&](double v, const string& t) { if (v >= .5) s += (s.empty() ? "" : ", ") + number(v) + " " + t; };
+    for (const Loss& l : i.loss) {
+        if (l.what == Loss::kEngines) add(l.qty, l.qty < 1.5 ? "locomotora"_t : "locomotoras"_t);
+        if (l.what == Loss::kTrucks) add(l.qty, "camiones"_t);
+        if (l.what == Loss::kCargo || l.what == Loss::kStore) add(l.qty * kGoodInfo[l.good].scale, of(kGoodInfo[l.good].name));
+        if (l.what == Loss::kDead) add(l.qty, "muertos"_t);
+    }
+    double us = 0, them = 0; for (const Toll& t : i.toll) (t.ours ? us : them) += t.men;
+    if (i.kind == Kind::kBattle && us < 1 && them < 1) return "Sin combate: nadie la defendía"_t;
+    if (i.kind == Kind::kBattle) return put_in("Tus bajas: {}. Las suyas: {}"_t, number(us), number(them));
+    if (them >= 1) add(them, "bajas enemigas"_t);
+    return s.empty() ? "Sin pérdidas de material"_t : "Perdido: "_t + s;
+}
+string App::rml_toll(const std::vector<Toll>& T) const {
+    if (T.empty()) return "";
+    string h = "<div class=\"table toll\"><div class=\"tr th\"><span class=\"c0\">División</span><span class=\"c2\">Bajas</span><span class=\"c2\">Fusiles</span><span class=\"c2\">Ametr.</span><span class=\"c2\">Cañones</span><span class=\"c2\">Carros</span></div>"_t;
+    for (bool ours : {true, false}) for (const Toll& t : T) if (t.ours == ours) {
+        h += put_in("<div class=\"tr\"><span class=\"c0\"><span class=\"dot\" style=\"background-color: {};\"/>{}</span><span class=\"c2\">{}</span>", hex(kSideColor[ours ? g_.player : other(g_.player)]), esc(tr(t.name)), number(t.men));
+        for (int k = 0; k < 4; ++k) { const double q = t.arms[std::size_t(k)] * kGoodInfo[kRifles + k].scale; h += put_in("<span class=\"c2\">{}</span>", q >= .5 ? number(q) : "–"); }
+        h += "</div>";
+    }
+    return h + "</div>";
+}
+void App::show_incident(int id) {
+    const Incident* p = incident(id); if (!p) return;
+    const Incident& i = *p; inset_ = id; string where, now, acts;
+    if (i.edge >= 0) {
+        const EdgeInfo& e = map().edges[std::size_t(i.edge)]; const Point a = map().zones[std::size_t(e.a)].pos, b = map().zones[std::size_t(e.b)].pos; const double km = std::hypot(a.x - b.x, a.y - b.y) * kKmPerUnit;
+        where = put_in("Semana {}. En el kilómetro {} de {}, entre {} y {}."_t, i.week, n0(std::max(1., km * i.at)), n0(km), zname(e.a), zname(e.b));
+        const double harm = g_.log.harm[std::size_t(i.edge)]; const bool ours = g_.owns(e.a, g_.player) && g_.owns(e.b, g_.player);
+        if (!i.repelled) {
+            now = put_in("<div class=\"row\"><span>Cabían antes del ataque</span><b>{} vagones</b></div><div class=\"row\"><span>Cabían después</span><b class=\"bad\">{} vagones</b></div><div class=\"row\"><span>Caben ahora</span><b>{} vagones</b></div>"_t, n0(i.before), n0(i.after), n0(g_.edge_capacity(i.edge)));
+            if (harm > .02 && ours && !g_.in_works(Job::kMend, i.edge)) acts = button(put_in("mend {}", i.edge), put_in("Reparar ({}, {})"_t, g_.log.rail[std::size_t(i.edge)] ? "1 acero"_t : "gratis"_t, weeks(g_.build_weeks(1))), "b main");
+            now += harm <= .02 ? "<p class=\"good\">Ya está reparada.</p>"_t : g_.in_works(Job::kMend, i.edge) ? "<p class=\"busy\">Reparación en marcha.</p>"_t : "<p class=\"soft\">Sin obra, las cuadrillas de la línea recuperan un 20 % cada semana.</p>"_t;
+        }
+    } else {
+        where = put_in("Semana {}, en {}."_t, i.week, zname(i.zone));
+        if (const Site* s = g_.site(i.site); s && !i.repelled) {
+            const double harm = s->broken ? 1 : s->harm;
+            now = put_in("<div class=\"row\"><span>{}</span><b class=\"{}\">{}</b></div>", kBuildingInfo[s->kind].name, harm > 0 ? "bad" : "good", s->broken ? "fuera de servicio"_t : harm > 0 ? put_in("rinde al {} %"_t, n0(100 - harm * 100)) : "funciona al completo"_t);
+            if (harm > 0 && g_.owns(s->zone, g_.player)) { if (g_.in_works(Job::kRepair, s->id)) now += "<p class=\"busy\">Reparación en marcha.</p>"_t; else acts = button(put_in("repair {}", s->id), put_in("Reparar ({}, {})"_t, g_.repair_steel(*s) ? put_in("{} acero"_t, g_.repair_steel(*s)) : "gratis"_t, weeks(g_.build_weeks(1))), "b main"); }
+        }
+    }
+    string h = put_in("<h2>{}</h2><p class=\"soft\">{}</p><div class=\"two\"><div class=\"grow\"><div class=\"insetbox\"><canvas id=\"inset\"/></div></div><div class=\"grow\">", incident_title(i), where), rows;
+    auto row = [&](char c, std::uint32_t color, const string& name, const string& v) { rows += put_in("<div class=\"row\"><span class=\"what\">{} {}</span><b>{}</b></div>", ic(c, color), name, v); };
+    if (i.planes) row('5', 0x44515c, i.ours ? "Aviones enviados"_t : "Aviones atacantes"_t, to_string(i.planes));
+    if (i.planes) row('O', 0x5a4a7a, "Aviones derribados"_t, to_string(i.downed));
+    for (const Loss& l : i.loss) if (l.good == kNoGood || l.qty * kGoodInfo[l.good].scale >= .5) switch (l.what) {
+        case Loss::kEngines: row('N', 0x24513f, "Locomotoras destruidas"_t, n0(l.qty)); break;
+        case Loss::kTrucks: row('3', 0x24513f, "Camiones destruidos"_t, n0(l.qty)); break;
+        case Loss::kTrack: row('r', 0x5b4b3c, g_.log.rail[std::size_t(std::max(0, i.edge))] ? "Vía levantada"_t : "Calzada destrozada"_t, put_in("{} m", n0(l.qty))); break;
+        case Loss::kCargo: row(good_icon(l.good), kGoodInfo[l.good].color, "Carga perdida: "_t + lower(kGoodInfo[l.good].name), amount(l.good, l.qty)); break;
+        case Loss::kStore: row(good_icon(l.good), kGoodInfo[l.good].color, "Quemado en el almacén: "_t + lower(kGoodInfo[l.good].name), amount(l.good, l.qty)); break;
+        case Loss::kDead: row('4', 0x44515c, "Muertos"_t, n0(l.qty)); break;
+        case Loss::kHurt: row('K', 0xb23a55, "Heridos"_t, n0(l.qty)); break;
+        default: break;
+    }
+    if (i.repelled) h += "<p class=\"good\">La defensa antiaérea lo rechazó. No hubo daños.</p>"_t;
+    if (i.kind == Kind::kBattle) h += put_in("<p>{} un {} % de ganar.</p>"_t, i.ours ? "Tenías"_t : "El enemigo tenía"_t, n0(i.chance * 100));
+    if (!rows.empty()) h += "<h3>Qué pasó</h3>"_t + rows;
+    if (!now.empty()) h += "<h3>Cómo queda</h3>"_t + now;
+    h += "</div></div>" + (i.toll.empty() ? "" : "<h3>Bajas por división</h3>"_t + rml_toll(i.toll));
+    open_dialog(h + "<div class=\"actions\">" + acts + button(put_in("spot {}", id), "Ver en el mapa"_t) + (report_ ? button("weekly", "Volver al parte"_t) : string()) + button("close", "Cerrar"_t) + "</div>", true); redraw("inset");
+}
+string App::rml_reports() const {
+    string h = "<div class=\"title\"><h1>Partes</h1><p>Todo lo que ha pasado, dónde y lo que costó. Pulsa uno para ver el informe completo.</p></div>"_t; int week = -1;
+    if (g_.incidents.empty()) h += "<p>Todavía no hay nada que contar.</p>"_t;
+    for (auto i = g_.incidents.rbegin(); i != g_.incidents.rend(); ++i) {
+        if (i->week != week) { h += (week < 0 ? "" : "</div>") + put_in("<h2>Semana {} <small>{}</small></h2><div class=\"table\">"_t, i->week, date(i->week)); week = i->week; }
+        const bool good = i->repelled || i->kind == Kind::kStrike || (i->kind == Kind::kBattle && i->won == i->ours);
+        h += put_in("<div class=\"tr\" a=\"incident {}\"><span class=\"c0\"><span class=\"dot {}\"/>{}</span><span class=\"c0 soft\">{}</span></div>", i->id, good ? "good" : "bad", esc(incident_title(*i)), esc(incident_brief(*i)));
+    }
+    return h + (week < 0 ? "" : "</div>");
+}
 string App::rml_help() const {
     string h = put_in("<div class=\"title\"><h1>Cómo se juega</h1><p>{}</p></div>"_t, g_.player == kRepublic ? "Conserva Madrid 26 semanas y pierde el menor terreno posible."_t : "Toma Madrid en 26 semanas o domina las zonas que lo rodean."_t); int i = 0;
     for (auto [t, p] : {std::pair{"Saca y fabrica"_t, "Hierro para acero. Acero y químicos para munición. Grano para víveres. Acero para armas."_t}, {"Muévelo"_t, "Todo viaja solo por la mejor ruta, pero cada vía tiene un tope. Si una se pone roja, amplíala o tiende otra. Por carretera caben 5 vagones."_t},
@@ -437,7 +540,7 @@ string App::rml_help() const {
     h += "<h2>Lo que más efecto tiene</h2><div class=\"table narrow\">"_t;
     for (auto [a, b] : {std::pair{"División sin munición"_t, "Rinde al 45 %"_t}, {"Locomotoras"_t, "Cada una mueve 25 vagones un tramo de vía por semana. Queman carbón"_t}, {"Bombardeos"_t, "Dejan un edificio fuera de servicio hasta que lo reparas"_t}, {"Sin víveres"_t, "Pierde 12 de moral por semana y no recibe reemplazos"_t}, {"Cada nivel de trinchera"_t, "+14 % para el defensor"_t}, {"Madrid"_t, "Doble de defensa y tres líneas que romper una a una"_t}, {"Zona perdida"_t, "Pierdes lo almacenado y sus edificios quedan dañados"_t}, {"Zona conquistada"_t, "Algo de munición y víveres, y puedes construir en ella"_t}}) h += put_in("<div class=\"tr\"><span class=\"c1\"><b>{}</b></span><span class=\"c0\">{}</span></div>", a, b);
     h += "</div><h2>Teclas</h2><div class=\"table narrow\">"_t;
-    for (auto [a, b] : {std::pair{"1–6"_t, "Cambiar de pantalla"_t}, {"Tabulador"_t, "Cambiar entre Suministro y Tropas"_t}, {"Intro"_t, "Terminar la semana o cerrar un aviso"_t}, {"Esc"_t, "Cancelar o cerrar"_t}, {"+ −"_t, "Acercar y alejar el mapa"_t}, {"F11", "Pantalla completa"_t}}) h += put_in("<div class=\"tr\"><span class=\"c1\"><b>{}</b></span><span class=\"c0\">{}</span></div>", a, b);
+    for (auto [a, b] : {std::pair{"1–7"_t, "Cambiar de pantalla"_t}, {"Tabulador"_t, "Cambiar entre Suministro y Tropas"_t}, {"Intro"_t, "Terminar la semana o cerrar un aviso"_t}, {"Esc"_t, "Cancelar o cerrar"_t}, {"+ −"_t, "Acercar y alejar el mapa"_t}, {"F11", "Pantalla completa"_t}}) h += put_in("<div class=\"tr\"><span class=\"c1\"><b>{}</b></span><span class=\"c0\">{}</span></div>", a, b);
     return h + "</div><p class=\"soft\">Las cifras, las divisiones y dónde hay fábricas o minas están simplificadas y no son datos históricos.</p>"_t + button("menu", "Volver al inicio"_t);
 }
 
@@ -469,7 +572,13 @@ void App::show_report() {
     for (int g = 0; g < kGoods; ++g) if (g_.last.missing[g].qty > 2) miss += (miss.empty() ? "" : ", ") + lower(kGoodInfo[g].name) + " " + amount(Good(g), g_.last.missing[g].qty);
     if (!miss.empty()) h += put_in("<p class=\"alert\">No llegó todo: {}.</p>"_t, miss);
     if (g_.battles.empty()) h += "<h3>Frente</h3><p>El enemigo no ha atacado.</p>"_t;
-    for (const Battle& b : g_.battles) h += rml_battle(b, false);
+    std::vector<int> fights; string raids;                 // reports of this week, to open them from here
+    for (const Incident& i : g_.incidents) if (i.week == g_.week - 1) {
+        if (i.kind == Kind::kBattle) { if (!i.ours) fights.push_back(i.id); continue; }
+        if (i.kind != Kind::kStrike) raids += put_in("<div class=\"battle {}\"><h3>{}</h3><p>{}</p>{}{}</div>", i.repelled ? "good" : "bad", esc(incident_title(i)), esc(incident_brief(i)), link(put_in("incident {}", i.id), "Ver el informe"_t), link(put_in("spot {}", i.id), "Ver en el mapa"_t));
+    }
+    for (std::size_t j = 0; j < g_.battles.size(); ++j) { h += rml_battle(g_.battles[j], false); if (fights.size() == g_.battles.size()) h += link(put_in("incident {}", fights[j]), "Bajas por división"_t); }
+    if (!raids.empty()) h += "<h3>Ataques y averías</h3>"_t + raids;
     if (!g_.news.empty()) { h += "<h3>Novedades</h3>"_t; for (const string& n : g_.news) h += put_in("<div class=\"news\">{}</div>", esc(n)); }
     open_dialog(h + "<div class=\"actions\">" + button("close", "Seguir"_t, "b main") + "</div>", true);
 }

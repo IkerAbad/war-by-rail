@@ -24,6 +24,11 @@ void App::draw(CanvasElement& e, Canvas& c, Rml::Vector2f size) {
     if (!playing_) return;
     if (id == "map") draw_map(c, size);
     if (id == "links") draw_links(c, e);
+    if (const Incident* i = incident(inset_); id == "inset" && i) {   // the same map, looking closely at one spot
+        const Camera keep = cam_; const Point p = spot(*i); cam_.k = 1.15f * ctx_->GetDensityIndependentPixelRatio(); cam_.x = size.x / 2 - p.x * cam_.k; cam_.y = size.y / 2 - p.y * cam_.k;
+        const Layer was = layer_; layer_ = i->kind == Kind::kBattle || i->kind == Kind::kStrike ? Layer::kTroops : Layer::kSupply; cam_ready_ = true;
+        draw_map(c, size); cam_ = keep; layer_ = was;
+    }
 }
 
 void App::draw_map(Canvas& c, Rml::Vector2f size) {
@@ -108,6 +113,15 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
             c.line(a, b, w + 3.5f * u, {0xf7f2df, .92f}); c.line(a, b, w, {col, alive ? 1 : .5f}); c.dashes(a, b, std::max(1.4f, w - 5 * u), 6 * u, 6 * u, {0xf7f2df});
         } else if (supply && f_.t.used[e] > .5) c.dashes(a, b, 3 * u, 4 * u, 5 * u, {stuck ? kRed : 0x7a5a3cu});
     }
+    // lines cut by bombs: the hole is where the bombs fell
+    for (std::size_t e = 0; e < M.edges.size(); ++e) if (g_.log.harm[e] > .02) {
+        float at = .5f; for (const Incident& i : g_.incidents) if (i.edge == int(e) && !i.repelled) at = float(i.at);
+        const Vec a = S(M.zones[M.edges[e].a].pos), b = S(M.zones[M.edges[e].b].pos), d = b - a; const float l = std::max(1.f, std::hypot(d.x, d.y)), half = (9 + 16 * float(g_.log.harm[e])) * u / l;
+        const Vec p = a + d * std::max(.02f, at - half), q = a + d * std::min(.98f, at + half), n{-d.y / l, d.x / l};
+        c.line(p, q, 16 * u, {0xa39a78}); c.line(p, q, 10 * u, {0x5b4b3c});
+        for (Vec x : {p, q}) c.line(x + n * (9 * u), x - n * (9 * u), 4 * u, {kRed});
+        Dice r(std::string("hole") + std::to_string(e)); for (int j = 0; j < 7; ++j) { const Vec h = p + (q - p) * r() + n * ((r() - .5f) * 26 * u); c.circle(h, (2.5f + r() * 3.5f) * u, {0x3c3129}); c.circle(h + Vec{-1.f * u, -1.f * u}, 1.6f * u, {0x8b7a60}); }
+    }
     // the front line and the selection
     for (const EdgeInfo& e : M.edges) if (g_.zones[e.a].owner != g_.zones[e.b].owner) { const auto p = line(e.border); c.line(p, 7.5f * u, {kInk}); }
     for (const EdgeInfo& e : M.edges) if (g_.zones[e.a].owner != g_.zones[e.b].owner) { const auto p = line(e.border); c.line(p, 2.8f * u, {0xffd24a}); }
@@ -131,16 +145,18 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
                 }
             } else if (!here.empty()) { c.circle({p.x, p.y - 10 * u}, 14 * u, {0x28384a}); c.text("?", {p.x, p.y - 4.5f * u}, 17 * u, 700, {0xffffff}); }
         } else {
-            struct Tile { char icon; std::uint32_t color; int level; bool ghost; };
+            struct Tile { char icon; std::uint32_t color; int level; bool ghost; float harm = 0; };
             std::vector<Tile> t;
-            for (const Site& s : g_.log.sites) if (s.zone == z) t.push_back({site_icon(s.kind), s.broken ? 0x8b8b85 : site_color(s.kind, s.product), s.level, false});
+            for (const Site& s : g_.log.sites) if (s.zone == z) t.push_back({site_icon(s.kind), s.broken ? 0x8b8b85 : site_color(s.kind, s.product), s.level, false, s.broken ? 1.f : float(s.harm)});
             for (const Work& w : g_.log.works) if (w.job == Job::kBuild && w.zone == z) t.push_back({site_icon(w.kind), 0xffffff, 1, true});
             const std::size_t row = t.size() > 4 ? (t.size() + 1) / 2 : t.size();
             for (std::size_t j = 0; j < t.size(); ++j) {
                 const std::size_t line_no = j / row, in_row = line_no ? t.size() - row : row;
                 const float x = p.x + (-float(in_row) * 15.5f + float(j % row) * 31 + 15.5f) * u, y = p.y + (-(t.size() > row ? 31.f : 14.f) + float(line_no) * 31) * u;
                 c.box(x - 15.5f * u, y - 15.5f * u, 31 * u, 31 * u, 8 * u, {t[j].ghost ? 0x8a5a1cu : 0xfffbeeu}); c.box(x - 13.5f * u, y - 13.5f * u, 27 * u, 27 * u, 6.5f * u, {t[j].color});
+                if (t[j].harm > 0) { const float h = 27 * u * t[j].harm; c.box(x - 13.5f * u, y + 13.5f * u - h, 27 * u, h, 3 * u, {0x2a1512, .62f}); }
                 c.icon(t[j].icon, {x, y}, 19 * u, {t[j].ghost ? 0x8a5a1cu : 0xffffffu});
+                if (t[j].harm > 0) c.frame(x - 15.5f * u, y - 15.5f * u, 31 * u, 31 * u, 8 * u, 2.6f * u, {kRed});
             }
             c.layer();
             for (std::size_t j = 0; j < t.size(); ++j) if (t[j].level > 1) {
@@ -182,7 +198,33 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
             c.text(t, {best.x, best.y + 5 * u}, 14.5f * u, 700, {0xffffff});
         }
     }
+    // where something happened lately
+    if (tool_ < 0) {
+        c.layer();
+        for (const Incident& i : g_.incidents) if (marked_on_map(i)) {
+            const Vec p = S(spot(i)); const float r = (i.week == g_.week - 1 || i.week == g_.week ? 13.f : 9.f) * u; const bool fight = i.kind == Kind::kBattle;
+            if (!i.repelled && !fight) { c.circle(p + Vec{7 * u, -15 * u}, 9 * u, {0x3a3a3a, .28f}); c.circle(p + Vec{13 * u, -26 * u}, 11 * u, {0x3a3a3a, .2f}); c.circle(p + Vec{21 * u, -39 * u}, 13 * u, {0x3a3a3a, .13f}); }
+            c.circle(p, r + 2.5f * u, {kPaper}); c.circle(p, r, {i.repelled ? 0x5a4a7au : fight ? kInk : i.ours ? 0x24513fu : kRed});
+            c.icon(i.repelled ? 'O' : fight ? '2' : '1', p, r * 1.35f, {0xffffff});
+        }
+    }
     draw_trains(c);
+}
+
+const Incident* App::incident(int id) const { for (const Incident& i : g_.incidents) if (i.id == id) return &i; return nullptr; }
+bool App::marked_on_map(const Incident& i) const { return i.week >= g_.week - 2 && (i.kind != Kind::kBattle || layer_ == Layer::kTroops); }
+Point App::spot(const Incident& i) const {
+    const MapInfo& M = map();
+    if (i.edge >= 0) { const Point a = M.zones[std::size_t(M.edges[std::size_t(i.edge)].a)].pos, b = M.zones[std::size_t(M.edges[std::size_t(i.edge)].b)].pos; return {a.x + (b.x - a.x) * float(i.at), a.y + (b.y - a.y) * float(i.at)}; }
+    const Point p = M.zones[std::size_t(i.zone)].pos;
+    if (i.kind == Kind::kBattle) return {p.x + 46, p.y - 30};
+    const float t = 3.35f + float(i.side) * 2.7f;          // around the buildings, never over the name
+    return {p.x + std::cos(t) * 66, p.y - 12 + std::sin(t) * 44};
+}
+int App::incident_at(Vec s) const {
+    const float r = 17 * ctx_->GetDensityIndependentPixelRatio(); int best = 0;
+    for (const Incident& i : g_.incidents) if (marked_on_map(i)) { const Point p = spot(i); if (std::hypot(p.x * cam_.k + cam_.x - s.x, p.y * cam_.k + cam_.y - s.y) < r) best = i.id; }
+    return best;
 }
 
 // The goods that moved this week: a locomotive and wagons with the colour of what they carry.

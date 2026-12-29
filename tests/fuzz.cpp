@@ -45,7 +45,7 @@ static void invariants(const Game& g) {
     CHECK(g.home.fed >= 0 && g.home.fed <= 1); CHECK(g.home.orders.size() <= 8);
 }
 static void after_week(const Game& g) {
-    for (std::size_t e = 0; e < g.last.used.size(); ++e) CHECK(g.last.used[e] <= g.edge_capacity(int(e)) + 1e-6);
+    for (std::size_t e = 0; e < g.last.used.size(); ++e) CHECK(g.last.used[e] <= g.edge_capacity(int(e)) / std::max(.05, 1 - g.log.harm[e]) + 1e-6);  // a raid may have cut it afterwards
     CHECK(g.last.work <= g.last.work_max + 1e-6);
     std::map<int, int> served;
     for (auto [unit, depot] : g.last.depot_of) if (depot > 0) ++served[depot];
@@ -70,7 +70,7 @@ static void order(Game& g) {
     const Side p = g.player;
     const int z = pick(kZones), z2 = pick(kZones), wrong = pick(2) ? -pick(5) : g.log.last_id + 1 + pick(100);
     const int some_site = g.log.sites.empty() ? 0 : g.log.sites[pick(int(g.log.sites.size()))].id;
-    switch (pick(23)) {
+    switch (pick(24)) {
         case 0: {                                                   // move: legal or not
             if (g.units.empty() || g.over) break;
             const int i = pick(int(g.units.size()));
@@ -154,6 +154,12 @@ static void order(Game& g) {
             const Good good = Good(pick(kGoods + 4) - 2); const int lots = pick(6) - 2;
             if (g.over || good < kIron || good > kGrain || lots < 0 || lots > 2) refused(g, "set_export", [&] { g.set_export(good, lots); return false; });
             else g.set_export(good, lots);
+            break;
+        }
+        case 23: {
+            const int e = pick(int(map().edges.size()) + 2) - 1; if (!g.mend(e)) refused(g, "mend", [&] { return g.mend(e) != nullptr; });
+            const int share = pick(5) - 1; if (g.over || share < 0 || share > 2) refused(g, "truck share", [&] { return g.set_truck_share(share); }); else CHECK(g.set_truck_share(share));
+            if (pick(6) == 0) g.repair_all();
             break;
         }
         case 16: {

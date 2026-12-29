@@ -45,24 +45,67 @@ void Game::home_front() {
     for (Site& s : log.sites) if (works_here(s) && factory(s)) F.push_back(&s);
     const bool strike = home.support < 30 && random() < (30 - home.support) / 30 + .2, worn = home.law[kHours] == 2 && random() < .3;
     if (!F.empty() && (strike || worn)) {
-        Site* s = F[std::size_t(random() * double(F.size()))]; s->broken = true;
-        news.push_back((strike ? "Disturbios por el descontento: "_t : "Una avería por tanto turno: "_t) + site_name(*s) + " deja de funcionar."_t);
+        Site* s = F[std::size_t(random() * double(F.size()))]; Incident& i = record(strike ? Kind::kRiot : Kind::kBreakdown, s->zone);
+        i.site = s->id; i.building = s->kind; i.side = random(); i.before = capacity(*s); i.harm = 1; s->broken = true; s->harm = 0;
     }
     if (home.support <= 5) over = Verdict{other(player), "La retaguardia se ha levantado contra la guerra: sin fábricas ni trenes, el frente se deshace."_t};
 }
 
-// The enemy's aircraft; an anti-aircraft battery covers its zone and the ones around it.
+// --- incidents -----------------------------------------------------------------
+Incident& Game::record(Kind k, int zone, int edge) {
+    if (incidents.size() >= 60) incidents.erase(incidents.begin());
+    Incident i; i.id = ++log.last_id; i.week = week; i.kind = k; i.zone = zone; i.edge = edge;
+    incidents.push_back(std::move(i));
+    return incidents.back();
+}
+void Game::record_battle(const Battle& b) {
+    Incident& i = record(Kind::kBattle, b.zone);
+    i.ours = b.side == player; i.won = b.won; i.chance = b.chance; i.line = b.line; i.toll = b.toll;
+}
+
+// The enemy's bombers look for lines with traffic and for buildings. Each raid leaves an incident
+// with the exact spot. An anti-aircraft battery covers its zone and the ones around it.
 void Game::raids() {
-    if (week < 3 || random() >= kRaid[difficulty]) return;
-    std::vector<Site*> T;
-    for (Site& s : log.sites) if (works_here(s) && s.kind != kArrivals && s.kind != kFlak) for (int i = 0; i < s.level; ++i) T.push_back(&s);
+    home.raiders += .5; log.trucks *= .985;                // wear on the roads
+    for (double& h : log.harm) h = std::max(0., h - .2);   // the line gangs do what they can by themselves
+    if (week < 2 || random() >= kRaid[difficulty] * std::clamp(home.raiders / 10, .2, 1.6)) return;
+    struct Target { Site* site; int edge; double weight; }; std::vector<Target> T; double sum = 0;
+    for (Site& s : log.sites) if (works_here(s) && s.kind != kArrivals && s.kind != kFlak) T.push_back({&s, -1, double(s.level) * 1.4});
+    for (std::size_t e = 0; e < last.used.size(); ++e) if (const EdgeInfo& i = map().edges[e]; last.used[e] > 2 && owns(i.a, player) && owns(i.b, player)) T.push_back({nullptr, int(e), std::sqrt(last.used[e])});
+    for (const Target& t : T) sum += t.weight;
     if (T.empty()) return;
-    Site& s = *T[std::size_t(random() * double(T.size()))];
-    const std::string where(map().zones[s.zone].name);
-    const bool covered = std::any_of(log.sites.begin(), log.sites.end(), [&](const Site& f) { return f.kind == kFlak && works_here(f) && (f.zone == s.zone || map().edge(f.zone, s.zone) >= 0); });
-    if (covered && random() < .75) { news.push_back("La defensa antiaérea rechaza un bombardeo sobre "_t + where + "."); return; }
-    if (log.engines > 4 && random() < .25) { log.engines -= 1; news.push_back("Bombardeo sobre "_t + where + ": perdemos una locomotora."_t); return; }
-    s.broken = true; news.push_back("Bombardeo sobre "_t + where + ": " + std::string(kBuildingInfo[s.kind].name) + " fuera de servicio."_t);
+    double x = random() * sum; const Target* t = &T.back(); for (const Target& c : T) if ((x -= c.weight) <= 0) { t = &c; break; }
+
+    const int za = t->site ? t->site->zone : map().edges[std::size_t(t->edge)].a, zb = t->site ? za : map().edges[std::size_t(t->edge)].b;
+    const bool covered = std::any_of(log.sites.begin(), log.sites.end(), [&](const Site& f) { return f.kind == kFlak && works_here(f) && (f.zone == za || f.zone == zb || map().edge(f.zone, za) >= 0 || map().edge(f.zone, zb) >= 0); });
+    Incident& I = record(t->site ? Kind::kRaidSite : Kind::kRaidLine, za, t->edge);
+    I.planes = std::max(2, int(home.raiders * (.35 + random() * .4))); I.at = .28 + random() * .44; I.side = random();
+    if (t->site) I.site = t->site->id, I.building = t->site->kind;
+    if (covered) { I.repelled = random() < .7; I.downed = std::min(I.planes, int(random() * (I.repelled ? 4 : 2.5))); home.raiders = std::max(2., home.raiders - I.downed); }
+    if (I.repelled) return;
+    I.harm = std::clamp((.25 + random() * .45) * (I.planes / 5.), .2, 1.);
+    auto lose = [&](Loss::What w, double q, Good g = kNoGood) { if (q > 0) I.loss.push_back({w, q, g}); };
+    if (t->site) {
+        Site& s = *t->site; I.before = capacity(s);
+        s.harm = std::min(1., s.harm + I.harm); if (s.harm > .85) s.broken = true, s.harm = 0;
+        I.after = s.broken ? 0 : capacity(s);
+        Good g = kNoGood; for (int k = 0; k < kGoods; ++k) if (is_bulk(Good(k)) && stock(s.zone, Good(k)) > (g == kNoGood ? 1 : stock(s.zone, g))) g = Good(k);
+        if (g != kNoGood) lose(Loss::kStore, total(take(s.zone, g, std::min(8., stock(s.zone, g) * I.harm * .3))), g);
+    } else {
+        const std::size_t e = std::size_t(t->edge); I.before = edge_capacity(t->edge); log.harm[e] = std::max(log.harm[e], std::min(.9, I.harm)); I.after = edge_capacity(t->edge);
+        lose(Loss::kTrack, std::floor(20 + I.harm * 260));
+        // one of the week's convoys was passing by
+        std::vector<const Shipment*> S;
+        for (const Shipment& s : last.sent) for (std::size_t i = 1; i < s.path.size(); ++i) if (map().edge(s.path[i - 1], s.path[i]) == t->edge) S.push_back(&s);
+        if (!S.empty() && random() < .75) {
+            const Shipment& s = *S[std::size_t(random() * double(S.size()))];
+            lose(Loss::kCargo, total(take(s.path.front(), s.good, std::min({s.qty, 1 + I.harm * 9, stock(s.path.front(), s.good)}))), s.good);
+            if (log.rail[e]) { if (random() < I.harm && log.engines >= 2) log.engines -= 1, lose(Loss::kEngines, 1); }
+            else { const double n = std::min(log.trucks, std::floor(4 + I.harm * random() * 18)); log.trucks -= n; lose(Loss::kTrucks, n); }
+        }
+    }
+    const double dead = std::floor(random() * (4 + I.harm * 26)); lose(Loss::kDead, dead); lose(Loss::kHurt, std::floor(dead * (1.2 + random() * 2)));
+    home.mood -= dead * .06;
 }
 
 // --- trade -------------------------------------------------------------------
@@ -86,7 +129,7 @@ void Game::trade() {
         if (p.left > 0 || !gate) continue;
         p.left = -1; const MarketItem& m = kMarket[std::size_t(p.item)];
         if (random() < (p.border ? .05 : .2)) { news.push_back("Se pierde por el camino una compra: "_t + std::string(m.name) + "."); continue; }
-        if (m.good == kNoGood) log.engines += m.qty; else put(gate->zone, m.good, m.qty, gate->id);
+        if (p.item == kEngineItem) log.engines += m.qty; else if (p.item == kTruckItem) log.trucks += m.qty; else put(gate->zone, m.good, m.qty, gate->id);
         news.push_back("Llega una compra del extranjero: "_t + std::string(m.name) + ".");
     }
     std::erase_if(home.orders, [](const Purchase& p) { return p.left < 0; });
@@ -126,7 +169,11 @@ bool Game::bomb(int z) {
     if (over || z < 0 || z >= kZones || owns(z, player) || home.funds < 12 || home.struck == week) return false;
     home.funds -= 12; home.struck = week;
     zones[z].trench = std::max(0., zones[z].trench - 1);
-    for (int i : units_in(z)) { Unit& u = units[i]; u.morale = std::max(5., u.morale - 14); u.men = std::max(std::min(u.men, 10.), u.men - 4 - random() * 5); }
+    Incident& I = record(Kind::kStrike, z); I.ours = true; I.side = random(); I.planes = 5 + int(random() * 5); I.downed = int(random() * 2.2); I.harm = 1;
+    for (int i : units_in(z)) {
+        Unit& u = units[i]; const double was = u.men; u.morale = std::max(5., u.morale - 14); u.men = std::max(std::min(u.men, 10.), u.men - 4 - random() * 5);
+        I.toll.push_back({u.name, false, stats(u.mix).men * (was - u.men) / 100});
+    }
     return true;
 }
 

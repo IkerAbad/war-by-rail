@@ -90,7 +90,7 @@ void App::refresh() {
         doc_->GetElementById("lsupply")->SetClass("on", layer_ == Layer::kSupply); doc_->GetElementById("ltroops")->SetClass("on", layer_ == Layer::kTroops);
         redraw("map");
     } else {
-        set("pagebox", view_ == View::kChain ? rml_chain() : view_ == View::kDivisions ? rml_divisions() : view_ == View::kHome ? rml_home() : view_ == View::kResearch ? rml_research() : rml_help());
+        set("pagebox", view_ == View::kChain ? rml_chain() : view_ == View::kDivisions ? rml_divisions() : view_ == View::kHome ? rml_home() : view_ == View::kResearch ? rml_research() : view_ == View::kReports ? rml_reports() : rml_help());
         redraw("links");
     }
 }
@@ -197,7 +197,7 @@ void App::act(const std::string& v, const std::string& a) {
     if (!trains_.empty()) return;                          // only the animation is running
     if (v == "menu") { close_dialog(); return leave(); }
     if (v == "view") {
-        view_ = a == "map" ? View::kMap : a == "chain" ? View::kChain : a == "divisions" ? View::kDivisions : a == "home" ? View::kHome : a == "research" ? View::kResearch : View::kHelp; tool_ = from_ = -1;
+        view_ = a == "map" ? View::kMap : a == "chain" ? View::kChain : a == "divisions" ? View::kDivisions : a == "home" ? View::kHome : a == "research" ? View::kResearch : a == "reports" ? View::kReports : View::kHelp; tool_ = from_ = -1;
         if (view_ == View::kChain) g_.tutorial |= 1;
         doc_->GetElementById("pagebox")->SetScrollTop(0);
         if (view_ == View::kDivisions) {
@@ -211,13 +211,24 @@ void App::act(const std::string& v, const std::string& a) {
     if (v == "go" || v == "gotroops") { if (n < 0 || n >= kZones) return; close_dialog(); view_ = View::kMap; if (v == "gotroops") layer_ = Layer::kTroops; tool_ = from_ = -1; select_zone(n); const auto s = map_size(); const Point p = map().zones[n].pos; const Vec at{p.x * cam_.k + cam_.x, p.y * cam_.k + cam_.y}; if (s.x > 0 && (at.x < 60 || at.y < 60 || at.x > s.x - 60 || at.y > s.y - 170)) { cam_.x += s.x / 2 - at.x; cam_.y += s.y * .4f - at.y; clamp_camera(); } return refresh(); }
     if (v == "edge") { if (n < 0 || n >= int(map().edges.size())) return; view_ = View::kMap; layer_ = Layer::kSupply; zone_ = tool_ = -1; edge_ = n; return refresh(); }
     if (v == "unit") return show_unit(n);
+    if (v == "incident") return show_incident(n);
+    if (v == "weekly") return show_report();
+    if (v == "spot") {
+        report_ = false;
+        const Incident* i = incident(n); if (!i) return;
+        close_dialog(); view_ = View::kMap; layer_ = i->kind == Kind::kBattle || i->kind == Kind::kStrike ? Layer::kTroops : Layer::kSupply; tool_ = from_ = zone_ = edge_ = -1; marked_.clear();
+        refresh(); ctx_->Update(); const auto s = map_size(); const Point p = spot(*i); cam_.k = std::max(cam_.k, 1.1f * ctx_->GetDensityIndependentPixelRatio()); cam_.x = s.x / 2 - p.x * cam_.k; cam_.y = s.y * .42f - p.y * cam_.k; clamp_camera(); return redraw("map");
+    }
     if (v == "hidesteps") { g_.tutorial |= 256; return refresh(); }
     if (g_.over) return;
     // orders
     if (v == "tool") { view_ = View::kMap; layer_ = Layer::kSupply; tool_ = n == tool_ ? -1 : n == kRailTool || (n >= 0 && n < kBuildings) ? n : -1; from_ = -1; return refresh(); }
     if (v == "zone") return click_zone(n);
     if (v == "upgrade") return done(g_.upgrade(n));
-    if (v == "repair") return done(g_.repair(n));
+    if (v == "repair") { const Work* w = g_.repair(n); if (dialog_open()) close_dialog(); return done(w); }
+    if (v == "mend") { const Work* w = g_.mend(n); if (dialog_open()) close_dialog(); return done(w); }
+    if (v == "repairall") { const int k = g_.repair_all(); toast(k ? put_in("Reparaciones encargadas: {}."_t, k) : "Todo lo dañado ya está en obras."_t); autosave(); return refresh(); }
+    if (v == "trucks") { g_.set_truck_share(n); autosave(); return refresh(); }
     if (v == "rail") { if (n < 0 || n >= int(map().edges.size())) return; return done(g_.lay_rail(map().edges[n].a, map().edges[n].b)); }
     if (v == "cancel") { g_.cancel_work(n); autosave(); return refresh(); }
     if (v == "product") { if (const int p = second_int(a); p < 0) g_.set_automatic(n); else g_.set_product(n, Good(p)); autosave(); return refresh(); }
@@ -247,7 +258,7 @@ void App::act(const std::string& v, const std::string& a) {
         if (A.empty()) return;
         const Battle b = g_.attack(A, target_, keep_front_, plan_); if (b.attackers.empty()) return close_dialog(); zone_ = target_; marked_.clear(); autosave(); refresh();
         if (g_.over) return show_end();
-        std::string h = rml_battle(b, true) + "<h3>Lo que contó</h3>"_t;
+        std::string h = rml_battle(b, true) + rml_toll(b.toll) + "<h3>Lo que contó</h3>"_t;
         for (const Factor& f : b.factors) h += put_in("<div class=\"factor {}\"><b>{}</b><span>{}</span></div>", f.good ? "good" : "bad", f.good ? "+" : "−", esc(f.text));
         return open_dialog(h + "<div class=\"actions\"><button class=\"b main\" a=\"close\">Seguir</button></div>"_t);
     }
@@ -283,8 +294,8 @@ void App::key(Rml::Input::KeyIdentifier k) {
     if (k == KI_ESCAPE) { if (dialog_open()) queue("close"); else if (tool_ >= 0) queue("tool -1"); else if (view_ != View::kMap) queue("view map"); else if (zone_ >= 0 || edge_ >= 0) { select_zone(-1); refresh(); } return; }
     if (k == KI_RETURN) return queue(dialog_open() ? "close" : "endweek");
     if (dialog_open()) return;
-    static constexpr const char* views[] = {"map", "chain", "divisions", "home", "research", "help"};
-    if (k >= KI_1 && k <= KI_6) return queue(std::string("view ") + views[k - KI_1]);
+    static constexpr const char* views[] = {"map", "chain", "divisions", "home", "research", "reports", "help"};
+    if (k >= KI_1 && k <= KI_7) return queue(std::string("view ") + views[k - KI_1]);
     if (k == KI_TAB && view_ == View::kMap) return queue(layer_ == Layer::kSupply ? "layer 1" : "layer 0");
     if (k == KI_ADD || k == KI_OEM_PLUS) queue("zoom 1");
     if (k == KI_SUBTRACT || k == KI_OEM_MINUS) queue("zoom -1");
@@ -323,6 +334,7 @@ void App::on_event(Rml::Event& e) {
         const bool click = dragging_ && !moved_; dragging_ = false;
         if (!trains_.empty()) return queue("endweek");     // a click skips the animation
         if (!click) return;
+        if (const int i = tool_ < 0 ? incident_at(q) : 0) return queue(put_in("incident {}", i));
         if (const int s = layer_ == Layer::kSupply && tool_ < 0 ? edge_at(q) : -1; s >= 0) return queue(put_in("edge {}", s));
         const int z = zone_at(q);
         if (z >= 0) { if (g_.over) { select_zone(z); refresh(); } else queue(put_in("zone {}", z)); }

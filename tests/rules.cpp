@@ -377,7 +377,7 @@ static void pausing_frees_workers() {
 }
 
 static void purchases_cost_take_time_and_may_be_lost() {
-    const int tar = Z("tar"), loco = int(kMarket.size()) - 1;
+    const int tar = Z("tar"), loco = kEngineItem;
     CHECK(kMarket[0].good == kRifles && kMarket[loco].good == kNoGood);
     for (bool border : {false, true}) {
         int came = 0, lost = 0;
@@ -463,7 +463,7 @@ static void flak_stops_most_bombs() {
         if (flak) push_site(g, kFlak, Z("val"));                   // next to Alcalá, not in it
         CHECK(map().edge(Z("val"), Z("alc")) >= 0);
         g.end_week();
-        for (const Site& s : g.log.sites) if (s.kind == kFarm) hits[flak] += s.broken;
+        for (const Site& s : g.log.sites) if (s.kind == kFarm) hits[flak] += s.broken || s.harm > 0;
     }
     CHECK(hits[0] > 100); CHECK(hits[1] > 0); CHECK(hits[1] * 2 < hits[0]);
 }
@@ -586,6 +586,44 @@ static void reviewed_defects() {
     }
 }
 
+static void incidents_say_what_was_lost() {
+    int lines = 0, roads = 0, cargo = 0;
+    for (std::uint32_t seed = 1; seed <= 250; ++seed) {
+        Game g(seed % 2 ? kRepublic : kNational, 2, seed); g.week = 5; g.home.raiders = 14; g.home.seen = ~0u;
+        const double engines = g.log.engines, trucks = g.log.trucks; g.end_week();
+        for (const Incident& i : g.incidents) {
+            CHECK(i.week == 5 && i.at >= 0 && i.at <= 1);
+            if (i.repelled) { CHECK(i.loss.empty()); continue; }
+            double lost_engines = 0, lost_trucks = 0;
+            for (const Loss& l : i.loss) { CHECK(l.qty > 0); if (l.what == Loss::kEngines) lost_engines += l.qty; if (l.what == Loss::kTrucks) lost_trucks += l.qty; cargo += l.what == Loss::kCargo; }
+            CHECK(g.log.engines <= engines - lost_engines + 1e-9); CHECK(g.log.trucks <= trucks * .985 - lost_trucks + 1e-6);
+            if (i.kind == Kind::kRaidLine) {
+                (g.log.rail[i.edge] ? lines : roads)++; CHECK(i.after < i.before); CHECK(std::abs(g.edge_capacity(i.edge) - i.after) < 1e-9);
+                const double was = g.log.harm[i.edge]; const EdgeInfo& e = map().edges[i.edge];
+                set_stock(g, e.a, kSteel, 5); set_stock(g, e.b, kSteel, 5); CHECK(g.mend(i.edge)); CHECK(!g.mend(i.edge));
+                Game h = g; for (int w = 0; w < 2; ++w) { h.home.raiders = 0; disarm_enemy(h); h.end_week(); }
+                CHECK(was > 0 && h.log.harm[i.edge] <= std::max(0., was - .39));
+            }
+            if (i.kind == Kind::kBattle) for (const Toll& t : i.toll) CHECK(t.men >= 0 && !t.name.empty());
+        }
+    }
+    CHECK(lines > 10); CHECK(roads > 0); CHECK(cargo > 5);
+}
+static void trucks_feed_the_divisions() {
+    Game g(kRepublic, 0, 3); disarm_enemy(g); g.home.raiders = 0; for (Unit& u : g.units) u.food = 30;
+    Game few = g; few.log.trucks = 2; g.end_week(); few.end_week();
+    double a = 0, b = 0; for (const Unit& u : g.units) a += u.food; for (const Unit& u : few.units) b += u.food;
+    CHECK(g.last.trucks_wanted > 0); CHECK(a > b + 50);
+    CHECK(g.set_truck_share(2)); CHECK(g.road_share() == .75); CHECK(!g.set_truck_share(3));
+}
+static void both_languages() {
+    set_language(Language::kEnglish); Game g(kRepublic, 1, 4);
+    CHECK(kGoodInfo[kSteel].name == "Steel"); CHECK(number(12345) == "12,345"); CHECK(nth_division(22) == "22nd Division" && nth_division(12) == "12th Division");
+    CHECK(side_info(kRepublic).name == "Republic"); for (int w = 0; w < 4 && !g.over; ++w) g.end_week();
+    Game h; CHECK(load(h, save(g)));
+    set_language(Language::kSpanish); CHECK(kGoodInfo[kSteel].name == "Acero"); CHECK(nth_division(22) == "22.ª División");
+}
+
 static void no_support_loses_the_war() {
     Game g(kRepublic, 1, 1); g.home.support = 1;
     g.end_week(); CHECK(g.over && g.over->winner == kNational);
@@ -655,7 +693,7 @@ int main(int argc, char** argv) {
     standing_orders();
     attack_plans();
     paid_operations();
-    reviewed_defects();
+    reviewed_defects(); incidents_say_what_was_lost(); trucks_feed_the_divisions(); both_languages();
     no_support_loses_the_war();
     save_keeps_the_home_front();
     for (int i = 1; i < argc; ++i) old_save_loads(argv[i]);
