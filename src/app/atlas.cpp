@@ -1,0 +1,184 @@
+#include "atlas.hpp"
+#include <SDL3/SDL_iostream.h>
+#include <SDL3/SDL_surface.h>
+#include <algorithm>
+#include <cmath>
+
+namespace syl {
+namespace {
+constexpr std::uint32_t kInk = 0x14202e, kPaper = 0xfbf8ea, kAmber = 0xffc23e, kSea = 0x5c8aa2;
+constexpr std::uint32_t kHolderColor[4] = {0, kSideColor[0], kSideColor[1], 0x6b6f66};
+
+// Paints a texture with a picture from the executable, at full or half size.
+Rml::CallbackTexture picture(Rml::RenderManager& rm, const char* file, bool half) {
+    return rm.MakeCallbackTexture([file, half](const Rml::CallbackTextureInterface& t) {
+        Rml::String bytes; if (!Rml::GetFileInterface()->LoadFile(file, bytes)) return false;
+        SDL_Surface* raw = SDL_LoadPNG_IO(SDL_IOFromConstMem(bytes.data(), bytes.size()), true); if (!raw) return false;
+        SDL_Surface* s = SDL_ConvertSurface(raw, SDL_PIXELFORMAT_RGBA32); SDL_DestroySurface(raw); if (!s) return false;
+        const int f = half ? 2 : 1, w = s->w / f, h = s->h / f; std::vector<Rml::byte> out(std::size_t(w) * std::size_t(h) * 4);
+        for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x) for (int b = 0; b < 4; ++b) {
+            int v = 0; for (int j = 0; j < f; ++j) for (int i = 0; i < f; ++i) v += static_cast<const std::uint8_t*>(s->pixels)[(y * f + j) * s->pitch + (x * f + i) * 4 + b];
+            out[(std::size_t(y) * std::size_t(w) + std::size_t(x)) * 4 + std::size_t(b)] = Rml::byte(v / (f * f));
+        }
+        SDL_DestroySurface(s);
+        return t.GenerateTexture({out.data(), out.size()}, {w, h});
+    });
+}
+Vec corner(const HexMap& m, int hex, int k) {               // clockwise from the upper right one
+    static constexpr float dx[6] = {.5f, .5f, 0, -.5f, -.5f, 0}, dy[6] = {-.288675f, .288675f, .57735f, .288675f, -.288675f, -.57735f};
+    return {m.x(hex) + dx[k] * m.size, m.y(hex) + dy[k] * m.size};
+}
+// the two corners of each side, E NE NW W SW SE
+constexpr int kSide[6][2] = {{0, 1}, {5, 0}, {4, 5}, {3, 4}, {2, 3}, {1, 2}};
+std::string holder_name(Holder h) { return h == Holder::kRepublic ? std::string(side_info(kRepublic).name) : h == Holder::kNational ? std::string(side_info(kNational).name) : h == Holder::kNeutral ? "Fuera de la guerra"_t : "–"; }
+std::string land_name(Land l) {
+    switch (l) { case Land::kSea: return "Mar"_t; case Land::kPlain: return "Llano"_t; case Land::kHills: return "Colinas"_t; case Land::kMountain: return "Sierra"_t; case Land::kPeaks: return "Alta montaña"_t; case Land::kTown: return "Pueblo grande"_t; default: return "Ciudad"_t; }
+}
+std::string row(const std::string& a, const std::string& b) { return put_in("<div class=\"row\"><span>{}</span><b>{}</b></div>", a, b); }
+// for searching: small letters without accents
+std::string plain(std::string_view s) {
+    static constexpr std::pair<std::string_view, char> marks[] = {{"á", 'a'}, {"é", 'e'}, {"í", 'i'}, {"ó", 'o'}, {"ú", 'u'}, {"ü", 'u'}, {"à", 'a'}, {"è", 'e'}, {"ò", 'o'}, {"ç", 'c'}, {"Á", 'a'}, {"É", 'e'}, {"Í", 'i'}, {"Ó", 'o'}, {"Ú", 'u'}, {"À", 'a'}, {"ñ", 'n'}, {"Ñ", 'n'}, {"ã", 'a'}, {"ï", 'i'}};
+    std::string o; for (std::size_t i = 0; i < s.size();) { bool hit = false; for (auto& [m, c] : marks) if (s.substr(i, m.size()) == m) { o += c; i += m.size(); hit = true; break; } if (!hit) { o += (s[i] >= 'A' && s[i] <= 'Z') ? char(s[i] + 32) : s[i]; ++i; } }
+    return o;
+}
+}  // namespace
+
+bool Atlas::load() {
+    Rml::String bytes;
+    if (!Rml::GetFileInterface()->LoadFile("spain.map", bytes) || !map_.load({reinterpret_cast<const std::uint8_t*>(bytes.data()), bytes.size()})) return false;
+    for (int r = 0; r < map_.h; ++r) for (int c = 0; c < map_.w; ++c) {
+        const Holder o = map_.holder[std::size_t(map_.hex(c, r))]; if (o == Holder::kNobody) continue;
+        if (!strips_.empty() && strips_.back().row == r && strips_.back().last == c - 1 && strips_.back().holder == o) strips_.back().last = c; else strips_.push_back({r, c, c, o});
+    }
+    auto fights = [&](int i) { return map_.holder[std::size_t(i)] == Holder::kRepublic || map_.holder[std::size_t(i)] == Holder::kNational; };
+    for (int i = 0; i < map_.hexes(); ++i) if (fights(i)) for (int d : {0, 4, 5}) if (const int j = map_.next(i, d); j >= 0 && fights(j) && map_.holder[std::size_t(j)] != map_.holder[std::size_t(i)]) front_.push_back({corner(map_, i, kSide[d][0]), corner(map_, i, kSide[d][1])});
+    for (int i = 0; i < int(map_.towns.size()); ++i) by_size_.push_back(i);
+    std::stable_sort(by_size_.begin(), by_size_.end(), [&](int a, int b) { return map_.towns[std::size_t(a)].people > map_.towns[std::size_t(b)].people; });
+    return true;
+}
+
+// --- camera ---------------------------------------------------------------------------
+void Atlas::clamp(Rml::Vector2f s) {
+    const float lo = std::min(s.x / map_.width, s.y / map_.height) * .98f; cam_.k = std::clamp(cam_.k, lo, std::max(lo, 26.f));
+    const float w = map_.width * cam_.k, h = map_.height * cam_.k;
+    cam_.x = w < s.x ? (s.x - w) / 2 : std::clamp(cam_.x, s.x - w, 0.f); cam_.y = h < s.y ? (s.y - h) / 2 : std::clamp(cam_.y, s.y - h, 0.f);
+}
+void Atlas::whole(Rml::Vector2f s) { cam_.k = 0; clamp(s); }
+void Atlas::zoom(float f, Vec at, Rml::Vector2f s) { const float x = (at.x - cam_.x) / cam_.k, y = (at.y - cam_.y) / cam_.k; cam_.k *= f; clamp(s); cam_.x = at.x - x * cam_.k; cam_.y = at.y - y * cam_.k; clamp(s); }
+void Atlas::drag(const Camera& start, Vec d, Rml::Vector2f s) { cam_ = start; cam_.x += d.x; cam_.y += d.y; clamp(s); }
+void Atlas::go(int town, Rml::Vector2f s, float dp) {
+    if (town < 0 || town >= int(map_.towns.size())) return;
+    const int h = map_.towns[std::size_t(town)].hex; cam_.k = std::max(cam_.k, 6 * dp); cam_.x = s.x / 2 - map_.x(h) * cam_.k; cam_.y = s.y / 2 - map_.y(h) * cam_.k; clamp(s); pick(h);
+}
+void Atlas::pick(int hex) {
+    pick_ = hex; trip_.clear();
+    if (from_ >= 0 && hex >= 0 && hex != from_) { trip_ = map_.route(from_, hex, map_.rail); trip_rail_ = !trip_.empty(); if (!trip_rail_) trip_ = map_.route(from_, hex, map_.road); }
+}
+
+// --- picture ------------------------------------------------------------------------------
+void Atlas::outline(Canvas& c, int hex, float width, Ink k) const { Vec p[6]; for (int i = 0; i < 6; ++i) { const Vec q = corner(map_, hex, i); p[i] = S(q.x, q.y); } c.line(p, width, k, true); }
+void Atlas::network(Canvas& c, const std::vector<std::uint8_t>& lines, int c0, int c1, int r0, int r1, float width, Ink k, float dash) const {
+    for (int r = r0; r <= r1; ++r) for (int q = c0; q <= c1; ++q) {
+        const int i = map_.hex(q, r); const std::uint8_t b = lines[std::size_t(i)]; if (!b) continue;
+        const Vec a = S(i); Vec out[6]; int n = 0;         // half of each stretch belongs to each hexagon
+        for (int d = 0; d < 6; ++d) if (b >> d & 1) if (const int j = map_.next(i, d); j >= 0) out[n++] = (a + S(j)) * .5f;
+        if (n == 2 && map_.town_at[std::size_t(i)] < 0) {  // just passing through: a curve
+            Vec p[5]; for (int s = 0; s < 5; ++s) { const float t = float(s) / 4; p[s] = out[0] * ((1 - t) * (1 - t)) + a * (2 * t * (1 - t)) + out[1] * (t * t); }
+            if (dash > 0) c.dashes(p[0], p[2], width, dash, dash, k), c.dashes(p[2], p[4], width, dash, dash, k); else if (map_.size * cam_.k < 9) { const Vec q[3] = {p[0], p[2], p[4]}; c.line(q, width, k); } else c.line(p, width, k);
+        } else { if (width > 2.5f && dash <= 0) c.circle(a, width / 2, k); for (int s = 0; s < n; ++s) if (dash > 0) c.dashes(a, out[s], width, dash, dash, k); else c.line(a, out[s], width, k); }
+    }
+}
+void Atlas::draw(Canvas& c, Rml::RenderManager& rm, Rml::Vector2f size, float dp) {
+    if (!map_.w) return;
+    if (cam_.k <= 0) whole(size);
+    if (!relief_) relief_ = picture(rm, "spain.png", false), relief_small_ = picture(rm, "spain.png", true);
+    const float k = cam_.k, cell = map_.size * k, u = std::clamp(cell / (9 * dp), .6f, 2.2f) * dp;   // u: how thick things look
+    c.box(0, 0, size.x, size.y, 0, {kSea}); c.picture(k < .8f ? Rml::Texture(relief_small_) : Rml::Texture(relief_), S(0, 0), {map_.width * k, map_.height * k});
+    const int r0 = std::clamp(int(-cam_.y / k / map_.row()) - 1, 0, map_.h - 1), r1 = std::clamp(int((size.y - cam_.y) / k / map_.row()) + 1, 0, map_.h - 1);
+    const int c0 = std::clamp(int(-cam_.x / k / map_.size) - 2, 0, map_.w - 1), c1 = std::clamp(int((size.x - cam_.x) / k / map_.size) + 1, 0, map_.w - 1);
+
+    if (show_[kHolders]) for (const Strip& s : strips_) if (s.row >= r0 && s.row <= r1 && s.last >= c0 && s.first <= c1) {
+        const int a = map_.hex(std::max(s.first, c0), s.row), b = map_.hex(std::min(s.last, c1), s.row); const float t = map_.y(a) - map_.row() / 2, half = map_.size / 2;
+        const Vec p = S(map_.x(a) - half, t), q = S(map_.x(b) + half, t + map_.row()); c.quad(p, {q.x, p.y}, q, {p.x, q.y}, {kHolderColor[int(s.holder)], s.holder == Holder::kNeutral ? .4f : .25f});
+    }
+    if (show_[kRivers]) for (const Stream& s : map_.streams) {
+        if (s.rank > (cell < 5 * dp ? 5 : cell < 11 * dp ? 7 : 12)) continue;
+        std::vector<Vec> p; bool seen = false; for (std::size_t i = 0; i < s.x.size(); ++i) { p.push_back(S(s.x[i], s.y[i])); seen |= p.back().x > -200 && p.back().x < size.x + 200 && p.back().y > -200 && p.back().y < size.y + 200; }
+        if (seen) c.line(p, (s.rank <= 4 ? 2.4f : 1.5f) * u, {0x4f8fb4, .95f});
+    }
+    if (show_[kGrid] && cell >= 13 * dp) {
+        const float width = std::max(1.f, .8f * dp); const Ink ink{kInk, std::min(.3f, (cell / dp - 10) * .018f)};
+        for (int r = r0; r <= r1; ++r) for (int q = c0; q <= c1; ++q) { const int i = map_.hex(q, r); if (map_.land[std::size_t(i)] == Land::kSea) continue; for (int d : {0, 4, 5}) { const Vec a = corner(map_, i, kSide[d][0]), b = corner(map_, i, kSide[d][1]); c.line(S(a.x, a.y), S(b.x, b.y), width, ink); } }
+    }
+    if (show_[kRoads]) { network(c, map_.road, c0, c1, r0, r1, 2.6f * u, {0x7a5a36}); if (cell >= 9 * dp) network(c, map_.road, c0, c1, r0, r1, 1.3f * u, {0xf3e3b4}); }
+    if (show_[kRails]) {
+        network(c, map_.rail, c0, c1, r0, r1, 2.2f * u, {kInk});
+        network(c, map_.twin, c0, c1, r0, r1, 3.6f * u, {kInk});
+        if (cell >= 12 * dp) { c.layer(); network(c, map_.twin, c0, c1, r0, r1, 1.7f * u, {kPaper}, 3.5f * u); }
+    }
+    if (show_[kHolders]) for (float w : {4.6f, 2.f}) for (const Side& s : front_) { const Vec a = S(s.a.x, s.a.y), b = S(s.b.x, s.b.y); if (std::max(a.x, b.x) < 0 || std::min(a.x, b.x) > size.x || std::max(a.y, b.y) < 0 || std::min(a.y, b.y) > size.y) continue; const Ink ink{w > 4 ? kInk : kAmber}; c.line(a, b, w * u, ink); if (cell > 7 * dp) c.circle(a, w * u / 2, ink), c.circle(b, w * u / 2, ink); }
+    if (!trip_.empty()) { std::vector<Vec> p; for (int i : trip_) p.push_back(S(i)); c.line(p, 7 * u, {kInk, .8f}); c.line(p, 4 * u, {kAmber}); }
+
+    // towns, the biggest first; a name is left out if it would cover another
+    c.layer();
+    struct Box { float x0, y0, x1, y1; }; std::vector<Box> taken;
+    for (int i : by_size_) {
+        const Town& t = map_.towns[std::size_t(i)]; const float z = cell / dp; const Vec p = S(t.hex);
+        if (p.x < -80 || p.y < -30 || p.x > size.x + 80 || p.y > size.y + 30) continue;
+        const bool main = t.people > 0; if (z < (t.people >= 70 ? 0 : t.people >= 35 ? 5 : t.people >= 15 ? 7 : t.people >= 5 ? 11 : main ? 15 : 34)) { if (main && z >= 4) c.circle(p, 1.6f * dp, {kInk, .8f}); continue; }
+        const float r = (t.people >= 300 ? 6.5f : t.people >= 70 ? 5 : t.people >= 15 ? 3.8f : main ? 3 : 2.2f) * std::clamp(z / 12, .75f, 1.6f) * dp;
+        c.circle(p, r + 1.4f * dp, {kPaper}); c.circle(p, r, {t.industry ? 0x8a3b22u : kInk}); if (t.port && z >= 9) c.ring(p, r + 3.2f * dp, 1.5f * dp, {0x1f5f86});
+        if (!show_[kNames]) continue;
+        const float f = (t.people >= 300 ? 20.f : t.people >= 70 ? 16.5f : t.people >= 15 ? 14.5f : main ? 13 : 12) * dp, wide = float(t.name.size()) * f * .46f, y = p.y + r + f * .95f;
+        const Box b{p.x - wide / 2, y - f, p.x + wide / 2, y + f * .2f};
+        if (std::any_of(taken.begin(), taken.end(), [&](const Box& o) { return b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0; })) continue;
+        taken.push_back(b); c.text(t.name, {p.x, y}, f, t.people >= 15 ? 700 : 600, {t.abroad ? 0x4d5551u : kInk}, Align::kCentre, {kPaper, .92f}, 2.4f * dp);
+    }
+    c.layer();
+    if (hover_ >= 0 && cell >= 7 * dp) outline(c, hover_, 2 * dp, {kPaper, .9f});
+    if (from_ >= 0) outline(c, from_, 3.4f * dp, {0x2f8f55});
+    if (pick_ >= 0) { outline(c, pick_, 5.5f * dp, {kInk}); outline(c, pick_, 2.8f * dp, {kAmber}); }
+
+    // scale: the longest round distance that fits
+    float long_km = 200; for (float v : {100.f, 50.f, 20.f, 10.f, 5.f}) if (long_km * k > 190 * dp) long_km = v;
+    const Vec a{18 * dp, size.y - 20 * dp}, b = a + Vec{long_km * k, 0}; c.box(a.x - 8 * dp, a.y - 25 * dp, b.x - a.x + 16 * dp, 34 * dp, 7 * dp, {kPaper, .88f});
+    c.line(a, b, 3 * dp, {kInk}); for (Vec q : {a, b}) c.line(q + Vec{0, -5 * dp}, q + Vec{0, 1.5f * dp}, 3 * dp, {kInk}); c.text(put_in("{} km", int(long_km)), {(a.x + b.x) / 2, a.y - 7 * dp}, 14 * dp, 600, {kInk});
+}
+
+// --- panels ----------------------------------------------------------------------------------
+std::string Atlas::rml_left() const {
+    long land = 0, spain = 0; for (int i = 0; i < map_.hexes(); ++i) { land += map_.land[std::size_t(i)] != Land::kSea; spain += map_.province[std::size_t(i)] > 0; }
+    std::string h = put_in("<h2>España entera</h2><p>El mapa de la guerra completa. Cada hexágono mide {} km. España tiene {}; todo el mapa, {}.</p><p class=\"soft\">De momento se mira. Las reglas de Madrid pasarán aquí por partes.</p>"_t, int(map_.size), number(spain), number(map_.hexes()));
+    h += "<h3>Buscar un pueblo</h3><input type=\"text\" id=\"find\" value=\"\" maxlength=\"40\"/><div id=\"found\"/><h3>Qué se ve</h3><div class=\"shows\">"_t;
+    const std::string names[kShows] = {"Quién manda (20 de julio de 1936)"_t, "Vías de tren"_t, "Carreteras (aproximadas)"_t, "Ríos"_t, "Hexágonos, al acercarse"_t, "Nombres"_t};
+    for (int i = 0; i < kShows; ++i) h += put_in("<button class=\"shown {}\" a=\"show {}\"><i class=\"ic\">{}</i><span>{}</span></button>", show_[std::size_t(i)] ? "on" : "", i, show_[std::size_t(i)] ? "v" : " ", names[i]);
+    return h + "</div><p class=\"soft\">Costa y ríos: Natural Earth. Pueblos y alturas: GeoNames, CC BY 4.0. Vías de 1936, poblaciones y frente: nuestros, por contrastar.</p>"_t;
+}
+std::string Atlas::rml_found(const std::string& typed) const {
+    const std::string want = plain(typed); if (want.size() < 2) return "";
+    std::string first, rest; int n = 0;
+    for (int i : by_size_) { const Town& t = map_.towns[std::size_t(i)]; const auto p = plain(t.name).find(want); if (p == std::string::npos || n >= 8) continue; (p ? rest : first) += put_in("<button class=\"link\" a=\"town {}\">{}</button>", i, esc(t.name)); ++n; }
+    return n ? first + rest : "<p class=\"soft\">No hay ninguno con ese nombre.</p>"_t;
+}
+std::string Atlas::rml_right() const {
+    if (pick_ < 0) return "<h2>Pulsa un hexágono</h2><p>Verás qué hay: terreno, altura, quién lo tiene, vías y carreteras.</p><p>Arrastra para moverte y usa la rueda para acercarte.</p>"_t;
+    const std::size_t i = std::size_t(pick_); const int near = map_.near_town(pick_); const Town* t = near >= 0 ? &map_.towns[std::size_t(near)] : nullptr; const bool here = t && t->hex == pick_, sea = map_.land[i] == Land::kSea;
+    std::string h = put_in("<h2>{}</h2>", sea ? "Mar"_t : here ? esc(t->name) : t ? put_in("Cerca de {}"_t, esc(t->name)) : land_name(map_.land[i]));
+    if (map_.province[i]) h += put_in("<p class=\"soft\">{}</p>", esc(map_.provinces[map_.province[i]]));
+    if (!sea) h += row("Lo tiene"_t, holder_name(map_.holder[i])) + row("Terreno"_t, land_name(map_.land[i])) + row("Altura"_t, put_in("{} m", number(map_.elevation[i])));
+    if (here && t->people) h += row("Habitantes hacia 1930"_t, number(t->people * 1000.));
+    if (here) { std::string w; for (auto [yes, name] : {std::pair{t->port, "puerto"_t}, {t->works, "talleres de tren"_t}, {t->industry, "industria"_t}}) if (yes) w += (w.empty() ? "" : ", ") + name; if (!w.empty()) h += row("Tiene"_t, w); }
+    if (map_.rail[i]) h += row("Vía"_t, map_.twin[i] ? "doble"_t : "sencilla"_t);
+    if (map_.road[i]) h += row("Carretera"_t, "sí"_t);
+    if (map_.river[i]) h += row("Río en el borde"_t, "sí"_t);
+    h += row("Hexágono"_t, put_in("{}, {}", pick_ % map_.w, pick_ / map_.w));
+    if (from_ < 0) return h + (sea ? std::string() : "<p><button class=\"b\" a=\"measure\">Medir desde aquí</button></p>"_t);
+    const int o = map_.near_town(from_); h += put_in("<h3>Desde {}</h3>"_t, o >= 0 ? esc(map_.towns[std::size_t(o)].name) : "–");
+    if (from_ == pick_) h += "<p>Pulsa ahora el destino.</p>"_t;
+    else {
+        h += row("En línea recta"_t, put_in("{} km", number(double(std::hypot(map_.x(from_) - map_.x(pick_), map_.y(from_) - map_.y(pick_))))));
+        h += trip_.empty() ? "<p>No hay vía ni carretera entre los dos puntos.</p>"_t : row(trip_rail_ ? "En tren"_t : "Por carretera"_t, put_in("{} km", number(double(trip_.size() - 1) * map_.size)));
+    }
+    return h + "<p><button class=\"b\" a=\"measure off\">Dejar de medir</button></p>"_t;
+}
+}  // namespace syl

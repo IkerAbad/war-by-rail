@@ -1,6 +1,7 @@
 // Everything drawn by hand: the map, the trains, the links of the production
 // chain and the poster of the start screen.
 #include "app.hpp"
+#include "atlas.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -21,6 +22,7 @@ std::string rounded(double v) { return std::to_string(long(std::floor(v + .5)));
 void App::draw(CanvasElement& e, Canvas& c, Rml::Vector2f size) {
     const Rml::String& id = e.GetId();
     if (id == "poster") return draw_poster(c, size);
+    if (id == "map" && view_ == View::kAtlas) return atlas_->draw(c, *e.GetRenderManager(), size, ctx_->GetDensityIndependentPixelRatio());
     if (!playing_) return;
     if (id == "map") draw_map(c, size);
     if (id == "links") draw_links(c, e);

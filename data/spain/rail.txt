@@ -1,0 +1,74 @@
+# Railways open in July 1936, station by station. d double track, n narrow gauge. From memory: check against a period map.
+d Madrid, Collado Villalba, El Escorial, Ávila, Arévalo, Medina del Campo, Valladolid, Venta de Baños, Burgos, Miranda de Ebro, Vitoria, Alsasua, Tolosa, San Sebastián, Irún, Hendaya, Bayona
+Collado Villalba, Segovia, Medina del Campo
+Venta de Baños, Palencia, Herrera de Pisuerga, Alar del Rey, Reinosa, Torrelavega, Santander
+Palencia, Sahagún, León, Astorga, Ponferrada, Monforte de Lemos, Lugo, Betanzos, La Coruña
+Betanzos, El Ferrol
+León, La Robla, Pola de Lena, Mieres, Oviedo, Gijón
+Oviedo, Sama de Langreo
+Oviedo, Avilés
+Oviedo, Trubia
+Monforte de Lemos, Orense, Tuy, Redondela, Vigo
+Redondela, Pontevedra, Villagarcía, Santiago de Compostela
+Tuy, Valença do Minho, Braga, Oporto
+Medina del Campo, Toro, Zamora, Benavente, Astorga
+Medina del Campo, Salamanca, Ciudad Rodrigo, Vilar Formoso, Guarda, Coímbra
+Ávila, Peñaranda, Salamanca
+Zamora, Salamanca, Béjar, Plasencia
+Miranda de Ebro, Orduña, Bilbao
+Miranda de Ebro, Logroño, Castejón, Tudela, Zaragoza
+Castejón, Pamplona, Alsasua
+d Madrid, Alcalá de Henares, Guadalajara, Sigüenza, Medinaceli, Ariza, Calatayud, Zaragoza
+Zaragoza, Caspe, Mora la Nueva, Reus, Villanueva y Geltrú, Barcelona
+Zaragoza, Tardienta, Monzón, Lérida, Manresa, Tarrasa, Sabadell, Barcelona
+Tardienta, Huesca, Jaca, Canfranc
+Lérida, Montblanch, Reus, Tarragona
+d Barcelona, Granollers, Gerona, Figueras, Port Bou, Cerbère, Perpiñán, Narbona, Carcasona, Toulouse
+Barcelona, Badalona, Mataró, Gerona
+Barcelona, Granollers, Vich, Ripoll, Puigcerdá
+Ariza, Aranda de Duero, Peñafiel, Valladolid
+Medinaceli, Torralba, Soria, Burgos
+Soria, Calatayud
+Calatayud, Daroca, Caminreal, Teruel, Segorbe, Sagunto
+Zaragoza, Caminreal
+d Valencia, Sagunto
+Sagunto, Castellón, Vinaroz, Tortosa, Tarragona, Villanueva y Geltrú
+Valencia, Játiva, La Encina, Almansa, Chinchilla, Albacete
+La Encina, Villena, Alicante
+Játiva, Alcoy
+Valencia, Requena, Utiel
+Valencia, Gandía
+d Madrid, Getafe, Aranjuez, Alcázar de San Juan, Manzanares
+Alcázar de San Juan, Albacete
+Chinchilla, Hellín, Cieza, Alcantarilla, Murcia, Cartagena
+Murcia, Orihuela, Elche, Alicante
+Alcantarilla, Lorca, Baza, Guadix
+Lorca, Águilas
+Manzanares, Valdepeñas, Linares, Espeluy, Andújar, Montoro, Córdoba, Lora del Río, Sevilla, Utrera, Jerez de la Frontera, Cádiz
+Manzanares, Ciudad Real, Puertollano, Almorchón, Don Benito, Mérida, Badajoz, Elvas, Abrantes, Entroncamento
+Madrid, Algodor, Ciudad Real
+Aranjuez, Algodor, Toledo
+Aranjuez, Tarancón, Cuenca
+Linares, Moreda, Guadix, Almería
+Moreda, Granada, Loja, Bobadilla
+Córdoba, Puente Genil, Bobadilla, Málaga
+Bobadilla, Ronda, Algeciras
+Bobadilla, Osuna, Utrera
+Puente Genil, Lucena, Jaén, Espeluy
+Sevilla, Huelva
+Lora del Río, Llerena, Zafra, Almendralejo, Mérida, Cáceres, Arroyo-Malpartida
+Huelva, Fregenal, Zafra
+n Huelva, Riotinto
+Almorchón, Peñarroya, Córdoba
+Madrid, Talavera de la Reina, Navalmoral de la Mata, Plasencia, Arroyo-Malpartida, Valencia de Alcántara, Abrantes
+n Bilbao, Santander, Torrelavega, Llanes, Oviedo
+n Bilbao, Durango, Éibar, San Sebastián
+n Bilbao, Guernica
+n Bilbao, Valmaseda, Guardo, Cistierna, La Robla
+n Zaragoza, Belchite, Utrillas
+n Palma, Inca, Manacor
+n Ceuta, Tetuán
+Tánger, Alcazarquivir
+d Lisboa, Santarém, Entroncamento, Coímbra, Aveiro, Oporto
+Lisboa, Setúbal, Évora, Beja, Faro
+Bayona, Pau, Tarbes, Toulouse

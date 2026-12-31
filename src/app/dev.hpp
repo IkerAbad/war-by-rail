@@ -25,6 +25,7 @@ public:
         else if (v == "shot") { shot_ = a; frames_ = 3; }
         else if (v == "click") { Rml::Element* e = ctx_->GetDocument(0)->QuerySelector(a); if (!e) { SDL_Log("NOT FOUND %s", a.c_str()); code = 2; return false; } press(e); }
         else if (v == "at") { int x = 0, y = 0; std::sscanf(a.c_str(), "%d %d", &x, &y); ctx_->ProcessMouseMove(x, y, 0); ctx_->ProcessMouseButtonDown(0, 0); ctx_->ProcessMouseButtonUp(0, 0); }
+        else if (v == "type") ctx_->ProcessTextInput(a);
         else if (v == "move") { int x = 0, y = 0; std::sscanf(a.c_str(), "%d %d", &x, &y); ctx_->ProcessMouseMove(x, y, 0); }
         else if (v == "monkey") { unsigned s = 1; std::sscanf(a.c_str(), "%d %u", &monkeys_, &s); rng_.seed(s); }
         return true;

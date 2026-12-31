@@ -2835,3 +2835,138 @@ No fight: nobody was defending it
 
 Volver al parte
 Back to the weekly report
+
+Volver
+Back
+
+No se ha podido abrir el mapa.
+The map could not be opened.
+
+Fuera de la guerra
+Out of the war
+
+Alta montaña
+High mountain
+
+Pueblo grande
+Large town
+
+España entera
+All of Spain
+
+El mapa de la guerra completa. Cada hexágono mide {} km. España tiene {}; todo el mapa, {}.
+The map of the whole war. Each hexagon is {} km across. Spain has {}; the whole map, {}.
+
+De momento se mira. Las reglas de Madrid pasarán aquí por partes.
+For now you can only look. The rules of Madrid will move here step by step.
+
+Buscar un pueblo
+Find a town
+
+Qué se ve
+What is shown
+
+Quién manda (20 de julio de 1936)
+Who holds what (20 July 1936)
+
+Vías de tren
+Railways
+
+Carreteras (aproximadas)
+Roads (approximate)
+
+Ríos
+Rivers
+
+Hexágonos, al acercarse
+Hexagons, when close
+
+Nombres
+Names
+
+Costa y ríos: Natural Earth. Pueblos y alturas: GeoNames, CC BY 4.0. Vías de 1936, poblaciones y frente: nuestros, por contrastar.
+Coast and rivers: Natural Earth. Towns and heights: GeoNames, CC BY 4.0. Railways of 1936, populations and front: ours, still to be checked.
+
+No hay ninguno con ese nombre.
+No town has that name.
+
+Pulsa un hexágono
+Press a hexagon
+
+Verás qué hay: terreno, altura, quién lo tiene, vías y carreteras.
+You will see what is there: terrain, height, who holds it, railways and roads.
+
+Arrastra para moverte y usa la rueda para acercarte.
+Drag to move and use the wheel to zoom.
+
+Cerca de {}
+Near {}
+
+Lo tiene
+Held by
+
+Terreno
+Terrain
+
+Altura
+Height
+
+Habitantes hacia 1930
+People around 1930
+
+puerto
+port
+
+talleres de tren
+railway works
+
+industria
+industry
+
+Tiene
+Has
+
+doble
+double
+
+sencilla
+single
+
+Carretera
+Road
+
+sí
+yes
+
+Río en el borde
+River along the edge
+
+Hexágono
+Hexagon
+
+Medir desde aquí
+Measure from here
+
+Desde {}
+From {}
+
+Pulsa ahora el destino.
+Now press the destination.
+
+En línea recta
+In a straight line
+
+No hay vía ni carretera entre los dos puntos.
+There is no railway or road between the two points.
+
+En tren
+By train
+
+Por carretera
+By road
+
+Dejar de medir
+Stop measuring
+
+Ver el mapa nuevo de España
+See the new map of Spain

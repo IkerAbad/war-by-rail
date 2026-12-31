@@ -1,4 +1,5 @@
 #include "app.hpp"
+#include "atlas.hpp"
 #include <RmlUi/Core/Elements/ElementFormControl.h>
 #include <SDL3/SDL_iostream.h>
 #include <SDL3/SDL_filesystem.h>
@@ -81,7 +82,9 @@ void App::redraw(const char* id) { if (auto* e = rmlui_dynamic_cast<CanvasElemen
 void App::refresh() {
     label_fixed();
     doc_->SetClass("start", view_ == View::kStart); doc_->SetClass("onmap", view_ == View::kMap); doc_->SetClass("page", view_ != View::kMap && view_ != View::kStart);
+    const bool atlas = view_ == View::kAtlas; doc_->SetClass("atlas", atlas); if (atlas) doc_->SetClass("page", false);
     if (view_ == View::kStart) { set("startbox", rml_start()); redraw("poster"); return; }
+    if (atlas) { set("header", put_in("<div class=\"brand\"><b>{}</b></div><div class=\"grow\"/><button class=\"end\" a=\"leaveatlas\">{}</button>", game_title(), "Volver"_t)); set("left", atlas_->rml_left()); set("right", atlas_->rml_right()); return redraw("map"); }
     f_ = g_.forecast(); b_ = g_.balance(f_);
     set("header", rml_header()); set("nav", rml_nav()); set("left", rml_left());
     if (view_ == View::kMap) {
@@ -183,6 +186,20 @@ void App::act(const std::string& v, const std::string& a) {
     const int n = to_int(a);
     if (v == "close") { close_dialog(); if (playing_) refresh(); if (std::exchange(report_, false) && !g_.over && g_.home.dilemma >= 0) show_dilemma(); return; }
     if (v == "fullscreen") { if (toggle_fullscreen) toggle_fullscreen(); return; }
+    if (v == "atlas") {
+        if (!atlas_) { atlas_ = std::make_unique<Atlas>(); if (!atlas_->load()) { atlas_.reset(); return toast("No se ha podido abrir el mapa."_t); } }
+        view_ = View::kAtlas; return refresh();
+    }
+    if (view_ == View::kAtlas) {
+        const auto s = map_size();
+        if (v == "leaveatlas") { view_ = View::kStart; atlas_.reset(); return refresh(); }
+        if (v == "zoom") { if (n) atlas_->zoom(n > 0 ? 1.5f : 1 / 1.5f, {s.x / 2, s.y / 2}, s); else atlas_->whole(s); return redraw("map"); }
+        if (v == "show") atlas_->toggle(n);
+        if (v == "hex") atlas_->pick(n);
+        if (v == "town") atlas_->go(n, s, ctx_->GetDensityIndependentPixelRatio());
+        if (v == "measure") { if (a == "off") atlas_->stop_measuring(); else atlas_->measure(); }
+        if (v != "fullscreen" && v != "close") return refresh();
+    }
     if (v == "lang") return choose_language(language() == Language::kEnglish ? Language::kSpanish : Language::kEnglish);
     if (v == "exit") { quit_ = true; return; }
     if (view_ == View::kStart) {
@@ -290,6 +307,7 @@ void App::act(const std::string& v, const std::string& a) {
 void App::key(Rml::Input::KeyIdentifier k) {
     using namespace Rml::Input;
     if (auto* f = ctx_->GetFocusElement(); f && f->GetTagName() == "input") return;
+    if (view_ == View::kAtlas) { if (k == KI_ESCAPE) queue("leaveatlas"); if (k == KI_ADD || k == KI_OEM_PLUS) queue("zoom 1"); if (k == KI_SUBTRACT || k == KI_OEM_MINUS) queue("zoom -1"); return; }
     if (view_ == View::kStart) { if (k == KI_RETURN) queue(saved_ ? "continue" : "new"); return; }
     if (k == KI_ESCAPE) { if (dialog_open()) queue("close"); else if (tool_ >= 0) queue("tool -1"); else if (view_ != View::kMap) queue("view map"); else if (zone_ >= 0 || edge_ >= 0) { select_zone(-1); refresh(); } return; }
     if (k == KI_RETURN) return queue(dialog_open() ? "close" : "endweek");
@@ -306,6 +324,7 @@ void App::on_event(Rml::Event& e) {
     Rml::Element* t = e.GetTargetElement(); const Rml::String type = e.GetType();
     if (!t) return;
     if (type == "change") {
+        if (t->GetId() == "find" && atlas_) { if (auto* f = rmlui_dynamic_cast<Rml::ElementFormControl*>(t)) if (auto* o = doc_->GetElementById("found")) o->SetInnerRML(atlas_->rml_found(f->GetValue())); return; }
         if (auto* s = with(t, "slot")) { if (auto* f = rmlui_dynamic_cast<Rml::ElementFormControl*>(s)) queue("slot " + s->GetAttribute<Rml::String>("slot", "") + " " + f->GetValue()); }
         else if (t->GetId() == "dname") { if (auto* f = rmlui_dynamic_cast<Rml::ElementFormControl*>(t)) { draft_.name = f->GetValue().empty() ? "Sin nombre"_t : f->GetValue(); } }
         return;
@@ -322,6 +341,15 @@ void App::on_event(Rml::Event& e) {
         tip->SetProperty("left", put_in("{:.0f}px", x)); tip->SetProperty("top", put_in("{:.0f}px", y));
     }
     auto* m = doc_->GetElementById("map"); const auto o = m->GetAbsoluteOffset(Rml::BoxArea::Content); const Vec q{p.x - o.x, p.y - o.y}; const bool on_map = t->GetId() == "map" && view_ == View::kMap && !dialog_open();
+    if (view_ == View::kAtlas && atlas_) {
+        const bool over = t->GetId() == "map" && !dialog_open();
+        if (type == "mousedown" && over) { dragging_ = true; moved_ = false; press_ = q; press_cam_ = atlas_->camera(); }
+        else if (type == "mousemove" && dragging_) { const Vec d = q - press_; if (std::hypot(d.x, d.y) > 6 * ctx_->GetDensityIndependentPixelRatio()) moved_ = true; if (moved_) { atlas_->drag(press_cam_, d, map_size()); redraw("map"); } }
+        else if (type == "mousemove") { if (atlas_->hover(over ? atlas_->at(q) : -1)) redraw("map"); }
+        else if (type == "mouseup") { if (std::exchange(dragging_, false) && !moved_) queue(put_in("hex {}", atlas_->at(q))); }
+        else if (type == "mousescroll" && over) { atlas_->zoom(std::exp(-e.GetParameter<float>("wheel_delta_y", 0) * .2f), q, map_size()); redraw("map"); e.StopPropagation(); }
+        if (type != "click") return;
+    }
     if (type == "mousedown" && on_map && trains_.empty()) { dragging_ = true; moved_ = false; press_ = q; press_cam_ = cam_; return; }
     if (type == "mousemove") {
         if (dragging_) {

@@ -8,13 +8,14 @@
 
 namespace syl {
 
-enum class View { kStart, kMap, kChain, kDivisions, kHome, kResearch, kReports, kHelp };
+enum class View { kStart, kMap, kChain, kDivisions, kHome, kResearch, kReports, kHelp, kAtlas };
 enum class Layer { kSupply, kTroops };
 constexpr int kRailTool = 100;
 
 struct Camera { float x = 0, y = 0, k = 1; };              // screen = map * k + (x, y)
 struct Train { std::vector<Vec> path; Good good; float delay; int cars; };
 
+class Atlas;
 class CanvasElement;                                       // an RML element that draws with a Canvas
 
 class App {
@@ -70,6 +71,7 @@ private:
     Camera cam_; bool cam_ready_ = false; bool dragging_ = false, moved_ = false; Vec press_; Camera press_cam_;
     std::vector<Train> trains_; double now_ = 0, trains_start_ = 0, toast_until_ = 0, start_time_ = 0;
     std::string dialog_; std::vector<std::string> queue_; Rml::Element* tip_for_ = nullptr;
+    std::unique_ptr<Atlas> atlas_;                         // only while the big map is open
     std::vector<std::vector<Vec>> shapes_; std::vector<std::vector<int>> triangles_;
 };
 

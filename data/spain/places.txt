@@ -1,0 +1,218 @@
+# Towns that matter in 1936. name shown | name in GeoNames, or @lat,lon | thousands of people (about 1930, rounded, from memory: check) | p port, r railway works, i industry
+Madrid|Madrid|950|ri
+Barcelona|Barcelona|1000|pri
+Valencia|Valencia|320|pri
+Sevilla|Sevilla|228|pi
+Málaga|Málaga|188|p
+Zaragoza|Zaragoza|174|ri
+Bilbao|Bilbao|161|pi
+Murcia|Murcia|158|
+Granada|Granada|118|
+Córdoba|Córdoba|103|r
+Cartagena|Cartagena|102|pi
+Valladolid|Valladolid|91|r
+Palma|Palma|88|p
+San Sebastián|San Sebastián|78|p
+Gijón|Gijón|78|pi
+La Coruña|A Coruña|74|p
+Santander|Santander|85|p
+Alicante|Alicante|73|p
+Oviedo|Oviedo|75|i
+Cádiz|Cádiz|76|pi
+Jerez de la Frontera|Jerez de la Frontera|72|
+Vigo|Vigo|65|p
+Almería|Almería|54|p
+Badajoz|Badajoz|44|
+Salamanca|Salamanca|47|
+Huelva|Huelva|45|p
+Pamplona|Pamplona|42|
+Burgos|Burgos|40|r
+Vitoria|Vitoria-Gasteiz|41|
+Albacete|Albacete|42|
+Castellón|Castelló de la Plana|37|p
+Lérida|Lleida|39|
+Jaén|Jaén|40|
+Linares|Linares|40|i
+El Ferrol|Ferrol|36|pi
+Lorca|Lorca|72|
+Elche|Elche|38|i
+Alcoy|Alcoy|38|i
+Logroño|Logroño|34|
+León|León|30|r
+Tarragona|Tarragona|31|p
+Sabadell|Sabadell|46|i
+Tarrasa|Terrassa|40|i
+Badalona|Badalona|44|i
+Hospitalet|L'Hospitalet de Llobregat|38|i
+Reus|Reus|30|
+Manresa|Manresa|32|i
+Mataró|Mataró|28|i
+Gerona|Girona|22|
+Figueras|Figueres|15|
+Tortosa|Tortosa|35|
+Sagunto|Sagunto|19|pi
+Játiva|Xàtiva|15|
+Gandía|Gandia|15|p
+Orihuela|Orihuela|38|
+Toledo|Toledo|27|i
+Talavera de la Reina|Talavera de la Reina|17|
+Ciudad Real|Ciudad Real|23|
+Puertollano|Puertollano|20|i
+Valdepeñas|Valdepeñas|26|
+Alcázar de San Juan|Alcázar de San Juan|20|r
+Manzanares|Manzanares|18|
+Tomelloso|Tomelloso|28|
+Cuenca|Cuenca|16|
+Tarancón|Tarancón|7|
+Guadalajara|Guadalajara|16|
+Sigüenza|Sigüenza|5|
+Alcalá de Henares|Alcalá de Henares|14|
+Aranjuez|Aranjuez|15|
+Getafe|Getafe|8|i
+El Escorial|San Lorenzo de El Escorial|6|
+Navalcarnero|Navalcarnero|4|
+Brunete|Brunete|2|
+Arganda|Arganda del Rey|5|
+Segovia|Segovia|18|
+Ávila|Ávila|15|
+Medina del Campo|Medina del Campo|11|r
+Zamora|Zamora|21|
+Toro|Toro|8|
+Benavente|Benavente|7|
+Palencia|Palencia|24|
+Venta de Baños|Venta de Baños|3|r
+Aranda de Duero|Aranda de Duero|8|
+Miranda de Ebro|Miranda de Ebro|12|r
+Soria|Soria|10|
+Reinosa|Reinosa|7|i
+Torrelavega|Torrelavega|16|i
+Llanes|Llanes|5|p
+Avilés|Avilés|15|p
+Mieres|Mieres|40|i
+Sama de Langreo|Sama|30|i
+Ponferrada|Ponferrada|9|i
+Astorga|Astorga|8|
+Lugo|Lugo|31|
+Monforte de Lemos|Monforte de Lemos|13|r
+Orense|Ourense|21|
+Pontevedra|Pontevedra|30|
+Santiago de Compostela|Santiago de Compostela|38|
+Betanzos|Betanzos|9|
+Tuy|Tui|12|
+Huesca|Huesca|15|
+Jaca|Jaca|6|
+Barbastro|Barbastro|8|
+Monzón|Monzón|5|i
+Fraga|Fraga|8|
+Caspe|Caspe|9|
+Alcañiz|Alcañiz|9|
+Belchite|Belchite|4|
+Calatayud|Calatayud|15|
+Teruel|Teruel|13|
+Utrillas|Utrillas|2|i
+Tudela|Tudela|11|
+Alsasua|Altsasu/Alsasua|4|r
+Tolosa|Tolosa|11|i
+Irún|Irun|17|
+Éibar|Eibar|13|i
+Guernica|Gernika-Lumo|6|i
+Durango|Durango|6|i
+Baracaldo|Barakaldo|34|i
+Trubia|Trubia|3|i
+Mérida|Mérida|20|r
+Cáceres|Cáceres|26|
+Plasencia|Plasencia|12|
+Trujillo|Trujillo|12|
+Don Benito|Don Benito|21|
+Almendralejo|Almendralejo|18|
+Zafra|Zafra|8|
+Navalmoral de la Mata|Navalmoral de la Mata|6|
+Peñarroya|Peñarroya-Pueblonuevo|25|i
+Utrera|Utrera|25|
+Osuna|Osuna|18|
+Écija|Écija|30|
+Carmona|Carmona|22|
+Antequera|Antequera|32|
+Ronda|Ronda|31|
+Algeciras|Algeciras|21|p
+Loja|Loja|21|
+Motril|Motril|20|p
+Guadix|Guadix|20|
+Baza|Baza|22|
+Andújar|Andújar|23|
+Úbeda|Úbeda|27|
+Puente Genil|Puente Genil|24|
+Lucena|Lucena|29|
+Pozoblanco|Pozoblanco|15|
+Hellín|Hellín|24|
+Almansa|Almansa|14|
+Villena|Villena|18|
+Cieza|Cieza|23|
+Águilas|Águilas|15|p
+Requena|Requena|17|
+Utiel|Utiel|11|
+Vinaroz|Vinaròs|8|p
+Segorbe|Segorbe|8|
+Morella|Morella|6|
+Gandesa|Gandesa|4|
+Balaguer|Balaguer|5|
+Tremp|Tremp|3|i
+Seo de Urgel|La Seu d'Urgell|5|
+Puigcerdá|Puigcerdà|4|
+Vich|Vic|14|
+Ripoll|Ripoll|7|i
+Granollers|Granollers|14|i
+Igualada|Igualada|13|i
+Villanueva y Geltrú|Vilanova i la Geltrú|16|p
+Port Bou|Portbou|3|
+Mahón|Maó|17|p
+Ciudadela|Ciutadella|10|p
+Ibiza|Eivissa|9|p
+Manacor|Manacor|18|
+Inca|Inca|10|
+Ceuta|Ceuta|50|p
+Melilla|Melilla|62|p
+Riotinto|Minas de Riotinto|10|i
+Lora del Río|Lora del Río|11|
+Mora la Nueva|Móra la Nova|3|r
+Canfranc|Canfranc|1|
+Medinaceli|Medinaceli|1|
+Molina de Aragón|Molina de Aragón|3|
+Béjar|Béjar|9|i
+Ciudad Rodrigo|Ciudad Rodrigo|9|
+Peñaranda|Peñaranda de Bracamonte|5|
+Arévalo|Arévalo|4|
+Peñafiel|Peñafiel|5|
+Pola de Lena|Pola de Lena|3|i
+Alar del Rey|Alar del Rey|1|
+Orduña|Orduña|3|
+Castejón|Castejón|3|r
+Tardienta|Tardienta|2|r
+Montblanch|Montblanc|5|
+Daroca|Daroca|4|
+Caminreal|Caminreal|1|r
+La Encina|La Encina|1|r
+Montoro|Montoro|14|
+Espeluy|Espeluy|1|r
+Bobadilla|@37.0376,-4.7282|1|r
+Moreda|Moreda|1|r
+Almorchón|Almorchón|1|r
+Llerena|Llerena|8|
+Fregenal|Fregenal de la Sierra|10|
+Arroyo-Malpartida|Malpartida de Cáceres|5|r
+Valencia de Alcántara|Valencia de Alcántara|14|
+Algodor|@39.893,-3.838|1|r
+Collado Villalba|Collado-Villalba|3|r
+Redondela|Redondela|10|
+Villagarcía|Vilagarcía de Arousa|15|p
+Chinchilla|Chinchilla de Monte Aragón|5|r
+Alcantarilla|Alcantarilla|8|
+Ariza|Ariza|2|r
+Torralba|Torralba del Moral|1|r
+Cistierna|Cistierna|2|
+Guardo|Guardo|2|i
+Valmaseda|Balmaseda|4|
+Herrera de Pisuerga|Herrera de Pisuerga|2|
+Sahagún|Sahagún|3|
+La Robla|La Robla|1|
+Jarama|San Martín de la Vega|2|

@@ -158,7 +158,7 @@ string App::rml_start() const {
     for (Side s : {kRepublic, kNational}) h += put_in("<button a=\"side {}\" class=\"{}\" style=\"{}\"><b>{}</b><span>{}</span></button>", int(s), start_side_ == s ? "on" : "", start_side_ == s ? "background-color: " + hex(kSideColor[s]) + ";" : "", side_info(s).name, s ? "Ataca Madrid. Industria segura, pero líneas más largas."_t : "Defiende Madrid. Industria junta y cerca del frente."_t);
     h += "</div><div class=\"levels\">";
     for (int d = 0; d < 3; ++d) h += put_in("<button a=\"level {}\" class=\"{}\">{}</button>", d, start_dif_ == d ? "on" : "", std::array{"Fácil"_t, "Normal"_t, "Difícil"_t}[d]);
-    return h + put_in("</div><button class=\"big{}\" a=\"new\">{}</button><div class=\"foot\">{}{}</div>", saved_ ? " second" : "", confirm_new_ ? "Se borrará la partida guardada. Pulsa otra vez"_t : "Empezar"_t, link("lang", language() == Language::kEnglish ? "Español" : "English") + link("fullscreen", "Pantalla completa (F11)"_t), link("exit", "Salir"_t));
+    return h + put_in("</div><button class=\"big{}\" a=\"new\">{}</button><div class=\"foot\">{}{}</div>", saved_ ? " second" : "", confirm_new_ ? "Se borrará la partida guardada. Pulsa otra vez"_t : "Empezar"_t, link("atlas", "Ver el mapa nuevo de España"_t) + link("lang", language() == Language::kEnglish ? "Español" : "English") + link("fullscreen", "Pantalla completa (F11)"_t), link("exit", "Salir"_t));
 }
 
 // --- map: right panel and building bar ------------------------------------------

@@ -26,6 +26,11 @@ void Canvas::layer() {
     for (Glyphs& g : glyphs_) if (g.mesh) items_.push_back({rm_->MakeGeometry(std::move(g.mesh)), g.texture});
     glyphs_.clear();
 }
+void Canvas::picture(Rml::Texture t, Vec at, Vec size) {
+    layer(); Rml::Mesh m; const Rml::ColourbPremultiplied white(255, 255, 255, 255); constexpr float e = .001f;  // textures repeat: keep off the very edge
+    m.vertices = {{{at.x, at.y}, white, {e, e}}, {{at.x + size.x, at.y}, white, {1 - e, e}}, {{at.x + size.x, at.y + size.y}, white, {1 - e, 1 - e}}, {{at.x, at.y + size.y}, white, {e, 1 - e}}}; m.indices = {0, 1, 2, 0, 2, 3};
+    items_.push_back({rm_->MakeGeometry(std::move(m)), t});
+}
 bool Canvas::finish() { layer(); return !stale(); }
 bool Canvas::stale() const {
     auto* fe = Rml::GetFontEngineInterface();

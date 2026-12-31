@@ -1,4 +1,9 @@
 // Player-visible rules of the core, one small focused case each.
+#include "../src/sim/hexmap.hpp"
+#include <fstream>
+#include <iterator>
+#include <random>
+#include <span>
 #include "../src/sim/game.hpp"
 #include <algorithm>
 #include <cmath>
@@ -624,6 +629,29 @@ static void both_languages() {
     set_language(Language::kSpanish); CHECK(kGoodInfo[kSteel].name == "Acero"); CHECK(nth_division(22) == "22.ª División");
 }
 
+static void the_big_map_is_sound() {
+    std::string dir = __FILE__; dir.resize(dir.find_last_of("/\\") + 1); std::ifstream in(dir + "../data/spain.map", std::ios::binary);
+    const std::string b((std::istreambuf_iterator<char>(in)), {}); auto bytes = [](const std::string& x) { return std::span(reinterpret_cast<const std::uint8_t*>(x.data()), x.size()); };
+    HexMap m; CHECK(m.load(bytes(b))); if (!m.w) return;
+    int spain = 0; for (int i = 0; i < m.hexes(); ++i) spain += m.province[i] > 0;
+    CHECK(std::abs(spain * m.size * m.size * .8660254 / 500600. - 1) < .02);  // square kilometres of Spain
+    for (int i = 0; i < m.hexes(); ++i) {
+        CHECK(m.at(m.x(i), m.y(i)) == i); CHECK((m.land[i] == Land::kSea) == (m.holder[i] == Holder::kNobody)); CHECK((m.twin[i] & ~m.rail[i]) == 0);
+        for (int d = 0; d < 6; ++d) {
+            const int j = m.next(i, d), back = (d + 3) % 6; if (j >= 0) { CHECK(m.next(j, back) == i); CHECK(m.distance(i, j) == 1); }
+            for (auto* net : {&m.rail, &m.road, &m.twin, &m.river}) if ((*net)[i] >> d & 1) { CHECK(j >= 0 && m.land[j] != Land::kSea); CHECK(j >= 0 && ((*net)[j] >> back & 1)); }
+        }
+    }
+    auto town = [&](const char* n) { for (const Town& t : m.towns) if (t.name == n) return t.hex; CHECK(!"town"); return 0; };
+    const int mad = town("Madrid");
+    for (const char* n : {"Barcelona", "Valencia", "Sevilla", "Cádiz", "Bilbao", "La Coruña", "Gijón", "Badajoz", "Almería", "Cartagena", "Huelva", "Vigo", "Irún", "Teruel", "Toledo"}) { CHECK(!m.route(mad, town(n), m.rail).empty()); CHECK(!m.route(mad, town(n), m.road).empty()); }
+    CHECK(m.route(mad, town("Palma"), m.rail).empty());     // no train crosses the sea
+    const std::size_t km = m.route(mad, town("Barcelona"), m.rail).size() * 4; CHECK(km > 600 && km < 760);
+    for (auto [n, who] : {std::pair{"Madrid", Holder::kRepublic}, {"Mahón", Holder::kRepublic}, {"Bilbao", Holder::kRepublic}, {"Sevilla", Holder::kNational}, {"Palma", Holder::kNational}, {"Tetuán", Holder::kNational}, {"Oviedo", Holder::kNational}, {"Tánger", Holder::kNeutral}, {"Lisboa", Holder::kNeutral}}) CHECK(m.holder[town(n)] == who);
+    HexMap bad; CHECK(!bad.load(bytes(b.substr(0, b.size() - 3)))); CHECK(bad.w == 0); CHECK(!bad.load(bytes("nonsense"))); CHECK(!bad.load({}));
+    std::mt19937 dice(5); for (int k = 0; k < 40; ++k) { std::string x = b; for (int j = 0; j < 4; ++j) x[dice() % (k < 20 ? 60 : x.size())] = char(dice()); bad.load(bytes(x)); }  // must not crash
+}
+
 static void no_support_loses_the_war() {
     Game g(kRepublic, 1, 1); g.home.support = 1;
     g.end_week(); CHECK(g.over && g.over->winner == kNational);
@@ -693,7 +721,7 @@ int main(int argc, char** argv) {
     standing_orders();
     attack_plans();
     paid_operations();
-    reviewed_defects(); incidents_say_what_was_lost(); trucks_feed_the_divisions(); both_languages();
+    the_big_map_is_sound(); reviewed_defects(); incidents_say_what_was_lost(); trucks_feed_the_divisions(); both_languages();
     no_support_loses_the_war();
     save_keeps_the_home_front();
     for (int i = 1; i < argc; ++i) old_save_loads(argv[i]);

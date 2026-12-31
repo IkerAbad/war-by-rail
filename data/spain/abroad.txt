@@ -1,0 +1,35 @@
+# name shown | name in GeoNames | country | thousands | flags
+Lisboa|Lisbon|PT|590|p
+Oporto|Porto|PT|230|p
+Coímbra|Coimbra|PT|27|
+Évora|Évora|PT|22|
+Elvas|Elvas|PT|11|
+Faro|Faro|PT|15|p
+Beja|Beja|PT|12|
+Setúbal|Setúbal|PT|46|p
+Santarém|Santarém|PT|12|
+Entroncamento|Entroncamento|PT|4|r
+Abrantes|Abrantes|PT|8|
+Aveiro|Aveiro|PT|13|p
+Braga|Braga|PT|27|
+Guarda|Guarda|PT|8|
+Vilar Formoso|Vilar Formoso|PT|2|
+Valença do Minho|Valença|PT|3|
+Bayona|Bayonne|FR|32|p
+Hendaya|Hendaye|FR|6|
+Pau|Pau|FR|38|
+Tarbes|Tarbes|FR|33|
+Toulouse|Toulouse|FR|213|
+Carcasona|Carcassonne|FR|33|
+Narbona|Narbonne|FR|30|
+Perpiñán|Perpignan|FR|72|
+Cerbère|Cerbère|FR|2|
+Tánger|Tangier|MA|60|p
+Tetuán|Tétouan|MA|50|
+Larache|Larache|MA|25|p
+Alcazarquivir|Ksar El Kebir|MA|30|
+Xauen|Chefchaouene|MA|8|
+Villa Sanjurjo|Al Hoceïma|MA|5|p
+Orán|Oran|DZ|160|p
+Gibraltar|Gibraltar|GI|20|p
+Andorra|Andorra la Vella|AD|2|

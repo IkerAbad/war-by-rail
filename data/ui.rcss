@@ -31,6 +31,8 @@ scrollbarvertical sliderbar { width: 7dp; margin-left: 2dp; min-height: 30dp; bo
 .start #poster { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 .start #startbox { display: block; }
 .onmap #header, .page #header { display: flex; } .onmap #nav, .page #nav { display: flex; } .onmap #main, .page #main { display: flex; }
+.atlas #header, .atlas #main { display: flex; } .atlas #pagebox, .atlas #layers, .atlas #works { display: none; }
+.shown { display: flex; gap: 9dp; align-items: center; width: 100%; padding: 5dp 0; text-align: left; } .shown .ic { width: 21dp; flex: 0 0 auto; height: 21dp; border: 1.5dp #8b979c; border-radius: 5dp; font-size: 17dp; text-align: center; color: #ffffff; } .shown.on .ic { background-color: #24513f; border-color: #24513f; } #left #find { width: 100%; } #found button { display: block; text-align: left; }
 .page #centre, .page #right, .onmap #pagebox { display: none; }
 
 /* start */

@@ -1,0 +1,18 @@
+# looks around the big map: search, layers, measuring, zoom, thousands of clicks
+wait 100
+click [a="atlas"]
+wait 200
+click #find
+type logro
+wait 60
+shot /tmp/f1.bmp
+click #found button
+wait 60
+click [a="show 2"]
+click [a="measure"]
+at 700 400
+at 900 600
+wait 60
+shot /tmp/f2.bmp
+click [a="measure off"]
+monkey 800 3
