@@ -54,7 +54,47 @@ bool Atlas::load() {
     for (int i = 0; i < map_.hexes(); ++i) if (fights(i)) for (int d : {0, 4, 5}) if (const int j = map_.next(i, d); j >= 0 && fights(j) && map_.holder[std::size_t(j)] != map_.holder[std::size_t(i)]) front_.push_back({corner(map_, i, kSide[d][0]), corner(map_, i, kSide[d][1])});
     for (int i = 0; i < int(map_.towns.size()); ++i) by_size_.push_back(i);
     std::stable_sort(by_size_.begin(), by_size_.end(), [&](int a, int b) { return map_.towns[std::size_t(a)].people > map_.towns[std::size_t(b)].people; });
-    return true;
+    lay_tracks(); return true;
+}
+// Joins the sides that each hexagon keeps into long lines, once, so that dashes and sleepers run on without a break
+// and only what is in the window has to be looked at.
+void Atlas::lay_tracks() {
+    std::vector<std::uint8_t> known(std::size_t(map_.hexes())), wider(std::size_t(map_.hexes()));   // known: in Spain, by the database. wider: networks already laid here
+    for (std::size_t i = 0; i < known.size(); ++i) known[i] = map_.province[i] > 0;
+    for (const Station& s : map_.stations) known[std::size_t(s.hex)] = 1;
+    std::vector<std::vector<int>> here(std::size_t(map_.nets())); for (int s = 0; s < int(map_.stations.size()); ++s) here[map_.stations[std::size_t(s)].net].push_back(s);
+    for (int net = 0; net < map_.nets(); ++net) {
+        const auto &line = map_.line(net), &twin = map_.double_line(net); const bool narrow = net == kNarrow || (net > kNarrow && map_.others[std::size_t(net - 2)].narrow);
+        auto centre = [&](int i) { return Vec{map_.x(i), map_.y(i)}; };
+        struct Link { int to; bool twin, doubt; };
+        auto link = [&](int i, int d) { const int j = map_.next(i, d); return Link{j, (twin[std::size_t(i)] >> d & 1) != 0, j < 0 || (!known[std::size_t(i)] && !known[std::size_t(j)])}; };
+        auto sides = [&](int i) { std::vector<int> v; for (int d = 0; d < 6; ++d) if (line[std::size_t(i)] >> d & 1 && map_.next(i, d) >= 0) v.push_back(d); return v; };
+        auto through = [&](int i) { const auto v = sides(i); if (v.size() != 2) return false; const Link a = link(i, v[0]), b = link(i, v[1]); return a.twin == b.twin && a.doubt == b.doubt; };
+        auto bend = [&](int i, Vec a, Vec b, float t) { const Vec m = centre(i); return map_.town_at[std::size_t(i)] >= 0 ? (t < .5f ? a + (m - a) * (2 * t) : m + (b - m) * (2 * t - 1)) : a * ((1 - t) * (1 - t)) + m * (2 * t * (1 - t)) + b * (t * t); };
+        std::vector<std::uint8_t> done(line.size());
+        auto walk = [&](int from, int d) {
+            const Link first = link(from, d); Track t{{centre(from)}, {float(wider[std::size_t(from)])}, {}, {}, narrow, first.twin, first.doubt};
+            auto add = [&](Vec p, float n) { t.p.push_back(p); t.aside.push_back(n); };
+            for (int i = from;;) {
+                const int j = map_.next(i, d); done[std::size_t(i)] |= std::uint8_t(1 << d); done[std::size_t(j)] |= std::uint8_t(1 << (d + 3) % 6);
+                const float n = float(wider[std::size_t(j)]); const Vec a = (centre(i) + centre(j)) * .5f; add(a, (float(wider[std::size_t(i)]) + n) / 2);
+                int out = -1; if (through(j)) for (int s : sides(j)) if (!(done[std::size_t(j)] >> s & 1)) out = s;
+                if (out < 0) { add(centre(j), n); break; }
+                const Vec b = (centre(j) + centre(map_.next(j, out))) * .5f; for (float s : {.25f, .5f, .75f}) add(bend(j, a, b, s), n);
+                i = j; d = out;
+            }
+            t.low = t.high = t.p[0]; for (Vec p : t.p) t.low = {std::min(t.low.x, p.x), std::min(t.low.y, p.y)}, t.high = {std::max(t.high.x, p.x), std::max(t.high.y, p.y)};
+            tracks_.push_back(std::move(t));
+        };
+        for (const bool rings : {false, true}) for (int i = 0; i < map_.hexes(); ++i) if (line[std::size_t(i)] && (rings || !through(i))) for (int d : sides(i)) if (!(done[std::size_t(i)] >> d & 1)) walk(i, d);
+        for (int s : here[std::size_t(net)]) {              // on the line, not in the middle of the hexagon
+            const int i = map_.stations[std::size_t(s)].hex; const auto v = sides(i); Vec p = centre(i);
+            if (v.size() == 2 && through(i)) p = bend(i, (p + centre(map_.next(i, v[0]))) * .5f, (p + centre(map_.next(i, v[1]))) * .5f, .5f);
+            stops_.push_back({p, float(wider[std::size_t(i)]), s, narrow});
+        }
+        for (std::size_t i = 0; i < line.size(); ++i) wider[i] = std::uint8_t(wider[i] + (line[i] != 0));
+    }
+    std::stable_sort(tracks_.begin(), tracks_.end(), [](const Track& a, const Track& b) { return a.narrow > b.narrow; });   // the broad ones on top
 }
 
 // --- camera ---------------------------------------------------------------------------
@@ -76,7 +116,7 @@ void Atlas::centre(int h, Rml::Vector2f s, float dp) {
 }
 void Atlas::pick(int hex) {
     pick_ = hex; trip_.clear();
-    if (from_ >= 0 && hex >= 0 && hex != from_) { trip_ = map_.route(from_, hex, map_.rail); trip_rail_ = !trip_.empty(); if (!trip_rail_) trip_ = map_.route(from_, hex, map_.road); }
+    if (from_ >= 0 && hex >= 0 && hex != from_) { for (int n = 0; n < map_.nets(); ++n) if (auto way = map_.route(from_, hex, map_.line(n)); !way.empty() && (trip_.empty() || way.size() < trip_.size())) trip_ = std::move(way); trip_rail_ = !trip_.empty(); if (!trip_rail_) trip_ = map_.route(from_, hex, map_.road); }
 }
 
 // --- picture ------------------------------------------------------------------------------
@@ -90,6 +130,44 @@ void Atlas::network(Canvas& c, const std::vector<std::uint8_t>& lines, int c0, i
             Vec p[5]; for (int s = 0; s < 5; ++s) { const float t = float(s) / 4; p[s] = out[0] * ((1 - t) * (1 - t)) + a * (2 * t * (1 - t)) + out[1] * (t * t); }
             if (dash > 0) c.dashes(p[0], p[2], width, dash, dash, k), c.dashes(p[2], p[4], width, dash, dash, k); else if (map_.size * cam_.k < 9) { const Vec q[3] = {p[0], p[2], p[4]}; c.line(q, width, k); } else c.line(p, width, k);
         } else { if (width > 2.5f && dash <= 0) c.circle(a, width / 2, k); for (int s = 0; s < n; ++s) if (dash > 0) c.dashes(a, out[s], width, dash, dash, k); else c.line(a, out[s], width, k); }
+    }
+}
+// Told apart by their shape, without a key: broad gauge, a thick line, with a pale one inside where the track is double;
+// narrow gauge, a thin line with sleepers across it; broken, what nobody has checked yet.
+void Atlas::draw_tracks(Canvas& c, Rml::Vector2f size, float u) const {
+    const bool close = map_.size * cam_.k >= 9 * u; const float margin = 12 * u; std::vector<Vec> p;
+    std::vector<std::vector<Vec>> inside;
+    for (const Track& t : tracks_) {
+        const Vec a = S(t.low.x, t.low.y), b = S(t.high.x, t.high.y); if (b.x < -margin || b.y < -margin || a.x > size.x + margin || a.y > size.y + margin) continue;
+        p.clear(); for (std::size_t i = 0; i < t.p.size(); ++i) if (close || i + 1 == t.p.size() || i % 2 == 0) p.push_back(aside(t.p[i], t.aside[i], u));
+        const float wide = t.narrow ? 1.25f * u : t.twin ? 3.8f * u : 2.3f * u; const Ink ink{t.doubt ? 0x4a4d40u : kInk};
+        if (!t.doubt) c.line(p, wide, ink);
+        // along the line, one sleeper or one dash at a time
+        if (t.doubt || t.narrow) {
+            const float step = (t.doubt ? 8.5f : 6.5f) * u, on = t.doubt ? 5 * u : 0; float next = step / 2, gone = 0; Vec from{}; bool open = false;
+            for (std::size_t i = 1; i < p.size(); ++i) {
+                const Vec d = p[i] - p[i - 1]; const float l = std::hypot(d.x, d.y); if (l <= 0) continue;
+                const Vec f = d * (1 / l), n{-f.y, f.x};
+                auto seen = [&](Vec q) { return q.x > -margin && q.y > -margin && q.x < size.x + margin && q.y < size.y + margin; };
+                for (; next <= gone + l; ) {
+                    const Vec q = p[i - 1] + f * (next - gone);
+                    if (!t.doubt) { if (seen(q)) c.line(q - n * (2.7f * u), q + n * (2.7f * u), 1.25f * u, ink); next += step; }
+                    else if (!open) from = q, open = true, next += on;
+                    else { if (seen(q)) { c.line(from, q, wide, ink); if (t.narrow) { const Vec m = (from + q) * .5f; c.line(m - n * (2.7f * u), m + n * (2.7f * u), 1.25f * u, ink); } } open = false; next += step - on; }
+                }
+                gone += l;
+            }
+        }
+        if (t.twin && !t.doubt && !t.narrow) inside.push_back(p);
+    }
+    if (close && !inside.empty()) { c.layer(); for (const auto& q : inside) c.line(q, 1.4f * u, {kPaper}); }
+}
+void Atlas::draw_stops(Canvas& c, Rml::Vector2f size, float dp, float u) const {
+    const float r = std::clamp(map_.size * cam_.k / (9 * dp), 1.5f, 2.6f) * 1.5f * dp;
+    for (const Stop& s : stops_) {
+        const Vec p = aside(s.at, s.aside, u); if (p.x < -r || p.y < -r || p.x > size.x + r || p.y > size.y + r) continue;
+        if (s.narrow) c.circle(p, r * .95f, {kInk}), c.circle(p, r * .95f - 1.2f * dp, {kPaper});
+        else c.box(p.x - r, p.y - r, 2 * r, 2 * r, 0, {kInk}), c.box(p.x - r + 1.3f * dp, p.y - r + 1.3f * dp, 2 * r - 2.6f * dp, 2 * r - 2.6f * dp, 0, {kPaper});
     }
 }
 void Atlas::draw(Canvas& c, Rml::RenderManager& rm, Rml::Vector2f size, float dp) {
@@ -117,9 +195,7 @@ void Atlas::draw(Canvas& c, Rml::RenderManager& rm, Rml::Vector2f size, float dp
     }
     if (show_[kRoads]) { network(c, map_.road, c0, c1, r0, r1, 2.6f * u, {0x7a5a36}); if (cell >= 9 * dp) network(c, map_.road, c0, c1, r0, r1, 1.3f * u, {0xf3e3b4}); }
     if (show_[kRails]) {
-        network(c, map_.rail, c0, c1, r0, r1, 2.2f * u, {kInk});
-        network(c, map_.twin, c0, c1, r0, r1, 3.6f * u, {kInk});
-        if (cell >= 12 * dp) { c.layer(); network(c, map_.twin, c0, c1, r0, r1, 1.7f * u, {kPaper}, 3.5f * u); }
+        draw_tracks(c, size, u); if (cell >= 12 * dp) c.layer(), draw_stops(c, size, dp, u);
     }
     if (show_[kHolders]) for (float w : {4.6f, 2.f}) for (const Side& s : front_) { const Vec a = S(s.a.x, s.a.y), b = S(s.b.x, s.b.y); if (std::max(a.x, b.x) < 0 || std::min(a.x, b.x) > size.x || std::max(a.y, b.y) < 0 || std::min(a.y, b.y) > size.y) continue; const Ink ink{w > 4 ? kInk : 0xc7342au}; c.line(a, b, w * u, ink); if (cell > 7 * dp) c.circle(a, w * u / 2, ink), c.circle(b, w * u / 2, ink); }
     if (!trip_.empty()) { std::vector<Vec> p; for (int i : trip_) p.push_back(S(i)); c.line(p, 7 * u, {kInk, .8f}); c.line(p, 4 * u, {kAmber}); }
@@ -139,6 +215,13 @@ void Atlas::draw(Canvas& c, Rml::RenderManager& rm, Rml::Vector2f size, float dp
         if (std::any_of(taken.begin(), taken.end(), [&](const Box& o) { return b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0; })) continue;
         taken.push_back(b); c.text(t.name, {p.x, y}, f, t.people >= 15 ? 700 : 600, {t.abroad ? 0x4d5551u : kInk}, Align::kCentre, {kPaper, .92f}, 2.4f * dp);
     }
+    if (show_[kRails] && show_[kNames] && cell >= 30 * dp) for (const Stop& s : stops_) {   // stations, where no town has written its name
+        const Station& t = map_.stations[std::size_t(s.station)]; const Vec p = aside(s.at, s.aside, u); if (p.x < -80 || p.y < -30 || p.x > size.x + 80 || p.y > size.y + 30) continue;
+        if (const int town = map_.town_at[std::size_t(t.hex)]; town >= 0 && plain(map_.towns[std::size_t(town)].name) == plain(t.name)) continue;
+        const float f = 12 * dp, wide = float(t.name.size()) * f * .46f, y = p.y + 16 * dp; const Box b{p.x - wide / 2, y - f, p.x + wide / 2, y + f * .2f};
+        if (std::any_of(taken.begin(), taken.end(), [&](const Box& o) { return b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0; })) continue;
+        taken.push_back(b); c.text(t.name, {p.x, y}, f, 600, {0x4d5551}, Align::kCentre, {kPaper, .92f}, 2.2f * dp);
+    }
     c.layer(); draw_war(c, size, dp);
     if (hover_ >= 0 && cell >= 7 * dp) outline(c, hover_, 2 * dp, {kPaper, .9f});
     if (from_ >= 0) outline(c, from_, 3.4f * dp, {0x2f8f55});
@@ -157,7 +240,7 @@ std::string Atlas::rml_left() const {
     h += "<h3>Buscar un pueblo</h3><input type=\"text\" id=\"find\" value=\"\" maxlength=\"40\"/><div id=\"found\"/><h3>Qué se ve</h3><div class=\"shows\">"_t;
     const std::string names[kShows] = {"Quién manda (20 de julio de 1936)"_t, "Vías de tren"_t, "Carreteras (aproximadas)"_t, "Ríos"_t, "Hexágonos, al acercarse"_t, "Nombres"_t};
     for (int i = 0; i < kShows; ++i) h += put_in("<button class=\"shown {}\" a=\"show {}\"><i class=\"ic\">{}</i><span>{}</span></button>", show_[std::size_t(i)] ? "on" : "", i, show_[std::size_t(i)] ? "v" : " ", names[i]);
-    return h + "</div><p class=\"soft\">Costa y ríos: Natural Earth. Pueblos y alturas: GeoNames, CC BY 4.0. Vías de 1936, poblaciones y frente: nuestros, por contrastar.</p>"_t;
+    return h + "</div><p class=\"soft\">Costa y ríos: Natural Earth. Pueblos y alturas: GeoNames, CC BY 4.0. Vías y estaciones de 1936: a partir de Guillermo Esteban-Oliver y Jordi Martí-Henneberg, Railways of Spain GIS (1848-2023), Universitat de Lleida, doi.org/10.34810/data917, licencia CC BY 4.0 (creativecommons.org/licenses/by/4.0). Modificado: líneas abiertas el 20 de julio de 1936, corregidas con otras fuentes y pasadas a hexágonos de 4 km. Vías de Portugal, Francia y Marruecos (a trazos), poblaciones y frente: nuestros, por contrastar.</p>"_t;
 }
 std::string Atlas::rml_found(const std::string& typed) const {
     const std::string want = plain(typed); if (want.size() < 2) return "";

@@ -2884,8 +2884,8 @@ Hexagons, when close
 Nombres
 Names
 
-Costa y ríos: Natural Earth. Pueblos y alturas: GeoNames, CC BY 4.0. Vías de 1936, poblaciones y frente: nuestros, por contrastar.
-Coast and rivers: Natural Earth. Towns and heights: GeoNames, CC BY 4.0. Railways of 1936, populations and front: ours, still to be checked.
+Costa y ríos: Natural Earth. Pueblos y alturas: GeoNames, CC BY 4.0. Vías y estaciones de 1936: a partir de Guillermo Esteban-Oliver y Jordi Martí-Henneberg, Railways of Spain GIS (1848-2023), Universitat de Lleida, doi.org/10.34810/data917, licencia CC BY 4.0 (creativecommons.org/licenses/by/4.0). Modificado: líneas abiertas el 20 de julio de 1936, corregidas con otras fuentes y pasadas a hexágonos de 4 km. Vías de Portugal, Francia y Marruecos (a trazos), poblaciones y frente: nuestros, por contrastar.
+Coast and rivers: Natural Earth. Towns and heights: GeoNames, CC BY 4.0. Railways and stations of 1936: based on Guillermo Esteban-Oliver and Jordi Martí-Henneberg, Railways of Spain GIS (1848-2023), University of Lleida, doi.org/10.34810/data917, licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Modified: lines open on 20 July 1936, corrected from other sources and laid on 4 km hexagons. Railways of Portugal, France and Morocco (broken lines), populations and front: ours, still to be checked.
 
 No hay ninguno con ese nombre.
 No town has that name.
