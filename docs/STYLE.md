@@ -29,7 +29,7 @@ Colour never speaks alone: a state also has a word, a shape or an icon.
 
 ## Railways on the map of Spain
 
-Told apart by their shape, without a key:
+Told apart by their shape, without a key, also with all of Spain in a small window: there the lines get thinner, but sleepers and dashes keep their size.
 
 | Line | Drawn as |
 |---|---|
