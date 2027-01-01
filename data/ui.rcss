@@ -45,6 +45,7 @@ scrollbarvertical sliderbar { width: 7dp; margin-left: 2dp; min-height: 30dp; bo
 .big.second { background-color: #22324a; color: #f2efe4; border-color: #f0b03a; } .big.second:hover { background-color: #31466a; }
 .foot { margin-top: 12dp; } .foot .x { color: #b4c0ca; font-weight: 400; } .foot .x:hover { color: #ffffff; }
 
+.brand.wide { width: 300dp; } .news { display: block; width: 100%; text-align: left; padding: 7dp 0; border-bottom: 1dp #d5dbd9; font-size: 15dp; line-height: 1.3; } .news small { display: block; color: #55626d; font-size: 13dp; } .news:hover { color: #24513f; } .line { padding: 7dp 0; border-bottom: 1dp #d5dbd9; } .line p { margin: 2dp 0 6dp; } .line .b { padding: 3dp 10dp; font-size: 14dp; } .line .b.on { padding: 2dp 9dp; } #header .b { color: #14202e; }
 /* header */
 #header { align-items: center; gap: 18dp; background-color: #14202e; color: #eef1ee; padding: 9dp 18dp; flex: 0 0 auto; }
 .brand { width: 262dp; } .brand b { display: block; font-family: Barlow Semi; font-size: 26dp; line-height: 1; } .brand span { display: block; color: #b4c0ca; font-size: 14dp; white-space: nowrap; margin-top: 3dp; }

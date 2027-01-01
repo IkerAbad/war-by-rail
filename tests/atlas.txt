@@ -15,4 +15,6 @@ at 900 600
 wait 60
 shot /tmp/f2.bmp
 click [a="measure off"]
-monkey 800 3
+click [a="war 2"]
+wait 2000
+monkey 1500 3

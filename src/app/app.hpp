@@ -25,7 +25,7 @@ public:
     bool load();                                           // the document; false if something is missing
     void update(double now);                               // runs pending actions and animation
     void resized();
-    bool animating() const { return !trains_.empty() || view_ == View::kStart; }
+    bool animating() const;
     bool quit() const { return quit_; }
     std::function<void()> toggle_fullscreen, retitle;           // the window belongs to main
 

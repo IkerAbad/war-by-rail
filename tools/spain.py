@@ -141,6 +141,7 @@ for line in open(f'{ROOT}/spain/rail.txt', encoding='utf-8'):
     s = [x.strip() for x in line.split(',')]
     for a, b in zip(s, s[1:]):
         if a not in where or b not in where: print('rail:', a, b); continue
+        if math.dist(centre(*where[a]), centre(*where[b])) > 150: sys.exit(f'{a} and {b} are too far apart to be neighbours on a line: is one of them another town with the same name?')
         w = path(where[a], where[b], .03, rail); length += len(w) - 1; lay(w, rail, *([double] if kind == 'd' else []))
 main = [(n, where[n]) for n, c, r, p, f in towns if n in where]
 for i, (n, a) in enumerate(main):                           # roads: each town with its natural neighbours

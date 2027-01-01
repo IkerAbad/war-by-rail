@@ -1,3 +1,4 @@
+# source: pending, written from memory
 # name shown | name in GeoNames | country | thousands | flags
 Lisboa|Lisbon|PT|590|p
 Oporto|Porto|PT|230|p

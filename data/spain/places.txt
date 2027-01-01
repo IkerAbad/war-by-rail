@@ -1,3 +1,4 @@
+# source: pending, written from memory
 # Towns that matter in 1936. name shown | name in GeoNames, or @lat,lon | thousands of people (about 1930, rounded, from memory: check) | p port, r railway works, i industry
 Madrid|Madrid|950|ri
 Barcelona|Barcelona|1000|pri
@@ -191,7 +192,7 @@ Tardienta|Tardienta|2|r
 Montblanch|Montblanc|5|
 Daroca|Daroca|4|
 Caminreal|Caminreal|1|r
-La Encina|La Encina|1|r
+La Encina|@38.7661,-0.9537|1|r
 Montoro|Montoro|14|
 Espeluy|Espeluy|1|r
 Bobadilla|@37.0376,-4.7282|1|r

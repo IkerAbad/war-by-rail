@@ -1,8 +1,10 @@
 // The map of all Spain: loads it, draws what fits in the window and says what each hexagon holds.
 #pragma once
-#include "../sim/hexmap.hpp"
+#include "../engine/engine.hpp"
 #include "app.hpp"
 #include <RmlUi/Core/CallbackTexture.h>
+#include <map>
+#include <memory>
 
 namespace syl {
 
@@ -22,7 +24,17 @@ public:
     void pick(int hex); void measure() { from_ = pick_; trip_.clear(); } void stop_measuring() { from_ = -1; trip_.clear(); } bool measuring() const { return from_ >= 0; }
     void toggle(int show) { if (show >= 0 && show < kShows) show_[show] = !show_[show]; }
 
+    // the war on this map (railway.cpp)
+    bool start_war(std::string& error); void play(int speed); bool advance(double now); bool running() const { return speed_ > 0; }
+    void cut_here(); void set_priority(int service, int priority); void centre(int hex, Rml::Vector2f size, float dp);
+    std::string rml_clock() const, rml_war() const;
+
 private:
+    struct Place { float at; int first, steps; };
+    void draw_war(Canvas& c, Rml::Vector2f size, float dp) const;
+    std::string clock(int hour) const, tell(const war::Event& e) const, town_name(int hex) const, depot_name(int id) const;
+    std::unique_ptr<war::Engine> engine_; war::World war_; std::map<int, Place> before_; int speed_ = 0; double last_ = -1, fraction_ = 0;
+
     struct Strip { int row, first, last; Holder holder; };
     struct Side { Vec a, b; };
     Vec S(float x, float y) const { return {x * cam_.k + cam_.x, y * cam_.k + cam_.y}; }

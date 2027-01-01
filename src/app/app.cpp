@@ -84,7 +84,7 @@ void App::refresh() {
     doc_->SetClass("start", view_ == View::kStart); doc_->SetClass("onmap", view_ == View::kMap); doc_->SetClass("page", view_ != View::kMap && view_ != View::kStart);
     const bool atlas = view_ == View::kAtlas; doc_->SetClass("atlas", atlas); if (atlas) doc_->SetClass("page", false);
     if (view_ == View::kStart) { set("startbox", rml_start()); redraw("poster"); return; }
-    if (atlas) { set("header", put_in("<div class=\"brand\"><b>{}</b></div><div class=\"grow\"/><button class=\"end\" a=\"leaveatlas\">{}</button>", game_title(), "Volver"_t)); set("left", atlas_->rml_left()); set("right", atlas_->rml_right()); return redraw("map"); }
+    if (atlas) { set("header", put_in("<div class=\"brand\"><b>{}</b></div>{}<div class=\"grow\"/><button class=\"end\" a=\"leaveatlas\">{}</button>", game_title(), atlas_->rml_clock(), "Volver"_t)); set("left", atlas_->rml_left()); set("right", atlas_->rml_right() + atlas_->rml_war()); return redraw("map"); }
     f_ = g_.forecast(); b_ = g_.balance(f_);
     set("header", rml_header()); set("nav", rml_nav()); set("left", rml_left());
     if (view_ == View::kMap) {
@@ -104,6 +104,7 @@ void App::open_dialog(std::string rml, bool wide) {
     d->SetInnerRML(dialog_); d->SetClass("wide", wide); doc_->GetElementById("veil")->SetClass("show", true); ctx_->Update(); d->SetScrollTop(y); tip_for_ = nullptr;
 }
 void App::close_dialog() { dialog_.clear(); doc_->GetElementById("veil")->SetClass("show", false); doc_->GetElementById("dialog")->SetInnerRML(""); tip_for_ = nullptr; }
+bool App::animating() const { return !trains_.empty() || view_ == View::kStart || (view_ == View::kAtlas && atlas_ && atlas_->running()); }
 void App::update(double now) {
     now_ = now;
     const auto q = std::move(queue_); queue_.clear();
@@ -115,6 +116,7 @@ void App::update(double now) {
         redraw("map");
     }
     if (view_ == View::kStart) redraw("poster");
+    if (view_ == View::kAtlas && atlas_ && atlas_->running()) { if (atlas_->advance(now_)) refresh(); redraw("map"); }
 }
 
 // --- games --------------------------------------------------------------------------
@@ -187,13 +189,17 @@ void App::act(const std::string& v, const std::string& a) {
     if (v == "close") { close_dialog(); if (playing_) refresh(); if (std::exchange(report_, false) && !g_.over && g_.home.dilemma >= 0) show_dilemma(); return; }
     if (v == "fullscreen") { if (toggle_fullscreen) toggle_fullscreen(); return; }
     if (v == "atlas") {
-        if (!atlas_) { atlas_ = std::make_unique<Atlas>(); if (!atlas_->load()) { atlas_.reset(); return toast("No se ha podido abrir el mapa."_t); } }
+        if (!atlas_) { atlas_ = std::make_unique<Atlas>(); if (!atlas_->load()) { atlas_.reset(); return toast("No se ha podido abrir el mapa."_t); } std::string error; if (!atlas_->start_war(error)) Rml::Log::Message(Rml::Log::LT_WARNING, "scenario: %s", error.c_str()); }
         view_ = View::kAtlas; return refresh();
     }
     if (view_ == View::kAtlas) {
         const auto s = map_size();
         if (v == "leaveatlas") { view_ = View::kStart; atlas_.reset(); return refresh(); }
         if (v == "zoom") { if (n) atlas_->zoom(n > 0 ? 1.5f : 1 / 1.5f, {s.x / 2, s.y / 2}, s); else atlas_->whole(s); return redraw("map"); }
+        if (v == "war") atlas_->play(n);
+        if (v == "cut") atlas_->cut_here();
+        if (v == "priority") atlas_->set_priority(n, second_int(a));
+        if (v == "place") atlas_->centre(n, s, ctx_->GetDensityIndependentPixelRatio());
         if (v == "show") atlas_->toggle(n);
         if (v == "hex") atlas_->pick(n);
         if (v == "town") atlas_->go(n, s, ctx_->GetDensityIndependentPixelRatio());
@@ -307,7 +313,7 @@ void App::act(const std::string& v, const std::string& a) {
 void App::key(Rml::Input::KeyIdentifier k) {
     using namespace Rml::Input;
     if (auto* f = ctx_->GetFocusElement(); f && f->GetTagName() == "input") return;
-    if (view_ == View::kAtlas) { if (k == KI_ESCAPE) queue("leaveatlas"); if (k == KI_ADD || k == KI_OEM_PLUS) queue("zoom 1"); if (k == KI_SUBTRACT || k == KI_OEM_MINUS) queue("zoom -1"); return; }
+    if (view_ == View::kAtlas) { if (k == KI_ESCAPE) queue("leaveatlas"); if (k == KI_SPACE) queue("war 1"); if (k == KI_ADD || k == KI_OEM_PLUS) queue("zoom 1"); if (k == KI_SUBTRACT || k == KI_OEM_MINUS) queue("zoom -1"); return; }
     if (view_ == View::kStart) { if (k == KI_RETURN) queue(saved_ ? "continue" : "new"); return; }
     if (k == KI_ESCAPE) { if (dialog_open()) queue("close"); else if (tool_ >= 0) queue("tool -1"); else if (view_ != View::kMap) queue("view map"); else if (zone_ >= 0 || edge_ >= 0) { select_zone(-1); refresh(); } return; }
     if (k == KI_RETURN) return queue(dialog_open() ? "close" : "endweek");

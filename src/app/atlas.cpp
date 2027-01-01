@@ -68,7 +68,11 @@ void Atlas::zoom(float f, Vec at, Rml::Vector2f s) { const float x = (at.x - cam
 void Atlas::drag(const Camera& start, Vec d, Rml::Vector2f s) { cam_ = start; cam_.x += d.x; cam_.y += d.y; clamp(s); }
 void Atlas::go(int town, Rml::Vector2f s, float dp) {
     if (town < 0 || town >= int(map_.towns.size())) return;
-    const int h = map_.towns[std::size_t(town)].hex; cam_.k = std::max(cam_.k, 6 * dp); cam_.x = s.x / 2 - map_.x(h) * cam_.k; cam_.y = s.y / 2 - map_.y(h) * cam_.k; clamp(s); pick(h);
+    centre(map_.towns[std::size_t(town)].hex, s, dp);
+}
+void Atlas::centre(int h, Rml::Vector2f s, float dp) {
+    if (h < 0 || h >= map_.hexes()) return;
+    cam_.k = std::max(cam_.k, 6 * dp); cam_.x = s.x / 2 - map_.x(h) * cam_.k; cam_.y = s.y / 2 - map_.y(h) * cam_.k; clamp(s); pick(h);
 }
 void Atlas::pick(int hex) {
     pick_ = hex; trip_.clear();
@@ -134,7 +138,7 @@ void Atlas::draw(Canvas& c, Rml::RenderManager& rm, Rml::Vector2f size, float dp
         if (std::any_of(taken.begin(), taken.end(), [&](const Box& o) { return b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0; })) continue;
         taken.push_back(b); c.text(t.name, {p.x, y}, f, t.people >= 15 ? 700 : 600, {t.abroad ? 0x4d5551u : kInk}, Align::kCentre, {kPaper, .92f}, 2.4f * dp);
     }
-    c.layer();
+    c.layer(); draw_war(c, size, dp);
     if (hover_ >= 0 && cell >= 7 * dp) outline(c, hover_, 2 * dp, {kPaper, .9f});
     if (from_ >= 0) outline(c, from_, 3.4f * dp, {0x2f8f55});
     if (pick_ >= 0) { outline(c, pick_, 5.5f * dp, {kInk}); outline(c, pick_, 2.8f * dp, {kAmber}); }
@@ -148,7 +152,7 @@ void Atlas::draw(Canvas& c, Rml::RenderManager& rm, Rml::Vector2f size, float dp
 // --- panels ----------------------------------------------------------------------------------
 std::string Atlas::rml_left() const {
     long land = 0, spain = 0; for (int i = 0; i < map_.hexes(); ++i) { land += map_.land[std::size_t(i)] != Land::kSea; spain += map_.province[std::size_t(i)] > 0; }
-    std::string h = put_in("<h2>España entera</h2><p>El mapa de la guerra completa. Cada hexágono mide {} km. España tiene {}; todo el mapa, {}.</p><p class=\"soft\">De momento se mira. Las reglas de Madrid pasarán aquí por partes.</p>"_t, int(map_.size), number(spain), number(map_.hexes()));
+    std::string h = put_in("<h2>España entera</h2><p>El mapa de la guerra completa. Cada hexágono mide {} km. España tiene {}; todo el mapa, {}.</p><p class=\"soft\">De momento solo andan los trenes. El resto de las reglas pasará aquí por partes.</p>"_t, int(map_.size), number(spain), number(map_.hexes()));
     h += "<h3>Buscar un pueblo</h3><input type=\"text\" id=\"find\" value=\"\" maxlength=\"40\"/><div id=\"found\"/><h3>Qué se ve</h3><div class=\"shows\">"_t;
     const std::string names[kShows] = {"Quién manda (20 de julio de 1936)"_t, "Vías de tren"_t, "Carreteras (aproximadas)"_t, "Ríos"_t, "Hexágonos, al acercarse"_t, "Nombres"_t};
     for (int i = 0; i < kShows; ++i) h += put_in("<button class=\"shown {}\" a=\"show {}\"><i class=\"ic\">{}</i><span>{}</span></button>", show_[std::size_t(i)] ? "on" : "", i, show_[std::size_t(i)] ? "v" : " ", names[i]);

@@ -2857,8 +2857,8 @@ All of Spain
 El mapa de la guerra completa. Cada hexágono mide {} km. España tiene {}; todo el mapa, {}.
 The map of the whole war. Each hexagon is {} km across. Spain has {}; the whole map, {}.
 
-De momento se mira. Las reglas de Madrid pasarán aquí por partes.
-For now you can only look. The rules of Madrid will move here step by step.
+De momento solo andan los trenes. El resto de las reglas pasará aquí por partes.
+For now only the trains run. The rest of the rules will move here step by step.
 
 Buscar un pueblo
 Find a town
@@ -2970,3 +2970,135 @@ Stop measuring
 
 Ver el mapa nuevo de España
 See the new map of Spain
+
+Combustible
+Fuel
+
+Materiales
+Materials
+
+junio
+June
+
+julio
+July
+
+agosto
+August
+
+septiembre
+September
+
+octubre
+October
+
+{} de {} de {}, {}:00
+{} {} {}, {}:00
+
+{} trenes en marcha
+{} trains on the move
+
+Poner en marcha
+Start the clock
+
+Más rápido
+Faster
+
+Sale de {} un tren con {} para {}.
+A train leaves {} with {} for {}.
+
+Llegan {} a {}, a su hora.
+{} reach {}, on time.
+
+Llegan {} a {} con {} de retraso.
+{} reach {}, {} late.
+
+Un tren no sale de {}: no quedan locomotoras.
+A train cannot leave {}: no locomotives are left.
+
+Un tren no sale de {}: faltan {} de carbón.
+A train cannot leave {}: it needs {} of coal.
+
+Un tren no sale de {}: no hay nada que cargar.
+A train cannot leave {}: there is nothing to load.
+
+Un tren no sale de {}: no hay vía libre hasta su destino.
+A train cannot leave {}: no open line reaches its destination.
+
+En {} se pierde un tren del horario.
+In {} a train of the timetable is missed.
+
+Un tren se queda parado cerca de {}: la vía está cortada y no hay otra.
+A train is stranded near {}: the line is cut and there is no other.
+
+Un tren da un rodeo cerca de {} y tardará {} más.
+A train takes another way near {} and will be {} late.
+
+Un tren vuelve a andar cerca de {}.
+A train moves again near {}.
+
+El enemigo captura un tren cerca de {} con {}.
+The enemy captures a train near {} with {}.
+
+Vía cortada cerca de {}: {} horas de obra.
+Line cut near {}: {} hours of work.
+
+Vía reparada cerca de {}.
+Line repaired near {}.
+
+Se pierde el depósito de {}, con {} y {} locomotoras.
+The depot of {} is lost, with {} and {} locomotives.
+
+Tren de vuelta a {}
+Train going back to {}
+
+Tren de {} a {}
+Train from {} to {}
+
+Parado: no hay vía libre.
+Stranded: no open line.
+
+Retraso previsto
+Expected delay
+
+ninguno
+none
+
+Locomotoras libres
+Free locomotives
+
+A {}, {}
+To {}, {}
+
+Cada {} horas. Próximo: {}
+Every {} hours. Next: {}
+
+Primero
+First
+
+Último
+Last
+
+Horario
+Timetable
+
+Vía cortada aquí: faltan {} horas de obra.
+Line cut here: {} hours of work left.
+
+Cortar la vía aquí (prueba)
+Cut the line here (test)
+
+Ponlos en marcha arriba. Salen con su horario y andan por las vías de verdad.
+Start the clock above. They leave by the timetable and run on the real lines.
+
+Cantidades y horarios de prueba.
+Loads and times are placeholders.
+
+Lo último
+Latest news
+
+Un tren con {} da la vuelta cerca de {}: su destino ya no es nuestro.
+A train with {} turns back near {}: its destination is no longer ours.
+
+Un tren devuelve {} a {}: no pudo entregarlas.
+A train brings {} back to {}: it could not deliver them.

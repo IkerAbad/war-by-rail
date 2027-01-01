@@ -1,0 +1,36 @@
+# source: pending, invented to try the engine
+# 20 July 1936. Stocks, locomotives and trains are placeholders to try the engine, not history.
+name july_1936
+date 1936 7 20
+
+# Republic
+depot Madrid      engines 14 food 900  ammo 700 arms 120 fuel 300 coal 2500 materials 400
+depot Barcelona   engines 16 food 1200 ammo 400 arms 200 fuel 500 coal 3000 materials 2500
+depot Valencia    engines 12 food 4000 ammo 200 fuel 600 coal 2500 materials 600
+depot Albacete    engines 6  food 800  ammo 150 coal 900
+depot Cartagena   engines 6  food 300  ammo 1200 fuel 900 coal 1200
+depot Alicante    engines 4  food 900  fuel 400 coal 700
+depot Lérida      engines 4  food 500  coal 600
+depot Bilbao      engines 6  food 200  coal 2500 materials 1800
+depot Santander   engines 4  food 500  coal 700
+
+# Nationalists
+depot Valladolid  engines 10 food 2500 ammo 300 coal 1800
+depot Burgos      engines 6  food 900  ammo 300 coal 900
+depot Zaragoza    engines 9  food 1800 ammo 500 coal 1300
+depot Pamplona    engines 5  food 900  ammo 200 coal 600
+depot Salamanca   engines 5  food 1400 coal 700
+depot Sevilla     engines 9  food 1500 ammo 400 fuel 300 coal 1500
+depot Cádiz       engines 5  food 300  ammo 500 fuel 400 coal 900
+
+train Valencia  Madrid    every 12 at 6  priority 1 food 220 fuel 30
+train Cartagena Madrid    every 24 at 5  priority 0 ammo 90 fuel 60
+train Barcelona Valencia  every 24 at 8  priority 1 materials 120 arms 15
+train Barcelona Lérida    every 24 at 7  priority 0 ammo 40 arms 10
+train Albacete  Madrid    every 24 at 10 priority 2 food 60
+train Alicante  Albacete  every 48 at 9  priority 2 food 90 fuel 30
+train Valladolid Burgos   every 24 at 6  priority 1 food 150
+train Burgos    Zaragoza  every 24 at 9  priority 0 ammo 40 food 60
+train Pamplona  Zaragoza  every 24 at 7  priority 1 food 90
+train Salamanca Valladolid every 24 at 8 priority 2 food 120
+# Sevilla and Cádiz have no train yet: part of the line between them is not theirs on this date.
