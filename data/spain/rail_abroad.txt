@@ -10,5 +10,10 @@ Badajoz, Elvas, Abrantes, Entroncamento
 Valencia de Alcántara, Abrantes
 d Lisboa, Santarém, Entroncamento, Coímbra, Aveiro, Oporto
 Lisboa, Setúbal, Évora, Beja, Faro
+# Ceuta-Tetuán: a metre, at work from 1918 to 1958.
+# source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-ceuta-a-tetuan-protectorado-occidental-de-marruecos/; its course, pending
 n Ceuta, Tetuán
-Tánger, Alcazarquivir
+# Tánger-Fez: the European gauge, 1.44 m in the text of 1913 and 1,450 mm in Peris Torner; trains in the Spanish zone since July 1927. It joins no Spanish line.
+# source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-tanger-a-fez-protectorado-de-marruecos/; its course, and the line of Larache to Alcazarquivir, pending
+net tangerfez broad
+on tangerfez Tánger, Alcazarquivir

@@ -40,6 +40,12 @@ assert broad[r][c] and (c, r) == grid.cell(0, .5)
 run, = grid.trace(main, land)
 assert all(b in grid.around(*a) for a, b in zip(run, run[1:]))
 assert not any(b in grid.around(*a) for a, b in zip(run, run[2:])), 'clipped corners left in'
+# a course that looks into the hexagon next door and comes back leaves no stub there, unless a station stands in it
+_, northeast, _, _, _, southeast = grid.around(20, 20); west, middle, out = grid.centre(18, 20), grid.centre(20, 20), grid.centre(*northeast)
+peep = [m + .6 * (s - m) for m, s in zip(middle, grid.centre(*southeast))]
+course = [west, middle, peep, middle, out]; straight = [(18, 20), (19, 20), (20, 20), northeast]
+assert grid.cell(*peep) == southeast and grid.trace(course, land) == [straight], 'a stub was left beside the line'
+(run,) = grid.trace(course, land, {southeast}); assert southeast in run and set(straight) < set(run)
 
 def refused(f, *a):
     try: quiet(f, *a)
