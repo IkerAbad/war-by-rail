@@ -119,7 +119,7 @@ The database writes the names of today. `rail_changes.txt` has each change with 
 - Later names out: Renfe, Feve, FGC and Euskotren; Quintanilla de Onésimo was Quintanilla de Abajo until 1941, Getafe Industrial was Getafe-Alicante, Zaragoza-El Portillo was Campo Sepulcro, Príncipe Pío was the Estación del Norte. Where no source gives the old name, only the addition is taken off and the line says pending: Santander, Mieres, Plaza de Cataluña, Guadiana.
 - 15 halts out because they opened between 1961 and 2008, 11 of them around Madrid. The database gives every station the year of its line, so others like them must remain; those suspected are listed there as pending.
 - Some 70 slips put right (Urnieta, Onteniente, Medina de Pomar), and words run together. Accents and capitals are taken from the town beside the station, because the game finds the station of a town by its name.
-- `names.txt` gives five towns their name of 1936: Onteniente, Quintanilla de Abajo, Azaña, San Leonardo and Alcocero. It is not complete.
+- `names.txt` gives eight towns their name of 1936: Onteniente, Perelada, Mollerusa, Binisalem, Quintanilla de Abajo, Azaña, San Leonardo and Alcocero. It is not complete.
 
 ### Still pending
 

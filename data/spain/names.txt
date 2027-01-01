@@ -10,3 +10,8 @@ Alcocero de Mola|Alcocero
 Numancia de la Sagra|Azaña
 # source: decree of 22 October 1952. El Mirón de Soria, https://elmirondesoria.es/provincia/comarca-de-pinares/pleno-urgente-para-cambiar-el-nombre-de-san-leonardo-de-yaguee
 San Leonardo de Yagüe|San Leonardo
+# source: INE, as for Onteniente: Perelada and Mollerusa in every census from 1842 to 1981, https://www.ine.es/intercensal/intercensal.do?search=3&codigoProvincia=17&codigoMunicipio=132 and https://www.ine.es/intercensal/intercensal.do?search=3&codigoProvincia=25&codigoMunicipio=137
+Peralada|Perelada
+Mollerussa|Mollerusa
+# source: INE, Binisalem from 1842 to 1991, https://www.ine.es/intercensal/intercensal.do?search=3&codigoProvincia=07&codigoMunicipio=008
+Binissalem|Binisalem

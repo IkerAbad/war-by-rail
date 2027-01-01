@@ -272,7 +272,7 @@ name | narrow | * | Irún-E | Irún
 name | narrow | * | Granada-E | Granada
 name | narrow | * | Carcaixent-E | Carcaixent
 name | narrow | * | Vigo-E | Vigo
-name | narrow | * | Mollerusa-E | Mollerussa
+name | narrow | * | Mollerusa-E | Mollerusa
 name | narrow | * | Obeilar-E | Obeilar
 name | narrow | * | Arrona-2 | Arrona
 name | narrow | * | Gracia 1 | Gracia
@@ -328,7 +328,6 @@ name | broad | * | Fresno de la Rivera | Fresno de la Ribera
 name | broad | * | Villamuriel Cerrato-Azucarera | Villamuriel de Cerrato-Azucarera
 name | broad | * | El Genoves | Genovés
 name | broad | * | Perdigón Morales del Vino | El Perdigón-Morales del Vino
-name | broad | * | Perelada | Peralada
 name | narrow | * | Masqueta | Masquefa
 name | narrow | * | Beniarras | Beniarrés
 name | narrow | * | Ojocastro | Ojacastro
@@ -348,7 +347,9 @@ name | narrow | * | Pozo Almoguera | Pozo de Almoguera
 name | narrow | * | Cuenca de C. | Cuenca de Campos
 name | narrow | * | Santaña | Santanyí
 name | narrow | * | Sant Feliu Pallarols | Sant Feliu de Pallerols
-name | narrow | * | Benisalem | Binissalem
+name | narrow | * | Benisalem | Binisalem
+# source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-penarroya-a-puertollano-y-fuente-del-arco/
+name | narrow | * | CabezarRubías | Cabezarrubias del Puerto
 # The same, but the town is not on the map or is called otherwise there
 # source: pending, no source looked for one by one
 name | broad | * | Vacrisses-Torreblanca | Vacarisses-Torreblanca
@@ -364,7 +365,6 @@ name | narrow | * | Benalgabón | Benagalbón
 name | narrow | * | Benajarate | Benajarafe
 name | narrow | * | El izondo | Elizondo
 name | narrow | * | Gijosos de los Oteros | Gigosos de los Oteros
-name | narrow | * | CabezarRubías | Cabezas Rubias
 name | broad | * | Riudecarriles-Bofarell | Riudecanyes-Botarell
 # Words run together by the database
 # source: none needed, only spaces, accents and capitals change

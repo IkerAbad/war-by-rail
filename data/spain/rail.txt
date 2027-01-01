@@ -3890,9 +3890,9 @@ station broad -1.20148,41.80511 Pedrola
 station broad -4.66952,40.70249 Pedrosillo
 station broad -6.95073,37.34742 Peguerillas
 station broad -5.74949,41.31779 Peleas de Arriba
-station broad 3.02841,42.29494 Peralada
 station broad -2.52700,39.26392 Peralta
 station broad -8.20114,43.37800 Perbes
+station broad 3.02841,42.29494 Perelada
 station broad -8.17576,43.47215 Perlio
 station broad -7.75970,42.42928 Peroja-Nogueira
 station broad -4.07391,43.08209 Pesquera
@@ -5992,7 +5992,7 @@ station narrow -1.49025,41.82228 Bureta
 station narrow -1.61765,42.82503 Burleda
 station narrow -5.62242,43.15994 Cabanaquinta
 station narrow -3.85834,42.99639 Cabanas de Virtus
-station narrow -4.22043,38.62298 Cabezas Rubias
+station narrow -4.22043,38.62298 Cabezarrubias del Puerto
 station narrow -4.23177,43.30788 Cabezón de la Sal
 station narrow -6.40562,42.95343 Caboalles de Arriba
 station narrow -5.75453,43.17588 Caborana
@@ -6423,7 +6423,7 @@ station narrow -3.96047,43.42492 Mogro
 station narrow -1.83556,43.33060 Molinao
 station narrow -3.36988,43.24393 Molinar
 station narrow -0.02757,38.87059 Molinell
-station narrow 0.89282,41.63186 Mollerussa
+station narrow 0.89282,41.63186 Mollerusa
 station narrow -2.48143,43.06306 Mondragón
 station narrow -3.10727,40.32521 Mondéjar
 station narrow 1.83691,41.59255 Monestir de Montserrat
@@ -7165,7 +7165,7 @@ station gauge914 2.90143,39.56558 Algaida
 station gauge914 2.75617,39.50712 Arenal
 station gauge914 3.35204,39.69064 Artà
 station gauge914 3.03349,39.35265 Baños de S. Juan
-station gauge914 2.84226,39.69298 Binissalem
+station gauge914 2.84226,39.69298 Binisalem
 station gauge914 2.69361,39.69688 Buñola
 station gauge914 3.01729,39.42685 Campos
 station gauge914 3.07809,39.47138 Canteras
