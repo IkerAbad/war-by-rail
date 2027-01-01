@@ -14,7 +14,7 @@ namespace syl {
 std::string men_of(double men) { return number(std::round(men / 10) * 10); }
 std::string days_of(int d) { return d > 99 ? "+99" : std::to_string(d); }
 std::string morale_word(double m) {                        // from best to worst; the card only speaks below 35
-    static constexpr const char* word[] = {"con ganas de atacar", "firme", "cansada", "inquieta", "a punto de romperse", "en desbandada"};
+    static constexpr const char* word[] = {"eager to attack", "steady", "tired", "uneasy", "about to break", "in rout"};
     return tr(word[m >= 85 ? 0 : m >= 70 ? 1 : m >= 55 ? 2 : m >= 35 ? 3 : m >= 15 ? 4 : 5]);
 }
 
@@ -82,9 +82,9 @@ struct Card {
     std::string name; Side side; bool own, marked; int days; double men, ammo, manned; bool spent = false; int size = 0; std::string number{}; Battalion arm{}; int many = 1, worse = 0, most = 0;  // manned: the share of its men it has; many: units in one card, how many of them are in trouble (the enemy: with casualties) and the days of the best supplied
     Detail detail = kSign; float head = 0, w = 0, h = 0, tab = 0;  // head: room above the frame for the size
     std::string why{}, icons{};                            // what puts it in trouble: words, and an icon for each reason
-    std::string state() const { return own ? "" : manned > 75 ? "" : manned > 45 ? "con bajas"_t : "muy castigada"_t; }  // all that is known of the enemy
-    std::string words() const { const auto s = state(); return many > 1 && !s.empty() ? put_in("{} de {}"_t, worse, many) + " " + s : s; }
-    std::string days_text() const { return many > 1 && most != days ? put_in("{} a {} d"_t, days_of(days), days_of(most)) : days_of(days) + " d"; }
+    std::string state() const { return own ? "" : manned > 75 ? "" : manned > 45 ? "with casualties"_t : "badly mauled"_t; }  // all that is known of the enemy
+    std::string words() const { const auto s = state(); return many > 1 && !s.empty() ? put_in("{} of {}"_t, worse, many) + " " + s : s; }
+    std::string days_text() const { return many > 1 && most != days ? put_in("{} to {} d"_t, days_of(days), days_of(most)) : days_of(days) + " d"; }
     std::string tag() const { return many > 1 || detail >= kWarned ? why : ""; }   // the words after the icons
 };
 Card make_card(const Unit& n, bool own, bool marked, bool front) {
@@ -92,7 +92,7 @@ Card make_card(const Unit& n, bool own, bool marked, bool front) {
     k.spent = !n.ready;
     std::string mood = morale_word(n.morale); mood[0] = char(std::toupper(static_cast<unsigned char>(mood[0])));
     auto reason = [&](bool bad, std::string why, char icon) { if (bad) { if (k.why.empty()) k.why = std::move(why); k.icons += icon; } };
-    reason(n.ammo < 25, n.ammo < kDry ? "Sin munición"_t : "Poca munición"_t, 'e'); reason(n.food < 20, "Con hambre"_t, 'f'); reason(n.morale < 35, mood, 'H'); reason(n.men < 35, "Diezmada"_t, 'g');
+    reason(n.ammo < 25, n.ammo < kDry ? "No ammunition"_t : "Low ammunition"_t, 'e'); reason(n.food < 20, "Hungry"_t, 'f'); reason(n.morale < 35, mood, 'H'); reason(n.men < 35, "Depleted"_t, 'g');
     return k;
 }
 // All the units of a zone in one card, when there is no room for each: how many, the men of all, the days of the worst
@@ -108,7 +108,7 @@ Card join(const std::vector<Card>& all) {
     }
     if (k.own) k.manned = k.men / std::max(1., full); else for (const Card& c : all) k.manned = std::min(k.manned, c.manned);   // the words of the enemy are about the worst
     for (char i : std::string("efHg")) for (const Card& c : all) if (c.icons.find(i) != std::string::npos) { k.icons += i; break; }
-    if (k.own && k.worse) k.why = put_in("{} de {}"_t, k.worse, k.many);
+    if (k.own && k.worse) k.why = put_in("{} of {}"_t, k.worse, k.many);
     return k;
 }
 constexpr float kFrameW = 25, kFrameH = 15.5f, kTab = 12, kRowW = 20, kRowH = 11.5f;
@@ -128,8 +128,8 @@ void fit(Card& k, Detail d, float head, float u) {
     if (k.own) k.h += 12.5f, k.w = std::max(k.w, wide(men_of(k.men), 12.5f) + wide(k.days_text(), 12.5f) + 21);
     else if (const auto s = k.words(); !s.empty()) k.h += 12.5f, k.w = std::max(k.w, wide(s, 11.5f) + 7);
     if (d == kNamed) {
-        k.h += k.own ? 23 : 12.5f; k.w = std::max(k.w, wide(tr(k.name), 12.5f) + 7);
-        if (k.own) k.w = std::max({k.w, kFrameW + 11 + (no.empty() ? 0 : wide(no, 15) + 5) + wide(put_in("{} hombres"_t, men_of(k.men)), 12.5f), wide(put_in("Munición: {} días"_t, days_of(k.days)), 12.5f) + 8, wide("si no combate"_t, 11.5f) + 8});
+        k.h += k.own ? 23 : 12.5f; k.w = std::max(k.w, wide(name_of(k.name), 12.5f) + 7);
+        if (k.own) k.w = std::max({k.w, kFrameW + 11 + (no.empty() ? 0 : wide(no, 15) + 5) + wide(put_in("{} men"_t, men_of(k.men)), 12.5f), wide(put_in("Ammunition: {} days"_t, days_of(k.days)), 12.5f) + 8, wide("if it does not fight"_t, 11.5f) + 8});
     }
     if (d >= kWarned) k.w = std::max(k.w, k.tab);
 }
@@ -171,7 +171,7 @@ void draw_card(Canvas& c, const Card& k, Vec p, float u) {
         if (bad && k.many > 1) put(k.why, end + 3.5f + float(k.icons.size()) * 11, k.h - 3.2f, 11.5f, ink);
         return;
     }
-    float y = k.head; if (k.detail == kNamed) { put(tr(k.name), 3.5f, 11.5f, 12.5f, pale); y += 12.5f; }
+    float y = k.head; if (k.detail == kNamed) { put(name_of(k.name), 3.5f, 11.5f, 12.5f, pale); y += 12.5f; }
     const float middle = k.detail < kFigures && k.many == 1 ? k.w / 2 : 3 + kFrameW / 2; const Vec f{p.x + (middle - kFrameW / 2) * u, p.y + y * u};
     if (k.head > 4) for (int i = 0, m = k.size; i < m; ++i) {   // X brigade, XX division
         const Vec q{p.x + (middle + (float(i) - float(m - 1) / 2) * 6.5f) * u, p.y + (y - 4.2f) * u}; const float r = 2.7f * u;
@@ -185,8 +185,8 @@ void draw_card(Canvas& c, const Card& k, Vec p, float u) {
         const auto d = k.days_text(); const auto half = [&](const std::string& t) { return k.w / 2 - Canvas::width(t, 12.5f * u, 700) / u / 2; };
         figure(men_of(k.men), half(men_of(k.men)), foot - 11.5f, k.manned < 35, k.manned < 60); figure(d, half(d), foot, wrong, low);
     } else if (k.detail == kNamed) {
-        figure(put_in("{} hombres"_t, men_of(k.men)), x + 1, y + 12.5f, k.manned < 35, k.manned < 60);
-        figure(put_in("Munición: {} días"_t, days_of(k.days)), 4, foot - 10.5f, wrong, low); put("si no combate"_t, 4, foot, 11.5f, pale);
+        figure(put_in("{} men"_t, men_of(k.men)), x + 1, y + 12.5f, k.manned < 35, k.manned < 60);
+        figure(put_in("Ammunition: {} days"_t, days_of(k.days)), 4, foot - 10.5f, wrong, low); put("if it does not fight"_t, 4, foot, 11.5f, pale);
     } else if (k.detail >= kFigures) {
         figure(men_of(k.men), 3.5f, foot, k.manned < 35, k.manned < 60); const auto d = k.days_text(); const float l = Canvas::width(d, 12.5f * u, 700) / u;
         figure(d, k.w - 3.5f, foot, wrong, low, Align::kRight); c.icon('e', {p.x + (k.w - 9.5f - l) * u, p.y + (foot - 4.2f) * u}, 10 * u, pale);
@@ -399,7 +399,7 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
 
         std::string key; auto note = [&](const auto& x) { key.append(reinterpret_cast<const char*>(&x), sizeof x); };   // all that the places depend on
         note(k); note(u); note(full); note(supply); for (const auto* l : {&busy, &taken}) { note(l->size()); for (const Rect& r : *l) note(r); }
-        for (const Crowd& d : crowds) { note(d.zone); for (const Card& x : d.cards) { note(x.own); note(x.marked); note(x.spent); note(x.size); note(x.arm); note(x.days); note(x.men); note(x.ammo); note(x.manned); for (const std::string& t : {std::string(tr(x.name)), x.number, x.why, x.icons, x.state()}) key += t, key += '\n'; } }
+        for (const Crowd& d : crowds) { note(d.zone); for (const Card& x : d.cards) { note(x.own); note(x.marked); note(x.spent); note(x.size); note(x.arm); note(x.days); note(x.men); note(x.ammo); note(x.manned); for (const std::string& t : {std::string(name_of(x.name)), x.number, x.why, x.icons, x.state()}) key += t, key += '\n'; } }
         static std::array<std::pair<std::string, std::vector<Place>>, 2> memo;   // the map, and the close look at an incident beside it
         static const std::vector<Inside> land_of(shapes_.begin(), shapes_.end());
         if (memo[1].first == key) std::swap(memo[0], memo[1]);

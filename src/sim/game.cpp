@@ -10,9 +10,9 @@ constexpr double kEnemyRate[3] = {.38, .55, .75};
 using B = Battalion;
 Mix mix(std::initializer_list<std::pair<Battalion, int>> l) { Mix m; for (auto [b, c] : l) m.add(b, c); return m; }
 std::vector<Template> default_designs() {
-    return {{"División de línea", {{kInfantry, kInfantry, kInfantry, kMgBn}, {kInfantry, kInfantry, kInfantry, kEmpty}}, {kArtillery, kEmpty, kEmpty}},
-            {"División de asalto", {{kInfantry, kInfantry, kInfantry, kEmpty}, {kInfantry, kInfantry, kInfantry, kEmpty}}, {kArtillery, kArtillery, kEmpty}},
-            {"Columna de defensa", {{kMilitia, kMilitia, kMgBn, kEmpty}}, {kEmpty, kEmpty, kEmpty}}};
+    return {{"Line division", {{kInfantry, kInfantry, kInfantry, kMgBn}, {kInfantry, kInfantry, kInfantry, kEmpty}}, {kArtillery, kEmpty, kEmpty}},
+            {"Assault division", {{kInfantry, kInfantry, kInfantry, kEmpty}, {kInfantry, kInfantry, kInfantry, kEmpty}}, {kArtillery, kArtillery, kEmpty}},
+            {"Defence column", {{kMilitia, kMilitia, kMgBn, kEmpty}}, {kEmpty, kEmpty, kEmpty}}};
 }
 }  // namespace
 
@@ -31,13 +31,13 @@ Game::Game(Side p, int dif, std::uint32_t seed) : difficulty(dif), player(p), rn
     const Mix green = mix({{kInfantry, 3}, {kMilitia, 2}}), militia = mix({{kMilitia, 4}, {kMgBn, 1}}), line = mix({{kInfantry, 5}, {kMgBn, 1}, {kArtillery, 1}}), assault = mix({{kInfantry, 6}, {kArtillery, 2}});
     const Mix sierra = mix({{kMilitia, 3}, {kInfantry, 2}, {kMgBn, 1}}), brig = mix({{kInfantry, 4}, {kMgBn, 2}}), town = mix({{kMilitia, 4}, {kMgBn, 2}}), col = mix({{kMilitia, 3}, {kInfantry, 1}, {kMgBn, 1}});
     // source: pending. The size and number of the five brigades below come from their prototype names.
-    for (const Start& x : std::initializer_list<Start>{{"Columna de la Sierra", sierra, "nav"}, {"Columna del Escorial", sierra, "esc"}, {"Columna de Buitrago", sierra, "bui"}, {"1.ª Brigada", mix({{kInfantry, 4}, {kMgBn, 1}, {kArtillery, 1}}), "car", brigade, 1},
-             {"2.ª Brigada", brig, "cas", brigade, 2}, {"3.ª Brigada", brig, "mad", brigade, 3}, {"Milicias de Madrid", town, "mad"}, {"4.ª Brigada", green, "val", brigade, 4}, {"Milicias de Vallecas", town, "val"}, {"Milicias de Las Rozas", militia, "roz"},
-             {"Milicias de Aranjuez", militia, "ara"}, {"Reserva de Tarancón", mix({{kMilitia, 3}, {kInfantry, 1}}), "arg"}, {"Milicias de Mora", mix({{kMilitia, 3}}), "mor"}, {"Columna de Guadalajara", col, "cog"}, {"Columna de Brihuega", col, "bri"},
-             {"5.ª Brigada", green, "alc", brigade, 5}, {"Milicias de Colmenar", militia, "col"}}) { Unit& u = add_unit(kRepublic, x.name, x.m, Z(x.z)); u.morale = 75; u.formation = {x.size, x.number}; }
-    for (const Start& x : std::initializer_list<Start>{{"Columna de Getafe", line, "get"}, {"Columna de Brunete", line, "bru"}, {"Columna de Navalcarnero", assault, "nvc"}, {"Columna de Illescas", mix({{kInfantry, 5}, {kArtillery, 1}, {kMgBn, 1}}), "ill"},
-             {"Caballería de Seseña", mix({{kCavalry, 4}, {kInfantry, 1}}), "ses"}, {"Guarnición de Toledo", mix({{kInfantry, 3}, {kMgBn, 2}}), "tol"}, {"Guarnición de San Martín", mix({{kInfantry, 3}, {kMgBn, 1}}), "smv"}, {"Columna de Segovia", mix({{kInfantry, 4}, {kMgBn, 2}}), "seg"},
-             {"Columna de Ávila", mix({{kInfantry, 3}, {kMgBn, 1}}), "avi"}, {"Columna de Sepúlveda", mix({{kInfantry, 4}, {kMgBn, 1}}), "sep"}, {"Columna de Sigüenza", mix({{kInfantry, 4}, {kMgBn, 1}, {kArtillery, 1}}), "sig"}, {"Reserva de Torrijos", line, "tor"}, {"Columna de Talavera", mix({{kInfantry, 3}}), "tal"}}) {
+    for (const Start& x : std::initializer_list<Start>{{"Sierra Column", sierra, "nav"}, {"El Escorial Column", sierra, "esc"}, {"Buitrago Column", sierra, "bui"}, {"1st Brigade", mix({{kInfantry, 4}, {kMgBn, 1}, {kArtillery, 1}}), "car", brigade, 1},
+             {"2nd Brigade", brig, "cas", brigade, 2}, {"3rd Brigade", brig, "mad", brigade, 3}, {"Madrid Militias", town, "mad"}, {"4th Brigade", green, "val", brigade, 4}, {"Vallecas Militias", town, "val"}, {"Las Rozas Militias", militia, "roz"},
+             {"Aranjuez Militias", militia, "ara"}, {"Tarancón Reserve", mix({{kMilitia, 3}, {kInfantry, 1}}), "arg"}, {"Mora Militias", mix({{kMilitia, 3}}), "mor"}, {"Guadalajara Column", col, "cog"}, {"Brihuega Column", col, "bri"},
+             {"5th Brigade", green, "alc", brigade, 5}, {"Colmenar Militias", militia, "col"}}) { Unit& u = add_unit(kRepublic, x.name, x.m, Z(x.z)); u.morale = 75; u.formation = {x.size, x.number}; }
+    for (const Start& x : std::initializer_list<Start>{{"Getafe Column", line, "get"}, {"Brunete Column", line, "bru"}, {"Navalcarnero Column", assault, "nvc"}, {"Illescas Column", mix({{kInfantry, 5}, {kArtillery, 1}, {kMgBn, 1}}), "ill"},
+             {"Seseña Cavalry", mix({{kCavalry, 4}, {kInfantry, 1}}), "ses"}, {"Toledo Garrison", mix({{kInfantry, 3}, {kMgBn, 2}}), "tol"}, {"San Martín Garrison", mix({{kInfantry, 3}, {kMgBn, 1}}), "smv"}, {"Segovia Column", mix({{kInfantry, 4}, {kMgBn, 2}}), "seg"},
+             {"Ávila Column", mix({{kInfantry, 3}, {kMgBn, 1}}), "avi"}, {"Sepúlveda Column", mix({{kInfantry, 4}, {kMgBn, 1}}), "sep"}, {"Sigüenza Column", mix({{kInfantry, 4}, {kMgBn, 1}, {kArtillery, 1}}), "sig"}, {"Torrijos Reserve", line, "tor"}, {"Talavera Column", mix({{kInfantry, 3}}), "tal"}}) {
         Unit& u = add_unit(kNational, x.name, x.m, Z(x.z)); u.morale = 85; u.xp = 1; u.formation = {x.size, x.number};
     }
     for (const Unit& u : units) sides[u.side].raised++;
@@ -60,7 +60,7 @@ Game::Game(Side p, int dif, std::uint32_t seed) : difficulty(dif), player(p), rn
     log.out.resize(log.sites.size());
     last.used.assign(M.edges.size(), 0); last.stuck.assign(M.edges.size(), 0);
     enemy_cap = int(std::count_if(units.begin(), units.end(), [&](const Unit& u) { return u.side != p; })) + std::array{1, 3, 6}[dif];
-    for (Unit& u : units) if (u.side == p) u.history = {{1, "En "_t + std::string(M.zones[u.zone].name) + " desde el principio"_t}};
+    for (Unit& u : units) if (u.side == p) u.history = {{1, "In "_t + std::string(M.zones[u.zone].name) + " from the start"_t}};
 }
 
 bool Game::open(Tech t) const {
@@ -113,8 +113,8 @@ void Game::enemy_plan(Side s) {
     static constexpr Tech want[] = {kDrill, kNightShift, kRangedFire, kSapperTech, kSerialAmmo, kCrossfire, kAntiTankGun, kTankTech, kFortify, kFieldHospitals, kInfiltration, kCombinedArms, kMotor, kMobilised, kForwardDumps, kVeteranStaff};
     if (S.researching.empty()) for (Tech t : want) if (!S.tech[t] && (kEnemyTech[t].before == kNoTech || S.tech[kEnemyTech[t].before])) { S.researching = {t}; break; }
     enemy_workshops(s);
-    if (S.tech[kTankTech] && std::none_of(S.designs.begin(), S.designs.end(), [](const Template& t) { return t.name == "División blindada"; }))
-        S.designs.insert(S.designs.begin(), {"División blindada", {{kInfantry, kInfantry, kInfantry, kMgBn}, {kInfantry, kInfantry, kTankBn, kTankBn}}, {kArtillery, kEmpty, kEmpty}});
+    if (S.tech[kTankTech] && std::none_of(S.designs.begin(), S.designs.end(), [](const Template& t) { return t.name == "Armoured division"; }))
+        S.designs.insert(S.designs.begin(), {"Armoured division", {{kInfantry, kInfantry, kInfantry, kMgBn}, {kInfantry, kInfantry, kTankBn, kTankBn}}, {kArtillery, kEmpty, kEmpty}});
     for (const Template& t : S.designs) {
         const Mix m = t.mix(); const MixStats c = stats(m);
         const int have = int(std::count_if(units.begin(), units.end(), [&](const Unit& u) { return u.side == s; }) + long(S.forming.size()));
@@ -196,7 +196,7 @@ Battle Game::attack(const std::vector<int>& at, int z, bool keep_front, Plan pla
     home.mood += R.won ? (R.line ? 2 : 1 + map().zones[z].value * .4) : -1.5;
     if (R.won && !R.line && !over) { put(z, kAmmo, 4); put(z, kFood, 4); }
     for (int id : ids) if (const int i = unit_index(id); i >= 0)
-        units[i].history.push_back({week, (R.line ? "Rompe una línea en "_t : R.won ? "Toma "_t : "Fracasa ante "_t) + std::string(map().zones[z].name)});
+        units[i].history.push_back({week, (R.line ? "Breaks a line in "_t : R.won ? "Takes "_t : "Fails at "_t) + std::string(map().zones[z].name)});
     return R;
 }
 void Game::after_battles(const std::vector<Zone>& before) {
@@ -210,36 +210,36 @@ void Game::research() {
     const double x = 12. / double(S.researching.size());
     for (Tech t : std::vector(S.researching)) if ((S.progress[t] += x) >= kPlayerTech[t].cost) {
         S.tech[t] = true; std::erase(S.researching, t);
-        news.push_back("Investigación terminada: "_t + std::string(kPlayerTech[t].name) + ". " + std::string(kPlayerTech[t].help));
+        news.push_back("Research finished: "_t + std::string(kPlayerTech[t].name) + ". " + std::string(kPlayerTech[t].help));
     }
 }
 void Game::arrivals() {
     struct Arrival { int week; Side side; const char* text; std::vector<std::pair<EnemyGood, double>> goods; double recruits = 0; const char* unit = nullptr; Mix m{}; const char* zone = nullptr; Formation formation{}; };
     static const std::vector<Arrival> plan{
         // source: pending. Brigade, number XI.
-        {2, kRepublic, "Llegan las primeras Brigadas Internacionales al frente de Madrid.", {}, 0, "XI Brigada Internacional", mix({{kInfantry, 4}, {kMgBn, 2}}), "mad", {Echelon::kBrigade, 11, true}},
-        {2, kNational, "Llega material alemán e italiano.", {{eGuns, 8}, {eVehicles, 6}, {eAmmo, 20}}},
-        {3, kRepublic, "Desembarca material soviético: carros y cañones.", {{eVehicles, 9}, {eGuns, 6}, {eAmmo, 20}}},
-        {7, kNational, "Llegan refuerzos desde el sur.", {}, 0, "Columna del Sur", mix({{kInfantry, 6}, {kMgBn, 1}, {kArtillery, 1}}), "tal"},
-        {8, kRepublic, "Se organiza el Ejército Popular con nuevas brigadas mixtas.", {{eRifles, 24}}, 4000},
-        {14, kNational, "Se concentran fuerzas para una ofensiva en el Jarama.", {{eAmmo, 35}, {eGuns, 5}}, 3500},
-        {14, kRepublic, "Llegan reservas de Levante.", {{eAmmo, 25}, {eRifles, 18}}, 3000},
+        {2, kRepublic, "The first International Brigades reach the Madrid front.", {}, 0, "XI International Brigade", mix({{kInfantry, 4}, {kMgBn, 2}}), "mad", {Echelon::kBrigade, 11, true}},
+        {2, kNational, "German and Italian equipment arrives.", {{eGuns, 8}, {eVehicles, 6}, {eAmmo, 20}}},
+        {3, kRepublic, "Soviet equipment lands: tanks and guns.", {{eVehicles, 9}, {eGuns, 6}, {eAmmo, 20}}},
+        {7, kNational, "Reinforcements arrive from the south.", {}, 0, "Southern Column", mix({{kInfantry, 6}, {kMgBn, 1}, {kArtillery, 1}}), "tal"},
+        {8, kRepublic, "The People's Army is organised with new mixed brigades.", {{eRifles, 24}}, 4000},
+        {14, kNational, "Forces gather for an offensive on the Jarama.", {{eAmmo, 35}, {eGuns, 5}}, 3500},
+        {14, kRepublic, "Reserves arrive from the Levante.", {{eAmmo, 25}, {eRifles, 18}}, 3000},
         // source: pending. Division, number unknown.
-        {18, kNational, "Un cuerpo italiano se despliega cerca de Sigüenza.", {{eAmmo, 15}}, 0, "División italiana", mix({{kInfantry, 6}, {kArtillery, 2}, {kMgBn, 1}}), "sig", {Echelon::kDivision}},
-        {18, kRepublic, "La aviación y los camiones refuerzan la carretera de Aragón.", {{eVehicles, 6}, {eAmmo, 20}}}};
+        {18, kNational, "An Italian corps deploys near Sigüenza.", {{eAmmo, 15}}, 0, "Italian Division", mix({{kInfantry, 6}, {kArtillery, 2}, {kMgBn, 1}}), "sig", {Echelon::kDivision}},
+        {18, kRepublic, "Aircraft and trucks reinforce the Aragón road.", {{eVehicles, 6}, {eAmmo, 20}}}};
     for (const Arrival& a : plan) {
         if (a.week != week) continue;
-        news.push_back((a.side == player ? "" : "Informe del enemigo: "_t) + tr(a.text)); bool lost = false;
+        news.push_back((a.side == player ? "" : "Enemy report: "_t) + tr(a.text)); bool lost = false;
         if (a.unit) {
             int z = map().zone(a.zone);
             if (!owns(z, a.side) || stacked(z) >= kStack) { z = -1; for (int s : side_info(a.side).sources) if (owns(s, a.side) && stacked(s) < kStack) { z = s; break; } }
-            if (z >= 0) { Unit& u = add_unit(a.side, a.unit, a.m, z); u.xp = 1; u.morale = 90; u.formation = a.formation; u.history = {{week, "Llega de fuera del mapa"_t}}; } else lost = true;
+            if (z >= 0) { Unit& u = add_unit(a.side, a.unit, a.m, z); u.xp = 1; u.morale = 90; u.formation = a.formation; u.history = {{week, "Arrives from outside the map"_t}}; } else lost = true;
         }
         if (a.side != player) { sides[a.side].recruits += a.recruits; for (auto [g, q] : a.goods) sides[a.side].stock[g] += q; continue; }
         const Site* st = nullptr;
         for (const Site& s : log.sites) if (s.kind == kArrivals && works_here(s)) { st = &s; break; }
-        if (lost) news.back() += " No tienen por dónde entrar y se pierden."_t;
-        if (!st) { if (a.recruits > 0 || !a.goods.empty()) news.back() += " La estación de llegadas no funciona: el envío se pierde."_t; continue; }
+        if (lost) news.back() += " They have no way in and are lost."_t;
+        if (!st) { if (a.recruits > 0 || !a.goods.empty()) news.back() += " The arrivals station is not working: the shipment is lost."_t; continue; }
         put(st->zone, kRecruits, a.recruits / 100, st->id);
         for (auto [g, q] : a.goods) {
             const Good to = g == eVehicles ? kTanks : g == eGuns ? kGuns : g == eRifles ? kRifles : g == eMg ? kMg : g == eFood ? kFood : kAmmo;
@@ -249,9 +249,9 @@ void Game::arrivals() {
 }
 void Game::finish() {
     const int r = points(kRepublic); week = kWeeks;
-    if (r >= 47) over = Verdict{kRepublic, "La República resiste en Madrid y además ha ganado terreno."_t};
-    else if (r >= 36) over = Verdict{kRepublic, "Madrid resiste. El frente queda en tablas y la República conserva la capital."_t};
-    else over = Verdict{kNational, "Madrid no ha caído, pero el bando nacional domina sus accesos."_t};
+    if (r >= 47) over = Verdict{kRepublic, "The Republic holds Madrid and has gained ground as well."_t};
+    else if (r >= 36) over = Verdict{kRepublic, "Madrid holds. The front is a stalemate and the Republic keeps the capital."_t};
+    else over = Verdict{kNational, "Madrid has not fallen, but the Nationalists control its approaches."_t};
 }
 void Game::end_week() {
     if (over) return;
@@ -260,7 +260,7 @@ void Game::end_week() {
     enemy_plan(e); ai_military(e); after_battles(before);
     for (const Battle& b : battles) log.wounded += double(b.side == player ? b.attacker_wounded : b.defender_wounded) / 100;
     for (const Battle& b : battles) for (int id : b.defenders) if (const int i = unit_index(id); i >= 0 && units[i].side == player)
-        units[i].history.push_back({week, (b.line ? "Pierde una línea en "_t : b.won ? "Pierde "_t : "Resiste en "_t) + std::string(map().zones[b.zone].name)});
+        units[i].history.push_back({week, (b.line ? "Loses a line in "_t : b.won ? "Loses "_t : "Holds "_t) + std::string(map().zones[b.zone].name)});
     for (const Battle& b : battles) record_battle(b);
     if (over) return;
     enemy_economy(e);
@@ -280,7 +280,7 @@ void Game::end_week() {
     ++week;
     arrivals(); next_dilemma(); choose_products();
     if (week > kWeeks) finish();
-    else if (points(player) < 12) over = Verdict{e, "Tu frente se ha hundido: ya no te quedan zonas con las que rehacerte."_t};
+    else if (points(player) < 12) over = Verdict{e, "Your front has collapsed: you no longer have the zones to rebuild it."_t};
 }
 
 std::string number(double v) {

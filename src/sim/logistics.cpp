@@ -46,12 +46,12 @@ Site& Game::add_site(Building k, int z, int level) {
     return log.sites.back();
 }
 const Site* Game::site(int id) const { for (const Site& s : log.sites) if (s.id == id) return &s; return nullptr; }
-std::string Game::site_name(const Site& s) const { return std::string(kBuildingInfo[s.kind].name) + " de "_t + std::string(map().zones[s.zone].name); }
+std::string Game::site_name(const Site& s) const { return std::string(kBuildingInfo[s.kind].name) + " at "_t + std::string(map().zones[s.zone].name); }
 std::string Game::origin_name(Origin o) const {
-    if (!o) return "Reservas del inicio"_t;
+    if (!o) return "Initial reserves"_t;
     if (o < 0) return std::string(map().zones[-o - 1].name);
     const Site* s = site(o);
-    return s ? site_name(*s) : "Desconocido"_t;
+    return s ? site_name(*s) : "Unknown"_t;
 }
 Recipe Game::recipe(const Site& s) const { return s.kind == kArmsPlant ? arms_recipe(s.product) : kBuildingInfo[s.kind].recipe; }
 double Game::level_factor(const Site& s) const { return (s.level == 1 ? 1 : s.level == 2 ? 1.8 : 2.6) * (1 - s.harm); }
@@ -282,15 +282,15 @@ int Game::slots_used(int z) const {
 }
 std::string Game::why_not(Building k, int z) const {
     const BuildingInfo& b = kBuildingInfo[k];
-    if (b.fixed || !owns(z, player)) return "Solo en tu territorio."_t;
-    if (b.tech != kNoTech && !mine(b.tech)) return "Falta investigar "_t + std::string(kPlayerTech[b.tech].name);
-    if (b.site != kNoGood && map().zones[z].site != b.site) return "No hay yacimiento"_t;
-    if (const Terrain t = map().zones[z].terrain; k == kCoalYard && (t == kCity || t == kSuburb)) return "En la ciudad no hay leña"_t;
-    if (slots_used(z) >= map().zones[z].slots) return "No queda sitio"_t;
+    if (b.fixed || !owns(z, player)) return "Only in your territory."_t;
+    if (b.tech != kNoTech && !mine(b.tech)) return "Not researched yet: "_t + std::string(kPlayerTech[b.tech].name);
+    if (b.site != kNoGood && map().zones[z].site != b.site) return "There is no deposit"_t;
+    if (const Terrain t = map().zones[z].terrain; k == kCoalYard && (t == kCity || t == kSuburb)) return "There is no firewood in the city"_t;
+    if (slots_used(z) >= map().zones[z].slots) return "No room left"_t;
     if (k == kDepot || k == kOffice || k == kHospital || k == kFlak) {
         const bool there = std::any_of(log.sites.begin(), log.sites.end(), [&](const Site& s) { return s.zone == z && s.kind == k; }) ||
                            std::any_of(log.works.begin(), log.works.end(), [&](const Work& w) { return w.zone == z && w.kind == k; });
-        if (there) return "Ya hay una: mejórala"_t;
+        if (there) return "There is one already: upgrade it"_t;
     }
     return {};
 }
@@ -304,19 +304,19 @@ const Work* Game::add_work(Work w) {
 const Work* Game::build(Building k, int z) {
     if (!can_build(k, z)) return nullptr;
     const BuildingInfo& b = kBuildingInfo[k];
-    Work w; w.job = Job::kBuild; w.kind = k; w.zone = z; w.steel = b.steel; w.weeks = b.weeks; w.name = std::string(b.name) + " en "_t + std::string(map().zones[z].name);
+    Work w; w.job = Job::kBuild; w.kind = k; w.zone = z; w.steel = b.steel; w.weeks = b.weeks; w.name = std::string(b.name) + " in "_t + std::string(map().zones[z].name);
     return add_work(std::move(w));
 }
 const Work* Game::upgrade(int id) {
     const Site* s = site(id);
     if (!s || s->level >= 3 || s->broken || s->harm > 0 || !owns(s->zone, player) || in_works(Job::kUpgrade, id) || kBuildingInfo[s->kind].fixed) return nullptr;
-    Work w; w.job = Job::kUpgrade; w.target = id; w.zone = s->zone; w.steel = kBuildingInfo[s->kind].steel + s->level; w.weeks = 1 + s->level; w.name = "Ampliar "_t + site_name(*s);
+    Work w; w.job = Job::kUpgrade; w.target = id; w.zone = s->zone; w.steel = kBuildingInfo[s->kind].steel + s->level; w.weeks = 1 + s->level; w.name = "Expand "_t + site_name(*s);
     return add_work(std::move(w));
 }
 const Work* Game::repair(int id) {
     const Site* s = site(id);
     if (!s || (!s->broken && s->harm <= 0) || !owns(s->zone, player) || in_works(Job::kRepair, id)) return nullptr;
-    Work w; w.job = Job::kRepair; w.target = id; w.zone = s->zone; w.steel = repair_steel(*s); w.weeks = 1; w.name = "Reparar "_t + site_name(*s);
+    Work w; w.job = Job::kRepair; w.target = id; w.zone = s->zone; w.steel = repair_steel(*s); w.weeks = 1; w.name = "Repair "_t + site_name(*s);
     return add_work(std::move(w));
 }
 const Work* Game::lay_rail(int a, int b) {
@@ -324,7 +324,7 @@ const Work* Game::lay_rail(int a, int b) {
     if (e < 0 || log.rail[e] >= 3 || !owns(a, player) || !owns(b, player) || in_works(Job::kRail, e)) return nullptr;
     const bool steel = !route(a, [&](int z) { return stock(z, kSteel) > 0; }, [](int) { return true; }).empty();
     Work w; w.job = Job::kRail; w.target = e; w.zone = steel ? a : b; w.steel = 4 + log.rail[e]; w.weeks = 2 + map().edges[e].river;
-    w.name = std::string(log.rail[e] ? "Ampliar"_t : "Tender"_t) + " vía "_t + std::string(map().zones[a].name) + "–" + std::string(map().zones[b].name);
+    w.name = std::string(log.rail[e] ? "Expand"_t : "Lay"_t) + " railway "_t + std::string(map().zones[a].name) + "–" + std::string(map().zones[b].name);
     return add_work(std::move(w));
 }
 const Work* Game::mend(int e) {
@@ -332,7 +332,7 @@ const Work* Game::mend(int e) {
     const EdgeInfo& i = map().edges[std::size_t(e)];
     if (!owns(i.a, player) || !owns(i.b, player)) return nullptr;
     Work w; w.job = Job::kMend; w.target = e; w.zone = stock(i.a, kSteel) >= stock(i.b, kSteel) ? i.a : i.b; w.steel = log.rail[e] ? 1 : 0; w.weeks = 1;
-    w.name = "Reparar "_t + (log.rail[e] ? "la vía "_t : "la carretera "_t) + std::string(map().zones[i.a].name) + "–" + std::string(map().zones[i.b].name);
+    w.name = "Repair "_t + (log.rail[e] ? "the railway "_t : "the road "_t) + std::string(map().zones[i.a].name) + "–" + std::string(map().zones[i.b].name);
     return add_work(std::move(w));
 }
 int Game::repair_all() {
@@ -383,7 +383,7 @@ void Game::do_works() {
         else if (w.job == Job::kRail) log.rail[w.target]++;
         else if (w.job == Job::kMend) log.harm[std::size_t(w.target)] = 0;
         else if (Site* s = site(w.target)) { if (w.job == Job::kRepair) s->broken = false, s->harm = 0; else s->level++; }
-        news.push_back("Obra terminada: "_t + w.name + ".");
+        news.push_back("Work finished: "_t + w.name + ".");
     }
     std::erase_if(log.works, [&](const Work& w) { return std::find(done.begin(), done.end(), w.id) != done.end(); });
     std::stable_partition(log.works.begin(), log.works.end(), [](const Work& w) { return w.started; });  // a crew never leaves a work half done
@@ -421,10 +421,10 @@ void Game::drill() {
     collect(places);
     std::vector<int> gone;
     for (Raising& r : log.raising) {
-        if (!owns(r.zone, player)) { gone.push_back(r.id); news.push_back("Se pierde la "_t + r.name + ": su centro de instrucción ha caído."_t); continue; }
+        if (!owns(r.zone, player)) { gone.push_back(r.id); news.push_back("We lose the "_t + name_of(r.name) + ": its training centre has fallen."_t); continue; }
         if (places[r.zone]-- <= 0) continue;
         if (r.drill < 0) {
-            if (std::all_of(r.need.begin(), r.need.end(), [&](const GoodAmount& a) { return a.qty - total(r.got[a.good]) <= .1; })) { r.drill = int(effect(kTrainingLaw)); r.course = home.law[kTrainingLaw]; news.push_back(r.name + " ya lo tiene todo y empieza la instrucción: "_t + std::to_string(r.drill) + (r.drill == 1 ? " semana."_t : " semanas."_t)); }
+            if (std::all_of(r.need.begin(), r.need.end(), [&](const GoodAmount& a) { return a.qty - total(r.got[a.good]) <= .1; })) { r.drill = int(effect(kTrainingLaw)); r.course = home.law[kTrainingLaw]; news.push_back(name_of(r.name) + " has everything it needs and starts training: "_t + std::to_string(r.drill) + (r.drill == 1 ? " week."_t : " weeks."_t)); }
             continue;
         }
         if (r.drill > 0) r.drill--;
@@ -440,8 +440,8 @@ void Game::drill() {
         Unit& u = add_unit(player, name, r.mix, z);
         u.formation = r.formation;
         u.ammo = 40; u.food = 60; u.morale = r.course == 0 ? 55 : r.course == 2 ? 90 : 75; u.xp = r.course == 2 ? 1.5 : 0; u.from = r.got;
-        u.history = {{r.since, "Encargada en "_t + std::string(map().zones[r.zone].name)}, {week, "Formada y lista"_t}};
-        news.push_back(name + " está lista en "_t + std::string(map().zones[z].name) + ".");
+        u.history = {{r.since, "Ordered in "_t + std::string(map().zones[r.zone].name)}, {week, "Formed and ready"_t}};
+        news.push_back(name_of(name) + " is ready in "_t + std::string(map().zones[z].name) + ".");
     }
     std::erase_if(log.raising, [&](const Raising& r) { return std::find(gone.begin(), gone.end(), r.id) != gone.end(); });
 }

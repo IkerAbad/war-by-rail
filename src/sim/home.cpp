@@ -19,11 +19,11 @@ double Game::city_food(int z) const { const int n = map().zones[z].people; retur
 bool Game::gate_open() const { return std::any_of(log.sites.begin(), log.sites.end(), [&](const Site& s) { return s.kind == kArrivals && works_here(s); }); }
 
 std::vector<Part> Game::support_parts() const {
-    std::vector<Part> P{{"Punto de partida"_t, 62}};
+    std::vector<Part> P{{"Starting point"_t, 62}};
     for (int l = 0; l < kLaws; ++l) if (const LawOption& o = kLawInfo[l].option[std::size_t(home.law[l])]; o.support) P.push_back({std::string(kLawInfo[l].name) + ": " + std::string(o.name), o.support});
-    if (home.fed < .97) P.push_back({"Hambre en las ciudades"_t, -35 * (1 - home.fed)});
-    if (log.wounded > 3) P.push_back({"Heridos sin atender"_t, -std::min(12., log.wounded * .4)});
-    if (std::abs(home.mood) >= .5) P.push_back({home.mood > 0 ? "Buenas noticias"_t : "Malas noticias"_t, home.mood});
+    if (home.fed < .97) P.push_back({"Hunger in the cities"_t, -35 * (1 - home.fed)});
+    if (log.wounded > 3) P.push_back({"Untreated wounded"_t, -std::min(12., log.wounded * .4)});
+    if (std::abs(home.mood) >= .5) P.push_back({home.mood > 0 ? "Good news"_t : "Bad news"_t, home.mood});
     return P;
 }
 double Game::support_target() const { double t = 0; for (const Part& p : support_parts()) t += p.value; return std::clamp(t, 0., 100.); }
@@ -39,7 +39,7 @@ void Game::home_front() {
     log.wounded *= .85; home.mood *= .8;
     home.support = std::clamp(home.support + std::clamp(support_target() - home.support, -5., 4.), 0., 100.);
     home.funds = std::max(0., home.funds + income());
-    if (home.funds <= 0 && home.law[kPress]) { home.law[kPress] = 0; news.push_back("Sin fondos: la propaganda se detiene."_t); }
+    if (home.funds <= 0 && home.law[kPress]) { home.law[kPress] = 0; news.push_back("Out of funds: propaganda stops."_t); }
     // strikes and worn-out machines
     std::vector<Site*> F;
     for (Site& s : log.sites) if (works_here(s) && factory(s)) F.push_back(&s);
@@ -48,7 +48,7 @@ void Game::home_front() {
         Site* s = F[std::size_t(random() * double(F.size()))]; Incident& i = record(strike ? Kind::kRiot : Kind::kBreakdown, s->zone);
         i.site = s->id; i.building = s->kind; i.side = random(); i.before = capacity(*s); i.harm = 1; s->broken = true; s->harm = 0;
     }
-    if (home.support <= 5) over = Verdict{other(player), "La retaguardia se ha levantado contra la guerra: sin fábricas ni trenes, el frente se deshace."_t};
+    if (home.support <= 5) over = Verdict{other(player), "The home front has risen against the war: without factories or trains, the front falls apart."_t};
 }
 
 // --- incidents -----------------------------------------------------------------
@@ -128,9 +128,9 @@ void Game::trade() {
         if (p.left > 0) --p.left;
         if (p.left > 0 || !gate) continue;
         p.left = -1; const MarketItem& m = kMarket[std::size_t(p.item)];
-        if (random() < (p.border ? .05 : .2)) { news.push_back("Se pierde por el camino una compra: "_t + std::string(m.name) + "."); continue; }
+        if (random() < (p.border ? .05 : .2)) { news.push_back("A purchase is lost on the way: "_t + std::string(m.name) + "."); continue; }
         if (p.item == kEngineItem) log.engines += m.qty; else if (p.item == kTruckItem) log.trucks += m.qty; else put(gate->zone, m.good, m.qty, gate->id);
-        news.push_back("Llega una compra del extranjero: "_t + std::string(m.name) + ".");
+        news.push_back("A purchase arrives from abroad: "_t + std::string(m.name) + ".");
     }
     std::erase_if(home.orders, [](const Purchase& p) { return p.left < 0; });
 }
@@ -156,8 +156,8 @@ bool Game::sabotage() {
     if (over || home.funds < 10) return false;
     home.funds -= 10;
     SideState& e = sides[other(player)];
-    if (random() < .65) { e.stock[eAmmo] *= .65; e.stock[eFood] *= .75; news.push_back("Sabotaje conseguido: arde un tercio de la munición enemiga."_t); }
-    else { home.mood -= 2; news.push_back("El sabotaje fracasa y el enemigo lo cuenta por la radio."_t); }
+    if (random() < .65) { e.stock[eAmmo] *= .65; e.stock[eFood] *= .75; news.push_back("Sabotage succeeded: a third of the enemy's ammunition burns."_t); }
+    else { home.mood -= 2; news.push_back("The sabotage fails and the enemy tells the story on the radio."_t); }
     return true;
 }
 bool Game::hire_spies() {

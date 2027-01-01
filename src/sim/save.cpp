@@ -9,7 +9,7 @@
 
 namespace syl {
 namespace {
-constexpr std::uint32_t kMagic = 0x314C5953, kVersion = 5;  // "SYL1"; 2: automatic arms plants; 3: coal and the home front; 4: incidents, partial damage and trucks; 5: size, number, country and corps of units
+constexpr std::uint32_t kMagic = 0x314C5953, kVersion = 6;  // "SYL1"; 2: automatic arms plants; 3: coal and the home front; 4: incidents, partial damage and trucks; 5: size, number, country and corps of units; 6: names of units and designs kept in English
 
 struct Archive {
     std::string* out = nullptr; std::string_view in; bool ok = true; std::uint32_t version = kVersion;
@@ -124,6 +124,15 @@ bool valid(const Game& g) {
     if (!each(h.orders, [&](const Purchase& p) { return in(p.item, 0, int(kMarket.size())) && in(p.left, 0, 5); })) return false;
     return order == std::array{kFront, kDivisions, kIndustry, kCities} && (!g.over || in(g.over->winner, 0, 2));
 }
+// Until version 5 names were written in Spanish; the rules compare them and screens translate them from
+// English. What was already composed into a sentence (histories, works) stays as it was written.
+void rename_kept(Game& g) {
+    auto turn = [](std::string& s) { s = kept_name(s); };
+    for (Unit& u : g.units) turn(u.name);
+    for (SideState& s : g.sides) { for (Template& t : s.designs) turn(t.name); for (EnemyForming& f : s.forming) turn(f.name); }
+    for (Raising& r : g.log.raising) turn(r.name), turn(r.design);
+    for (Incident& i : g.incidents) for (Toll& t : i.toll) turn(t.name);
+}
 }  // namespace
 
 std::string save(const Game& g) {
@@ -138,6 +147,7 @@ bool load(Game& g, std::string_view bytes) try {
     Game n; io(a, n);
     if (!a.ok || !a.in.empty() || !valid(n)) return false;
     if (v < 3) for (const Site& s : n.log.sites) if (s.kind == kFoundry && n.owns(s.zone, n.player)) { n.log.stock[s.zone][kCoal].push_back({0, 14}); break; }  // there was no coal
+    if (v < 6) rename_kept(n);
     n.last.used.assign(map().edges.size(), 0); n.last.stuck.assign(map().edges.size(), 0);
     g = std::move(n);
     return true;

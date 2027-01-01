@@ -142,10 +142,10 @@ span.dot { display: inline-block; width: 11dp; height: 11dp; border-radius: 2dp;
 body { decorator: image(steel.png repeat); }
 #header { decorator: image(steeldark.png repeat); background-color: transparent; border-bottom: 1dp #0e100a; padding: 8dp 18dp; }
 #nav { decorator: image(steel.png repeat); background-color: transparent; border-bottom: 2dp #12140d; padding: 0 12dp; }
-#nav button { border-bottom: 3dp #00000000; text-transform: uppercase; letter-spacing: 0.6dp; font-size: 16.5dp; } #nav button:hover { background-color: #00000030; } #nav .on { background-color: #00000058; border-color: #c9a13b; color: #f0e8cd; }
-#nav .stat { text-transform: none; letter-spacing: 0; }
+#nav button { border-bottom: 3dp #00000000; letter-spacing: 0.6dp; font-size: 16.5dp; } #nav button:hover { background-color: #00000030; } #nav .on { background-color: #00000058; border-color: #c9a13b; color: #f0e8cd; }
+#nav .stat { letter-spacing: 0; }
 .brand b { font-family: Stencil; font-weight: 400; font-size: 25dp; color: #e6dec3; letter-spacing: 0.5dp; } .brand span { font-family: Typed; font-size: 13.5dp; color: #b4ae8c; }
-.group { decorator: ninepatch(frame, frame-in, 0.7); background-color: #00000042; padding: 4dp 11dp 6dp; } .gname { text-transform: uppercase; letter-spacing: 1dp; font-size: 11dp; }
+.group { decorator: ninepatch(frame, frame-in, 0.7); background-color: #00000042; padding: 4dp 11dp 6dp; } .gname { letter-spacing: 1dp; font-size: 11dp; }
 #left, #right { decorator: image(paper.png repeat); background-color: #d9cca8; } #left { border-right: 3dp #171a11; } #right { border-left: 3dp #171a11; }
 #pagebox { decorator: image(canvas.png repeat); }
 #left h2, #right h2, #pagebox h2, #dialog h2, .title h2 { font-family: Typed; font-weight: 400; } #right h2 { font-size: 28dp; border-bottom: 2dp #22241a; padding-bottom: 5dp; margin-bottom: 7dp; } #left h2 { font-size: 23dp; } #pagebox h2 { font-size: 27dp; }
@@ -155,7 +155,7 @@ h3 { font-family: Typed; font-weight: 400; font-size: 18dp; } #pagebox .title h2
 .b, .mini, .opt, .choose button { background-color: transparent; border-width: 0; border-radius: 0; decorator: ninepatch(tag, tag-in, 0.6); } .b { padding: 7dp 15dp; } .mini { padding: 3dp 9dp; } .choose button { padding: 5dp 9dp; } .opt { padding: 9dp 12dp; }
 .b:hover, .mini:hover, .opt:hover, .choose button:hover { background-color: transparent; decorator: ninepatch(tag-hover, tag-hover-in, 0.6); } .b.off:hover, .mini.off:hover, .opt.off:hover { background-color: transparent; }
 .b.on, .b.main, .mini.on, .opt.on, .opt.on:hover, .choose .on { background-color: transparent; color: #f0e8cd; decorator: ninepatch(key-on, key-on-in, 0.6); border-width: 0; } .b.on { padding: 7dp 15dp; } .b.main { decorator: ninepatch(key, key-in, 0.6); } .b.main:hover { background-color: transparent; decorator: ninepatch(key-hover, key-hover-in, 0.6); } .b.on small, .b.main small { color: #c4bd9b; }
-#header .b { color: #e6dec3; decorator: ninepatch(key, key-in, 0.6); text-transform: uppercase; letter-spacing: 0.5dp; } #header .b:hover { decorator: ninepatch(key-hover, key-hover-in, 0.6); } #header .b.on { decorator: ninepatch(key-on, key-on-in, 0.6); color: #ddb95c; }
+#header .b { color: #e6dec3; decorator: ninepatch(key, key-in, 0.6); letter-spacing: 0.5dp; } #header .b:hover { decorator: ninepatch(key-hover, key-hover-in, 0.6); } #header .b.on { decorator: ninepatch(key-on, key-on-in, 0.6); color: #ddb95c; }
 .end, .big { background-color: transparent; border-width: 0; border-radius: 0; color: #f6eed6; font-family: Stencil; font-weight: 400; letter-spacing: 0.6dp; decorator: ninepatch(red, red-in, 0.7); } .end:hover, .big:hover { background-color: transparent; decorator: ninepatch(red-hover, red-hover-in, 0.7); } .end { font-size: 18dp; }
 .line .b, .line .b.on { padding: 5dp 12dp; }
 
@@ -167,7 +167,7 @@ h3 { font-family: Typed; font-weight: 400; font-size: 18dp; } #pagebox .title h2
 #works, #layers, #zoom button, #toast, #tip { border-radius: 0; } #works { decorator: ninepatch(plate, plate-in, 0.75), image(steel.png repeat); background-color: #3a402d; padding: 15dp 17dp; color: #e6dec3; }
 .palette button { border-radius: 0; } .palette span { color: #e6dec3; } .palette small { color: #b4ae8c; } .palette .ic { background-color: #e6dcbc; width: 38dp; height: 34dp; line-height: 34dp; margin: 0 auto; vertical-align: baseline; } .palette button:hover { background-color: #00000040; border-color: #a8a380; } .palette .on, .palette .on:hover { background-color: #00000070; border-color: #c9a13b; } .palette .on .ic { background-color: #7c6420; }
 .crew { border-radius: 0; color: #22241a; } .crew.free { border-color: #6f7656; background-color: #00000030; color: #e6dec3; } .crew.free span { color: #b4ae8c; } .hint { border-color: #6f7656; } .hint .x { color: #ddb95c; }
-#layers { decorator: image(steel.png repeat); background-color: #3a402d; padding: 3dp; } #layers button { border-radius: 0; color: #c4bd9b; text-transform: uppercase; font-size: 16.5dp; letter-spacing: 0.6dp; } #layers button:hover { background-color: #00000040; } #layers .on, #layers .on:hover { background-color: #12140d; color: #ddb95c; }
+#layers { decorator: image(steel.png repeat); background-color: #3a402d; padding: 3dp; } #layers button { border-radius: 0; color: #c4bd9b; font-size: 16.5dp; letter-spacing: 0.6dp; } #layers button:hover { background-color: #00000040; } #layers .on, #layers .on:hover { background-color: #12140d; color: #ddb95c; }
 #zoom button { background-color: transparent; color: #e6dec3; decorator: ninepatch(key, key-in, 0.7); } #zoom button:hover { background-color: transparent; decorator: ninepatch(key-hover, key-hover-in, 0.7); }
 #dialog { border-radius: 0; decorator: ninepatch(card, card-in, 1), image(paper.png repeat); background-color: #d9cca8; padding: 28dp 34dp; }
 #toast { decorator: ninepatch(frame, frame-in, 0.8), image(steeldark.png repeat); font-family: Typed; } #tip { decorator: ninepatch(frame, frame-in, 0.6); padding: 8dp 13dp; }

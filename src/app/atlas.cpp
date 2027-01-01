@@ -30,9 +30,9 @@ Vec corner(const HexMap& m, int hex, int k) {               // clockwise from th
 }
 // the two corners of each side, E NE NW W SW SE
 constexpr int kSide[6][2] = {{0, 1}, {5, 0}, {4, 5}, {3, 4}, {2, 3}, {1, 2}};
-std::string holder_name(Holder h) { return h == Holder::kRepublic ? std::string(side_info(kRepublic).name) : h == Holder::kNational ? std::string(side_info(kNational).name) : h == Holder::kNeutral ? "Fuera de la guerra"_t : "–"; }
+std::string holder_name(Holder h) { return h == Holder::kRepublic ? std::string(side_info(kRepublic).name) : h == Holder::kNational ? std::string(side_info(kNational).name) : h == Holder::kNeutral ? "Out of the war"_t : "–"; }
 std::string land_name(Land l) {
-    switch (l) { case Land::kSea: return "Mar"_t; case Land::kPlain: return "Llano"_t; case Land::kHills: return "Colinas"_t; case Land::kMountain: return "Sierra"_t; case Land::kPeaks: return "Alta montaña"_t; case Land::kTown: return "Pueblo grande"_t; default: return "Ciudad"_t; }
+    switch (l) { case Land::kSea: return "Sea"_t; case Land::kPlain: return "Plain"_t; case Land::kHills: return "Hills"_t; case Land::kMountain: return "Mountains"_t; case Land::kPeaks: return "High mountain"_t; case Land::kTown: return "Large town"_t; default: return "City"_t; }
 }
 std::string row(const std::string& a, const std::string& b) { return put_in("<div class=\"row\"><span>{}</span><b>{}</b></div>", a, b); }
 // for searching: small letters without accents
@@ -237,37 +237,37 @@ void Atlas::draw(Canvas& c, Rml::RenderManager& rm, Rml::Vector2f size, float dp
 // --- panels ----------------------------------------------------------------------------------
 std::string Atlas::rml_left() const {
     long land = 0, spain = 0; for (int i = 0; i < map_.hexes(); ++i) { land += map_.land[std::size_t(i)] != Land::kSea; spain += map_.province[std::size_t(i)] > 0; }
-    std::string h = put_in("<h2>España entera</h2><p>El mapa de la guerra completa. Cada hexágono mide {} km. España tiene {}; todo el mapa, {}.</p><p class=\"soft\">De momento solo andan los trenes. El resto de las reglas pasará aquí por partes.</p>"_t, int(map_.size), number(spain), number(map_.hexes()));
-    h += "<h3>Buscar un pueblo</h3><input type=\"text\" id=\"find\" value=\"\" maxlength=\"40\"/><div id=\"found\"/><h3>Qué se ve</h3><div class=\"shows\">"_t;
-    const std::string names[kShows] = {"Quién manda (20 de julio de 1936)"_t, "Vías de tren"_t, "Carreteras (aproximadas)"_t, "Ríos"_t, "Hexágonos, al acercarse"_t, "Nombres"_t};
+    std::string h = put_in("<h2>All of Spain</h2><p>The map of the whole war. Each hexagon is {} km across. Spain has {}; the whole map, {}.</p><p class=\"soft\">For now only the trains run. The rest of the rules will move here step by step.</p>"_t, int(map_.size), number(spain), number(map_.hexes()));
+    h += "<h3>Find a town</h3><input type=\"text\" id=\"find\" value=\"\" maxlength=\"40\"/><div id=\"found\"/><h3>What is shown</h3><div class=\"shows\">"_t;
+    const std::string names[kShows] = {"Who holds what (20 July 1936)"_t, "Railways^layer"_t, "Roads (approximate)"_t, "Rivers"_t, "Hexagons, when close"_t, "Names"_t};
     for (int i = 0; i < kShows; ++i) h += put_in("<button class=\"shown {}\" a=\"show {}\"><i class=\"ic\">{}</i><span>{}</span></button>", show_[std::size_t(i)] ? "on" : "", i, show_[std::size_t(i)] ? "v" : " ", names[i]);
-    return h + "</div><p class=\"soft\">Costa y ríos: Natural Earth. Pueblos y alturas: GeoNames, CC BY 4.0. Vías y estaciones de 1936: a partir de Guillermo Esteban-Oliver y Jordi Martí-Henneberg, Railways of Spain GIS (1848-2023), Universitat de Lleida, doi.org/10.34810/data917, licencia CC BY 4.0 (creativecommons.org/licenses/by/4.0). Modificado: líneas abiertas el 20 de julio de 1936, corregidas con otras fuentes y pasadas a hexágonos de 4 km. Vías de Portugal, Francia y Marruecos (a trazos), poblaciones y frente: nuestros, por contrastar.</p>"_t;
+    return h + "</div><p class=\"soft\">Coast and rivers: Natural Earth. Towns and heights: GeoNames, CC BY 4.0. Railways and stations of 1936: based on Guillermo Esteban-Oliver and Jordi Martí-Henneberg, Railways of Spain GIS (1848-2023), University of Lleida, doi.org/10.34810/data917, licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Modified: lines open on 20 July 1936, corrected from other sources and laid on 4 km hexagons. Railways of Portugal, France and Morocco (broken lines), populations and front: ours, still to be checked.</p>"_t;
 }
 std::string Atlas::rml_found(const std::string& typed) const {
     const std::string want = plain(typed); if (want.size() < 2) return "";
     std::string first, rest; int n = 0;
     for (int i : by_size_) { const Town& t = map_.towns[std::size_t(i)]; const auto p = plain(t.name).find(want); if (p == std::string::npos || n >= 8) continue; (p ? rest : first) += put_in("<button class=\"link\" a=\"town {}\">{}</button>", i, esc(t.name)); ++n; }
-    return n ? first + rest : "<p class=\"soft\">No hay ninguno con ese nombre.</p>"_t;
+    return n ? first + rest : "<p class=\"soft\">No town has that name.</p>"_t;
 }
 std::string Atlas::rml_right() const {
-    if (pick_ < 0) return "<h2>Pulsa un hexágono</h2><p>Verás qué hay: terreno, altura, quién lo tiene, vías y carreteras.</p><p>Arrastra para moverte y usa la rueda para acercarte.</p>"_t;
+    if (pick_ < 0) return "<h2>Press a hexagon</h2><p>You will see what is there: terrain, height, who holds it, railways and roads.</p><p>Drag to move and use the wheel to zoom.</p>"_t;
     const std::size_t i = std::size_t(pick_); const int near = map_.near_town(pick_); const Town* t = near >= 0 ? &map_.towns[std::size_t(near)] : nullptr; const bool here = t && t->hex == pick_, sea = map_.land[i] == Land::kSea;
-    std::string h = put_in("<h2>{}</h2>", sea ? "Mar"_t : here ? esc(t->name) : t ? put_in("Cerca de {}"_t, esc(t->name)) : land_name(map_.land[i]));
+    std::string h = put_in("<h2>{}</h2>", sea ? "Sea"_t : here ? esc(t->name) : t ? put_in("Near {}"_t, esc(t->name)) : land_name(map_.land[i]));
     if (map_.province[i]) h += put_in("<p class=\"soft\">{}</p>", esc(map_.provinces[map_.province[i]]));
-    if (!sea) h += row("Lo tiene"_t, holder_name(map_.holder[i])) + row("Terreno"_t, land_name(map_.land[i])) + row("Altura"_t, put_in("{} m", number(map_.elevation[i])));
-    if (here && t->people) h += row("Habitantes hacia 1930"_t, number(t->people * 1000.));
-    if (here) { std::string w; for (auto [yes, name] : {std::pair{t->port, "puerto"_t}, {t->works, "talleres de tren"_t}, {t->industry, "industria"_t}}) if (yes) w += (w.empty() ? "" : ", ") + name; if (!w.empty()) h += row("Tiene"_t, w); }
-    if (map_.rail[i]) h += row("Vía"_t, map_.twin[i] ? "doble"_t : "sencilla"_t);
-    if (map_.road[i]) h += row("Carretera"_t, "sí"_t);
-    if (map_.river[i]) h += row("Río en el borde"_t, "sí"_t);
-    h += row("Hexágono"_t, put_in("{}, {}", pick_ % map_.w, pick_ / map_.w));
-    if (from_ < 0) return h + (sea ? std::string() : "<p><button class=\"b\" a=\"measure\">Medir desde aquí</button></p>"_t);
-    const int o = map_.near_town(from_); h += put_in("<h3>Desde {}</h3>"_t, o >= 0 ? esc(map_.towns[std::size_t(o)].name) : "–");
-    if (from_ == pick_) h += "<p>Pulsa ahora el destino.</p>"_t;
+    if (!sea) h += row("Held by"_t, holder_name(map_.holder[i])) + row("Terrain"_t, land_name(map_.land[i])) + row("Height"_t, put_in("{} m", number(map_.elevation[i])));
+    if (here && t->people) h += row("People around 1930"_t, number(t->people * 1000.));
+    if (here) { std::string w; for (auto [yes, name] : {std::pair{t->port, "port"_t}, {t->works, "railway works"_t}, {t->industry, "industry"_t}}) if (yes) w += (w.empty() ? "" : ", ") + name; if (!w.empty()) h += row("Has"_t, w); }
+    if (map_.rail[i]) h += row("Railway"_t, map_.twin[i] ? "double"_t : "single"_t);
+    if (map_.road[i]) h += row("Road"_t, "yes"_t);
+    if (map_.river[i]) h += row("River along the edge"_t, "yes"_t);
+    h += row("Hexagon"_t, put_in("{}, {}", pick_ % map_.w, pick_ / map_.w));
+    if (from_ < 0) return h + (sea ? std::string() : "<p><button class=\"b\" a=\"measure\">Measure from here</button></p>"_t);
+    const int o = map_.near_town(from_); h += put_in("<h3>From {}</h3>"_t, o >= 0 ? esc(map_.towns[std::size_t(o)].name) : "–");
+    if (from_ == pick_) h += "<p>Now press the destination.</p>"_t;
     else {
-        h += row("En línea recta"_t, put_in("{} km", number(double(std::hypot(map_.x(from_) - map_.x(pick_), map_.y(from_) - map_.y(pick_))))));
-        h += trip_.empty() ? "<p>No hay vía ni carretera entre los dos puntos.</p>"_t : row(trip_rail_ ? "En tren"_t : "Por carretera"_t, put_in("{} km", number(double(trip_.size() - 1) * map_.size)));
+        h += row("In a straight line"_t, put_in("{} km", number(double(std::hypot(map_.x(from_) - map_.x(pick_), map_.y(from_) - map_.y(pick_))))));
+        h += trip_.empty() ? "<p>There is no railway or road between the two points.</p>"_t : row(trip_rail_ ? "By train"_t : "By road"_t, put_in("{} km", number(double(trip_.size() - 1) * map_.size)));
     }
-    return h + "<p><button class=\"b\" a=\"measure off\">Dejar de medir</button></p>"_t;
+    return h + "<p><button class=\"b\" a=\"measure off\">Stop measuring</button></p>"_t;
 }
 }  // namespace syl

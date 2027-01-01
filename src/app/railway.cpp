@@ -9,7 +9,7 @@ namespace syl {
 namespace {
 constexpr std::uint32_t kInk = 0x1c1f15, kPaper = 0xe9dfbf, kAlarm = 0xd8281c;
 std::uint32_t side_color(Holder h) { return h == Holder::kRepublic ? kSideColor[0] : h == Holder::kNational ? kSideColor[1] : 0x6b6f66; }
-std::string cargo_name(int k) { const std::string n[war::kCargoes] = {"Víveres"_t, "Munición"_t, "Armas"_t, "Combustible"_t, "Carbón"_t, "Materiales"_t}; return n[k]; }
+std::string cargo_name(int k) { const std::string n[war::kCargoes] = {"Food"_t, "Ammunition"_t, "Weapons"_t, "Fuel"_t, "Coal"_t, "Materials^cargo"_t}; return n[k]; }
 std::string tonnes(std::int64_t kg) { return put_in("{} t", number(double(kg) / 1000)); }
 std::string row(const std::string& a, const std::string& b) { return put_in("<div class=\"row\"><span>{}</span><b>{}</b></div>", a, b); }
 std::string span_of(int minutes) { return minutes < 60 ? put_in("{} min", minutes) : put_in("{} h {} min", minutes / 60, minutes % 60); }
@@ -70,33 +70,33 @@ void Atlas::draw_war(Canvas& c, Rml::Vector2f size, float dp) const {
 std::string Atlas::clock(int hour) const {
     using namespace std::chrono;
     const sys_days start = year{war_.year} / month{unsigned(war_.month)} / day{unsigned(war_.day)}; const year_month_day d{start + days{hour / 24}};
-    const std::string names[12] = {"enero"_t, "febrero"_t, "marzo"_t, "abril"_t, "mayo"_t, "junio"_t, "julio"_t, "agosto"_t, "septiembre"_t, "octubre"_t, "noviembre"_t, "diciembre"_t};
-    return put_in("{} de {} de {}, {}:00"_t, unsigned(d.day()), names[unsigned(d.month()) - 1], int(d.year()), hour % 24);
+    const std::string names[12] = {"January"_t, "February"_t, "March"_t, "April"_t, "May"_t, "June"_t, "July"_t, "August"_t, "September"_t, "October"_t, "November"_t, "December"_t};
+    return put_in("{} {} {}, {}:00^date"_t, unsigned(d.day()), names[unsigned(d.month()) - 1], int(d.year()), hour % 24);
 }
 std::string Atlas::rml_clock() const {
     if (!engine_) return "";
-    return put_in("<div class=\"brand wide\"><b>{}</b><span>{}</span></div>", clock(war_.hour), put_in("{} trenes en marcha"_t, int(war_.trains.size())))
-        + put_in("<button class=\"b {}\" a=\"war 1\">{}</button><button class=\"b {}\" a=\"war 2\">{}</button>", speed_ == 1 ? "on" : "", speed_ == 1 ? "Parar"_t : "Poner en marcha"_t, speed_ == 2 ? "on" : "", speed_ == 2 ? "Parar"_t : "Más rápido"_t);
+    return put_in("<div class=\"brand wide\"><b>{}</b><span>{}</span></div>", clock(war_.hour), put_in("{} trains on the move"_t, int(war_.trains.size())))
+        + put_in("<button class=\"b {}\" a=\"war 1\">{}</button><button class=\"b {}\" a=\"war 2\">{}</button>", speed_ == 1 ? "on" : "", upper(speed_ == 1 ? "Stop"_t : "Start the clock"_t), speed_ == 2 ? "on" : "", upper(speed_ == 2 ? "Stop"_t : "Faster"_t));
 }
 std::string Atlas::tell(const war::Event& e) const {
     const std::string where = town_name(e.hex);
     switch (e.what) {
-        case war::What::kDeparted: return put_in("Sale de {} un tren con {} para {}."_t, where, tonnes(e.a), depot_name(int(e.b)));
-        case war::What::kArrived: return e.b < 60 ? put_in("Llegan {} a {}, a su hora."_t, tonnes(e.a), where) : put_in("Llegan {} a {} con {} de retraso."_t, tonnes(e.a), where, span_of(int(e.b)));
-        case war::What::kNoEngine: return put_in("Un tren no sale de {}: no quedan locomotoras."_t, where);
-        case war::What::kNoCoal: return put_in("Un tren no sale de {}: faltan {} de carbón."_t, where, tonnes(e.a));
-        case war::What::kNothingToLoad: return put_in("Un tren no sale de {}: no hay nada que cargar."_t, where);
-        case war::What::kNoWay: return put_in("Un tren no sale de {}: no hay vía libre hasta su destino."_t, where);
-        case war::What::kSkipped: return put_in("En {} se pierde un tren del horario."_t, where);
-        case war::What::kHalted: return put_in("Un tren se queda parado cerca de {}: la vía está cortada y no hay otra."_t, where);
-        case war::What::kTurnedBack: return put_in("Un tren con {} da la vuelta cerca de {}: su destino ya no es nuestro."_t, tonnes(e.a), where);
-        case war::What::kBroughtBack: return put_in("Un tren devuelve {} a {}: no pudo entregarlas."_t, tonnes(e.a), where);
-        case war::What::kRerouted: return put_in("Un tren da un rodeo cerca de {} y tardará {} más."_t, where, span_of(int(e.a)));
-        case war::What::kResumed: return put_in("Un tren vuelve a andar cerca de {}."_t, where);
-        case war::What::kTrainLost: return put_in("El enemigo captura un tren cerca de {} con {}."_t, where, tonnes(e.a));
-        case war::What::kLineCut: return put_in("Vía cortada cerca de {}: {} horas de obra."_t, where, e.a);
-        case war::What::kLineRepaired: return put_in("Vía reparada cerca de {}."_t, where);
-        default: return put_in("Se pierde el depósito de {}, con {} y {} locomotoras."_t, where, tonnes(e.a), e.b);
+        case war::What::kDeparted: return put_in("A train leaves {} with {} for {}."_t, where, tonnes(e.a), depot_name(int(e.b)));
+        case war::What::kArrived: return e.b < 60 ? put_in("{} reach {}, on time."_t, tonnes(e.a), where) : put_in("{} reach {}, {} late."_t, tonnes(e.a), where, span_of(int(e.b)));
+        case war::What::kNoEngine: return put_in("A train cannot leave {}: no locomotives are left."_t, where);
+        case war::What::kNoCoal: return put_in("A train cannot leave {}: it needs {} of coal."_t, where, tonnes(e.a));
+        case war::What::kNothingToLoad: return put_in("A train cannot leave {}: there is nothing to load."_t, where);
+        case war::What::kNoWay: return put_in("A train cannot leave {}: no open line reaches its destination."_t, where);
+        case war::What::kSkipped: return put_in("In {} a train of the timetable is missed."_t, where);
+        case war::What::kHalted: return put_in("A train is stranded near {}: the line is cut and there is no other."_t, where);
+        case war::What::kTurnedBack: return put_in("A train with {} turns back near {}: its destination is no longer ours."_t, tonnes(e.a), where);
+        case war::What::kBroughtBack: return put_in("A train brings {} back to {}: it could not deliver them."_t, tonnes(e.a), where);
+        case war::What::kRerouted: return put_in("A train takes another way near {} and will be {} late."_t, where, span_of(int(e.a)));
+        case war::What::kResumed: return put_in("A train moves again near {}."_t, where);
+        case war::What::kTrainLost: return put_in("The enemy captures a train near {} with {}."_t, where, tonnes(e.a));
+        case war::What::kLineCut: return put_in("Line cut near {}: {} hours of work."_t, where, e.a);
+        case war::What::kLineRepaired: return put_in("Line repaired near {}."_t, where);
+        default: return put_in("The depot of {} is lost, with {} and {} locomotives."_t, where, tonnes(e.a), e.b);
     }
 }
 // What the picked hexagon has to do with the railway, then the latest news.
@@ -105,27 +105,27 @@ std::string Atlas::rml_war() const {
     std::string h;
     if (pick_ >= 0) {
         for (const war::Train& t : war_.trains) if (t.hex() == pick_) {
-            h += put_in("<h3>{}</h3>", t.home ? put_in("Tren de vuelta a {}"_t, depot_name(t.to)) : put_in("Tren de {} a {}"_t, depot_name(t.from), depot_name(t.to)));
+            h += put_in("<h3>{}</h3>", t.home ? put_in("Train going back to {}"_t, depot_name(t.to)) : put_in("Train from {} to {}"_t, depot_name(t.from), depot_name(t.to)));
             for (int k = 0; k < war::kCargoes; ++k) if (t.load[std::size_t(k)]) h += row(cargo_name(k), tonnes(t.load[std::size_t(k)]));
-            if (t.halted) h += "<p class=\"alert\">Parado: no hay vía libre.</p>"_t;
-            else if (!t.home) { const int late = war_.hour * 60 + engine_->minutes(t.path, std::size_t(t.at)) - t.done - t.due; h += row("Retraso previsto"_t, late < 60 ? "ninguno"_t : span_of(late)); }
+            if (t.halted) h += "<p class=\"alert\">Stranded: no open line.</p>"_t;
+            else if (!t.home) { const int late = war_.hour * 60 + engine_->minutes(t.path, std::size_t(t.at)) - t.done - t.due; h += row("Expected delay"_t, late < 60 ? "none"_t : span_of(late)); }
         }
         for (const war::Depot& d : war_.depots) if (d.hex == pick_) {
-            h += put_in("<h3>Depósito</h3>{}"_t, row("Locomotoras libres"_t, number(d.engines)));
+            h += put_in("<h3>Depot</h3>{}"_t, row("Free locomotives"_t, number(d.engines)));
             for (int k = 0; k < war::kCargoes; ++k) if (d.stock[std::size_t(k)]) h += row(cargo_name(k), tonnes(d.stock[std::size_t(k)]));
             std::string lines; for (const war::Service& s : war_.services) if (s.from == d.id) {
-                lines += put_in("<div class=\"line\"><b>{}</b><p class=\"soft\">{}</p><div>", put_in("A {}, {}"_t, depot_name(s.to), tonnes(war::total(s.load))), put_in("Cada {} horas. Próximo: {}"_t, s.every, clock(s.next)));
-                const std::string names[3] = {"Primero"_t, "Normal"_t, "Último"_t}; for (int p = 0; p < 3; ++p) lines += put_in("<button class=\"b {}\" a=\"priority {} {}\">{}</button> ", s.priority == p ? "on" : "", s.id, p, names[p]);
+                lines += put_in("<div class=\"line\"><b>{}</b><p class=\"soft\">{}</p><div>", put_in("To {}, {}"_t, depot_name(s.to), tonnes(war::total(s.load))), put_in("Every {} hours. Next: {}"_t, s.every, clock(s.next)));
+                const std::string names[3] = {"First"_t, "Normal"_t, "Last"_t}; for (int p = 0; p < 3; ++p) lines += put_in("<button class=\"b {}\" a=\"priority {} {}\">{}</button> ", s.priority == p ? "on" : "", s.id, p, names[p]);
                 lines += "</div></div>";
             }
-            if (!lines.empty()) h += put_in("<h3>Horario</h3>{}"_t, lines);
+            if (!lines.empty()) h += put_in("<h3>Timetable</h3>{}"_t, lines);
         }
-        bool broken = false; for (const war::Break& b : war_.breaks) if (b.link / 6 == pick_ || map_.next(b.link / 6, b.link % 6) == pick_) { h += put_in("<p class=\"alert\">Vía cortada aquí: faltan {} horas de obra.</p>"_t, b.hours); broken = true; }
-        if (map_.rail[std::size_t(pick_)] && !broken) h += "<p><button class=\"b\" a=\"cut\">Cortar la vía aquí (prueba)</button></p>"_t;
+        bool broken = false; for (const war::Break& b : war_.breaks) if (b.link / 6 == pick_ || map_.next(b.link / 6, b.link % 6) == pick_) { h += put_in("<p class=\"alert\">Line cut here: {} hours of work left.</p>"_t, b.hours); broken = true; }
+        if (map_.rail[std::size_t(pick_)] && !broken) h += "<p><button class=\"b\" a=\"cut\">Cut the line here (test)</button></p>"_t;
     }
-    if (war_.log.empty()) return h + "<h3>Trenes</h3><p>Ponlos en marcha arriba. Salen con su horario y andan por las vías de verdad.</p><p class=\"soft\">Cantidades y horarios de prueba.</p>"_t;
-    h += "<h3>Lo último</h3>"_t; int n = 0;
+    if (war_.log.empty()) return h + "<h3>Trains</h3><p>Start the clock above. They leave by the timetable and run on the real lines.</p><p class=\"soft\">Loads and times are placeholders.</p>"_t;
+    h += "<h3>Latest news</h3>"_t; int n = 0;
     for (auto e = war_.log.rbegin(); e != war_.log.rend() && n < 9; ++e, ++n) h += put_in("<button class=\"news\" a=\"place {}\"><small>{}</small>{}</button>", e->hex, clock(e->hour), tell(*e));
-    return h + "<p class=\"soft\">Cantidades y horarios de prueba.</p>"_t;
+    return h + "<p class=\"soft\">Loads and times are placeholders.</p>"_t;
 }
 }  // namespace syl

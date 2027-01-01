@@ -76,7 +76,8 @@ These signs are later than 1936. They are used because they read best.
 3. Every figure says what it is, and every problem has a button that takes you to it.
 4. Both sides are drawn with the same care. No glorifying, no gore.
 5. Everything is ours or has a licence written in `LICENSE`. We look at other games to learn what works; nothing is traced or copied.
-6. Look at it at 1100x680 and at 1920x1080, in Spanish and in English.
+6. English is the language of the game: every text is written in English in the code. Spanish is an optional translation in `data/es.txt`; a text without it is shown in English.
+7. Look at it at 1100x680 and at 1920x1080, in English and in Spanish.
 
 ## Still to do
 

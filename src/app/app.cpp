@@ -4,7 +4,6 @@
 #include <SDL3/SDL_iostream.h>
 #include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_time.h>
-#include <SDL3/SDL_locale.h>
 #include <algorithm>
 #include <cmath>
 #include <format>
@@ -40,11 +39,10 @@ App::App(Rml::Context* c, std::string save_file) : ctx_(c), save_file_(std::move
 App::~App() { if (doc_) { for (const char* n : {"click", "mousedown", "mousemove", "mouseup", "mousescroll", "mouseover", "change"}) doc_->RemoveEventListener(n, listener_.get(), n == std::string_view("mousedown") || n == std::string_view("mousemove")); doc_->Close(); ctx_->Update(); } CanvasElement::app = nullptr; }
 
 bool App::load() {
-    {   // the language chosen last time, or the one of the system
-        std::size_t n = 0; void* d = SDL_LoadFile(language_file().c_str(), &n); Language l = Language::kEnglish;
-        if (d) { if (n && *static_cast<const char*>(d) == 's') l = Language::kSpanish; SDL_free(d); }
-        else if (int c = 0; SDL_Locale** v = SDL_GetPreferredLocales(&c)) { if (c && std::string_view(v[0]->language) == "es") l = Language::kSpanish; SDL_free(v); }
-        set_language(l); if (retitle) retitle();
+    {   // English, unless Spanish was chosen last time
+        std::size_t n = 0; void* d = SDL_LoadFile(language_file().c_str(), &n);
+        set_language(d && std::string_view(static_cast<const char*>(d), n).starts_with("es") ? Language::kSpanish : Language::kEnglish);
+        SDL_free(d); if (retitle) retitle();
     }
     doc_ = ctx_->LoadDocument("ui.rml");
     if (!doc_) return false;
@@ -61,13 +59,13 @@ std::string App::language_file() const { const auto p = save_file_.find_last_of(
 void App::choose_language(Language l) {
     set_language(l); const char* s = l == Language::kSpanish ? "es" : "en"; SDL_SaveFile(language_file().c_str(), s, 2);
     if (retitle) retitle();
-    refresh(); toast("El juego está en español."_t);
+    refresh(); toast("The game is in English."_t);
 }
 // Names and hints of the few things that ui.rml holds.
 void App::label_fixed() {
     auto put = [&](const char* id, const std::string& text, const std::string& tip) { auto* e = doc_->GetElementById(id); if (!text.empty()) e->SetInnerRML(text); e->SetAttribute("tip", tip); };
-    put("lsupply", "Suministro"_t, "Fábricas, vías y depósitos (Tabulador)"_t); put("ltroops", "Tropas"_t, "Divisiones, movimientos y ataques (Tabulador)"_t);
-    put("zin", "", "Acercar (rueda del ratón)"_t); put("zout", "", "Alejar"_t); put("zall", "", "Ver todo el mapa"_t);
+    put("lsupply", upper("Supply"_t), "Factories, railways and depots (Tab)"_t); put("ltroops", upper("Troops"_t), "Divisions, moves and attacks (Tab)"_t);
+    put("zin", "", "Zoom in (mouse wheel)"_t); put("zout", "", "Zoom out"_t); put("zall", "", "See the whole map"_t);
 }
 
 // --- plumbing ---------------------------------------------------------------------
@@ -84,7 +82,7 @@ void App::refresh() {
     doc_->SetClass("start", view_ == View::kStart); doc_->SetClass("onmap", view_ == View::kMap); doc_->SetClass("page", view_ != View::kMap && view_ != View::kStart);
     const bool atlas = view_ == View::kAtlas; doc_->SetClass("atlas", atlas); if (atlas) doc_->SetClass("page", false);
     if (view_ == View::kStart) { set("startbox", rml_start()); redraw("poster"); return; }
-    if (atlas) { set("header", put_in("<div class=\"brand\"><b>{}</b></div>{}<div class=\"grow\"/><button class=\"end\" a=\"leaveatlas\">{}</button>", game_title(), atlas_->rml_clock(), "Volver"_t)); set("left", atlas_->rml_left()); set("right", atlas_->rml_right() + atlas_->rml_war()); return redraw("map"); }
+    if (atlas) { set("header", put_in("<div class=\"brand\"><b>{}</b></div>{}<div class=\"grow\"/><button class=\"end\" a=\"leaveatlas\">{}</button>", game_title(), atlas_->rml_clock(), "Back"_t)); set("left", atlas_->rml_left()); set("right", atlas_->rml_right() + atlas_->rml_war()); return redraw("map"); }
     f_ = g_.forecast(); b_ = g_.balance(f_);
     set("header", rml_header()); set("nav", rml_nav()); set("left", rml_left());
     if (view_ == View::kMap) {
@@ -122,7 +120,7 @@ void App::update(double now) {
 // --- games --------------------------------------------------------------------------
 void App::autosave() {
     const std::string s = save(g_), tmp = save_file_ + ".tmp";      // a crash while writing never loses the previous save
-    if (!SDL_SaveFile(tmp.c_str(), s.data(), s.size()) || !SDL_RenamePath(tmp.c_str(), save_file_.c_str())) toast("No se ha podido guardar la partida."_t);
+    if (!SDL_SaveFile(tmp.c_str(), s.data(), s.size()) || !SDL_RenamePath(tmp.c_str(), save_file_.c_str())) toast("The game could not be saved."_t);
 }
 void App::new_game(Side s, int dif) {
     SDL_Time t = 0; SDL_GetCurrentTime(&t);
@@ -151,15 +149,15 @@ std::vector<int> App::mine() const { std::vector<int> v; for (std::size_t i = 0;
 std::vector<int> App::can_attack(int z) const { std::vector<int> v; if (z >= 0 && !g_.owns(z, g_.player)) for (int i : mine()) if (g_.units[i].ready && map().edge(g_.units[i].zone, z) >= 0) v.push_back(i); return v; }
 void App::select_zone(int z) { zone_ = z; edge_ = -1; marked_.clear(); if (z >= 0 && g_.owns(z, g_.player)) for (int i : g_.units_in(z)) if (g_.units[i].ready) marked_.insert(g_.units[i].id); }
 void App::done(const Work* w) {
-    if (w) { g_.tutorial |= 2; toast("Encargado: "_t + w->name + "."); autosave(); } else toast("Eso ya está en marcha o no se puede."_t);
+    if (w) { g_.tutorial |= 2; toast("Ordered: "_t + w->name + "."); autosave(); } else toast("That is already under way or cannot be done."_t);
     refresh();
 }
 void App::click_zone(int z) {
     if (z < 0) return;
     if (tool_ == kRailTool) {
-        if (!g_.owns(z, g_.player)) return toast("Solo en tu territorio."_t);
+        if (!g_.owns(z, g_.player)) return toast("Only in your territory."_t);
         if (from_ < 0 || from_ == z) { from_ = from_ == z ? -1 : z; return refresh(); }
-        if (map().edge(from_, z) < 0) return toast(put_in("{} y {} no son vecinas."_t, map().zones[from_].name, map().zones[z].name));
+        if (map().edge(from_, z) < 0) return toast(put_in("{} and {} are not neighbours."_t, map().zones[from_].name, map().zones[z].name));
         const Work* w = g_.lay_rail(from_, z); from_ = z; return done(w);
     }
     if (tool_ >= 0) {
@@ -173,7 +171,7 @@ void App::click_zone(int z) {
         if (!a.empty()) {
             if (!g_.owns(z, g_.player) && map().edge(zone_, z) >= 0) { std::set<int> ids; for (int i : a) ids.insert(g_.units[i].id); return begin_attack(z, ids); }
             std::size_t moved = 0; for (int i : a) moved += g_.move(i, z);
-            if (moved) { if (moved < a.size()) toast(put_in("Han ido {}: en cada zona caben {}."_t, moved, kStack)); select_zone(g_.stacked(zone_) ? zone_ : z); autosave(); return refresh(); }
+            if (moved) { if (moved < a.size()) toast(put_in("{} went: each zone holds {}."_t, moved, kStack)); select_zone(g_.stacked(zone_) ? zone_ : z); autosave(); return refresh(); }
         }
     }
     select_zone(z); refresh();
@@ -189,7 +187,7 @@ void App::act(const std::string& v, const std::string& a) {
     if (v == "close") { close_dialog(); if (playing_) refresh(); if (std::exchange(report_, false) && !g_.over && g_.home.dilemma >= 0) show_dilemma(); return; }
     if (v == "fullscreen") { if (toggle_fullscreen) toggle_fullscreen(); return; }
     if (v == "atlas") {
-        if (!atlas_) { atlas_ = std::make_unique<Atlas>(); if (!atlas_->load()) { atlas_.reset(); return toast("No se ha podido abrir el mapa."_t); } std::string error; if (!atlas_->start_war(error)) Rml::Log::Message(Rml::Log::LT_WARNING, "scenario: %s", error.c_str()); }
+        if (!atlas_) { atlas_ = std::make_unique<Atlas>(); if (!atlas_->load()) { atlas_.reset(); return toast("The map could not be opened."_t); } std::string error; if (!atlas_->start_war(error)) Rml::Log::Message(Rml::Log::LT_WARNING, "scenario: %s", error.c_str()); }
         view_ = View::kAtlas; return refresh();
     }
     if (view_ == View::kAtlas) {
@@ -250,22 +248,22 @@ void App::act(const std::string& v, const std::string& a) {
     if (v == "upgrade") return done(g_.upgrade(n));
     if (v == "repair") { const Work* w = g_.repair(n); if (dialog_open()) close_dialog(); return done(w); }
     if (v == "mend") { const Work* w = g_.mend(n); if (dialog_open()) close_dialog(); return done(w); }
-    if (v == "repairall") { const int k = g_.repair_all(); toast(k ? put_in("Reparaciones encargadas: {}."_t, k) : "Todo lo dañado ya está en obras."_t); autosave(); return refresh(); }
+    if (v == "repairall") { const int k = g_.repair_all(); toast(k ? put_in("Repairs ordered: {}."_t, k) : "Everything damaged is already being repaired."_t); autosave(); return refresh(); }
     if (v == "trucks") { g_.set_truck_share(n); autosave(); return refresh(); }
     if (v == "rail") { if (n < 0 || n >= int(map().edges.size())) return; return done(g_.lay_rail(map().edges[n].a, map().edges[n].b)); }
     if (v == "cancel") { g_.cancel_work(n); autosave(); return refresh(); }
     if (v == "product") { if (const int p = second_int(a); p < 0) g_.set_automatic(n); else g_.set_product(n, Good(p)); autosave(); return refresh(); }
     if (v == "first") { if (n > 0 && n < kPriorities) std::swap(g_.log.order[n - 1], g_.log.order[n]); autosave(); return refresh(); }
-    if (v == "law") { if (!g_.set_law(Law(n), second_int(a))) toast("Una ley no se puede volver a cambiar hasta pasadas tres semanas."_t); autosave(); return refresh(); }
-    if (v == "buy") { if (!g_.buy(n, second_int(a) == 1)) toast(g_.home.orders.size() >= 8 ? "No caben más pedidos: espera a que lleguen."_t : "No te llegan los fondos."_t); else toast("Pedido hecho. Llegará a la estación de llegadas."_t); autosave(); return refresh(); }
+    if (v == "law") { if (!g_.set_law(Law(n), second_int(a))) toast("A law cannot be changed again for three weeks."_t); autosave(); return refresh(); }
+    if (v == "buy") { if (!g_.buy(n, second_int(a) == 1)) toast(g_.home.orders.size() >= 8 ? "No room for more orders: wait for them to arrive."_t : "You do not have enough funds."_t); else toast("Order placed. It will come to the arrivals station."_t); autosave(); return refresh(); }
     if (v == "export") { g_.set_export(Good(n), second_int(a)); autosave(); return refresh(); }
     if (v == "dilemma") { if (g_.home.dilemma >= 0) show_dilemma(); return; }
     if (v == "choose") { g_.choose(n); if (g_.home.dilemma < 0) close_dialog(); autosave(); return refresh(); }
     if (v == "sabotage" || v == "spies") {
         const std::size_t old = g_.news.size(); const bool ok = v == "spies" ? g_.hire_spies() : g_.sabotage();
-        toast(!ok ? "No te llegan los fondos."_t : v == "spies" ? "Durante cuatro semanas verás todas las divisiones enemigas."_t : g_.news.size() > old ? g_.news.back() : ""); autosave(); return refresh();
+        toast(!ok ? "You do not have enough funds."_t : v == "spies" ? "For four weeks you will see every enemy division."_t : g_.news.size() > old ? g_.news.back() : ""); autosave(); return refresh();
     }
-    if (v == "bomb") { toast(g_.bomb(n) ? "Bombardeado: menos trincheras, menos moral y algunas bajas."_t : "Solo un bombardeo por semana, y cuesta 12 fondos."_t); autosave(); return refresh(); }
+    if (v == "bomb") { toast(g_.bomb(n) ? "Bombed: fewer trenches, lower morale and some casualties."_t : "Only one bombing a week, and it costs 12 funds."_t); autosave(); return refresh(); }
     if (v == "pause") { if (const Site* s = g_.site(n)) g_.set_paused(n, !s->paused); autosave(); return refresh(); }
     if (v == "orders") {                                   // "orders unit stance care"
         const auto p = a.find(' '), q = a.find(' ', p + 1); if (q == std::string::npos) return;
@@ -281,9 +279,9 @@ void App::act(const std::string& v, const std::string& a) {
         if (A.empty()) return;
         const Battle b = g_.attack(A, target_, keep_front_, plan_); if (b.attackers.empty()) return close_dialog(); zone_ = target_; marked_.clear(); autosave(); refresh();
         if (g_.over) return show_end();
-        std::string h = rml_battle(b, true) + rml_toll(b.toll) + "<h3>Lo que contó</h3>"_t;
+        std::string h = rml_battle(b, true) + rml_toll(b.toll) + "<h3>What counted</h3>"_t;
         for (const Factor& f : b.factors) h += put_in("<div class=\"factor {}\"><b>{}</b><span>{}</span></div>", f.good ? "good" : "bad", f.good ? "+" : "−", esc(f.text));
-        return open_dialog(h + "<div class=\"actions\"><button class=\"b main\" a=\"close\">Seguir</button></div>"_t);
+        return open_dialog(h + "<div class=\"actions\"><button class=\"b main\" a=\"close\">Continue</button></div>"_t);
     }
     auto& S = g_.sides[g_.player];
     if (v == "tech") {
@@ -293,7 +291,7 @@ void App::act(const std::string& v, const std::string& a) {
     }
     if (v == "design") {
         if (n >= 0 && n < int(S.designs.size())) design_ = n, draft_ = S.designs[std::size_t(n)];
-        else design_ = -1, draft_ = {"Diseño nuevo"_t, {{kInfantry, kInfantry, kEmpty, kEmpty}}, {kEmpty, kEmpty, kEmpty}};
+        else design_ = -1, draft_ = {"New design"_k, {{kInfantry, kInfantry, kEmpty, kEmpty}}, {kEmpty, kEmpty, kEmpty}};
         return refresh();
     }
     if (v == "addreg") { if (draft_.regiments.size() < 3) draft_.regiments.push_back({kInfantry, kInfantry, kEmpty, kEmpty}); return refresh(); }
@@ -305,8 +303,8 @@ void App::act(const std::string& v, const std::string& a) {
         return refresh();
     }
     if (v == "centre") { design_zone_ = n; return refresh(); }
-    if (v == "savedesign") { if (design_ < 0) { S.designs.push_back(draft_); design_ = int(S.designs.size()) - 1; } else S.designs[std::size_t(design_)] = draft_; autosave(); toast("Diseño guardado: "_t + tr(draft_.name) + "."); return refresh(); }
-    if (v == "raise") { if (g_.raise(draft_, design_zone_)) { g_.tutorial |= 4; autosave(); toast("Encargada. Los trenes empiezan a llevarle gente y armas."_t); refresh(); if (auto* p = doc_->GetElementById("pagebox")) p->SetScrollTop(0); } return; }
+    if (v == "savedesign") { if (design_ < 0) { S.designs.push_back(draft_); design_ = int(S.designs.size()) - 1; } else S.designs[std::size_t(design_)] = draft_; autosave(); toast("Design saved: "_t + name_of(draft_.name) + "."); return refresh(); }
+    if (v == "raise") { if (g_.raise(draft_, design_zone_)) { g_.tutorial |= 4; autosave(); toast("Ordered. Trains start bringing it people and weapons."_t); refresh(); if (auto* p = doc_->GetElementById("pagebox")) p->SetScrollTop(0); } return; }
     if (v == "drop") { g_.cancel_raising(n); autosave(); return refresh(); }
 }
 
@@ -332,7 +330,7 @@ void App::on_event(Rml::Event& e) {
     if (type == "change") {
         if (t->GetId() == "find" && atlas_) { if (auto* f = rmlui_dynamic_cast<Rml::ElementFormControl*>(t)) if (auto* o = doc_->GetElementById("found")) o->SetInnerRML(atlas_->rml_found(f->GetValue())); return; }
         if (auto* s = with(t, "slot")) { if (auto* f = rmlui_dynamic_cast<Rml::ElementFormControl*>(s)) queue("slot " + s->GetAttribute<Rml::String>("slot", "") + " " + f->GetValue()); }
-        else if (t->GetId() == "dname") { if (auto* f = rmlui_dynamic_cast<Rml::ElementFormControl*>(t)) { draft_.name = f->GetValue().empty() ? "Sin nombre"_t : f->GetValue(); } }
+        else if (t->GetId() == "dname") { if (auto* f = rmlui_dynamic_cast<Rml::ElementFormControl*>(t)) { draft_.name = f->GetValue().empty() ? "Unnamed"_k : f->GetValue(); } }
         return;
     }
     if (type == "mouseover") {

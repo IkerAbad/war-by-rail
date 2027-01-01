@@ -98,13 +98,13 @@ static void provenance_of_finished_divisions() {
         for (int w = 0; w < 20 && !g.over; ++w) {
             disarm_enemy(g); orders(g); g.end_week();
             for (const Unit& u : g.units) {
-                if (!u.from || u.history.empty() || u.history.back().week != g.week - 1 || u.history.back().text != "Formada y lista") continue;
+                if (!u.from || u.history.empty() || u.history.back().week != g.week - 1 || u.history.back().text != "Formed and ready") continue;
                 ++finished;
                 const auto need = needs(u.mix);
                 for (const GoodAmount& a : need) CHECK(std::abs(total((*u.from)[a.good]) - a.qty) <= .1 + 1e-9);   // the core tolerates .1
                 for (int k = 0; k < kGoods; ++k) for (const Lot& l : (*u.from)[k]) {
                     CHECK(l.qty > 0);
-                    CHECK(!g.origin_name(l.from).empty()); CHECK(g.origin_name(l.from) != "Desconocido");
+                    CHECK(!g.origin_name(l.from).empty()); CHECK(g.origin_name(l.from) != "Unknown");
                     CHECK(std::any_of(need.begin(), need.end(), [&](const GoodAmount& a) { return a.good == k; }));
                 }
             }
@@ -626,7 +626,26 @@ static void both_languages() {
     CHECK(kGoodInfo[kSteel].name == "Steel"); CHECK(number(12345) == "12,345"); CHECK(nth_division(22) == "22nd Division" && nth_division(12) == "12th Division");
     CHECK(side_info(kRepublic).name == "Republic"); for (int w = 0; w < 4 && !g.over; ++w) g.end_week();
     Game h; CHECK(load(h, save(g)));
-    set_language(Language::kSpanish); CHECK(kGoodInfo[kSteel].name == "Acero"); CHECK(nth_division(22) == "22.ª División");
+    set_language(Language::kSpanish); CHECK(kGoodInfo[kSteel].name == "Acero"); CHECK(nth_division(22) == "22nd Division" && name_of(nth_division(22)) == "22.ª División");
+    set_language(Language::kEnglish); CHECK(kGoodInfo[kSteel].name == "Steel");
+}
+// Names are kept in English and said in the chosen language; games saved with Spanish names open the same.
+static void names_are_kept_in_english() {
+    set_language(Language::kSpanish);
+    CHECK(name_of("Sierra Column") == "Columna de la Sierra" && name_of("11th Division «Madrid»") == "11.ª División «Madrid»" && name_of("3rd Division") == "3.ª División");
+    CHECK(name_of("Mis valientes") == "Mis valientes" && name_of("Division 3") == "Division 3");
+    set_language(Language::kEnglish);
+    CHECK(name_of("3rd Division «Madrid»") == "3rd Division «Madrid»" && name_of("Sierra Column") == "Sierra Column");
+    Game g(kRepublic, 1, 3);
+    g.units[0].name = "Columna de la Sierra"; g.units[1].name = "3.ª División «Vallecas»"; g.units[2].name = "Los míos";
+    g.sides[kRepublic].designs[0].name = "División de línea"; g.sides[kNational].forming.push_back({"12.ª División", g.sides[kNational].designs[0].mix(), 2});
+    Incident i; i.kind = Kind::kBattle; i.zone = Z("mad"); i.week = 1; i.id = ++g.log.last_id; i.toll.push_back({"XI Brigada Internacional", true, 10}); g.incidents.push_back(i);
+    std::string bytes = save(g); bytes[4] = 5;               // version 5 had this layout and Spanish names
+    Game h; CHECK(load(h, bytes)); if (h.units.size() < 3) return;
+    CHECK(h.units[0].name == "Sierra Column" && h.units[1].name == "3rd Division «Vallecas»" && h.units[2].name == "Los míos");
+    CHECK(h.sides[kRepublic].designs[0].name == "Line division" && h.sides[kNational].forming.back().name == "12th Division");
+    CHECK(h.incidents.back().toll.back().name == "XI International Brigade");
+    Game again; CHECK(load(again, save(h)) && save(again) == save(h));
 }
 
 static void a_map_with_several_networks_and_stations_is_read() {
@@ -712,12 +731,12 @@ static void old_save_loads(const char* path) {
 static void units_keep_size_number_and_origin() {
     Game g(kRepublic, 1, 3);
     auto unit = [&](const char* name) -> const Unit& { for (const Unit& u : g.units) if (u.name == name) return u; CHECK(!"unit"); return g.units[0]; };
-    CHECK(unit("1.ª Brigada").formation.size == Echelon::kBrigade && numeral(unit("1.ª Brigada").formation) == "1");
-    for (const char* n : {"Columna de la Sierra", "Milicias de Madrid", "Reserva de Tarancón", "Guarnición de Toledo"}) CHECK(unit(n).formation.size == Echelon::kPending && numeral(unit(n).formation).empty());
+    CHECK(unit("1st Brigade").formation.size == Echelon::kBrigade && numeral(unit("1st Brigade").formation) == "1");
+    for (const char* n : {"Sierra Column", "Madrid Militias", "Tarancón Reserve", "Toledo Garrison"}) CHECK(unit(n).formation.size == Echelon::kPending && numeral(unit(n).formation).empty());
     for (const Unit& u : g.units) CHECK(u.formation.country.empty() && u.formation.corps.empty());   // pending until History gives a source
     // what arrives, and what each side raises
     disarm_enemy(g); g.end_week();
-    CHECK(unit("XI Brigada Internacional").formation.size == Echelon::kBrigade && numeral(unit("XI Brigada Internacional").formation) == "XI");
+    CHECK(unit("XI International Brigade").formation.size == Echelon::kBrigade && numeral(unit("XI International Brigade").formation) == "XI");
     CHECK(g.raise(g.sides[kRepublic].designs[2], Z("mad")));
     const Raising& r = g.log.raising.back();
     CHECK(r.formation.size == Echelon::kDivision && r.formation.number == g.sides[kRepublic].raised && formation_from_name(r.name).number == r.formation.number);
@@ -780,7 +799,7 @@ int main(int argc, char** argv) {
     standing_orders();
     attack_plans();
     paid_operations();
-    a_map_with_several_networks_and_stations_is_read(); the_big_map_is_sound(); reviewed_defects(); incidents_say_what_was_lost(); trucks_feed_the_divisions(); both_languages();
+    a_map_with_several_networks_and_stations_is_read(); the_big_map_is_sound(); reviewed_defects(); incidents_say_what_was_lost(); trucks_feed_the_divisions(); both_languages(); names_are_kept_in_english();
     no_support_loses_the_war();
     save_keeps_the_home_front();
     units_keep_size_number_and_origin();

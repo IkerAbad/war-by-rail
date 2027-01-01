@@ -59,7 +59,7 @@ int fail(const std::string& what) {
 int main(int argc, char** argv) {
     SDL_SetAppMetadata("War by Rail: Spain 1936", "0.6.0", "war-by-rail");
     SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");
-    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) return fail("No se ha podido iniciar el juego."_t);
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) return fail("The game could not start."_t);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     int w = 1680, h = 940; bool maximised = true; const char* script = nullptr; std::string save_file;
     for (int i = 1; i < argc; ++i) {
@@ -68,12 +68,12 @@ int main(int argc, char** argv) {
         else if (!std::strcmp(argv[i], "--save") && i + 1 < argc) save_file = argv[++i];
     }
     SDL_Window* window = SDL_CreateWindow("War by Rail", w, h, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN | (maximised ? SDL_WINDOW_MAXIMIZED : 0));
-    if (!window) return fail("No se ha podido abrir la ventana. Hace falta OpenGL 3.3."_t);
+    if (!window) return fail("The window could not be opened. OpenGL 3.3 is required."_t);
     SDL_SetWindowMinimumSize(window, 1100, 680);
     SDL_GLContext gl = SDL_GL_CreateContext(window);
-    if (!gl || !SDL_GL_MakeCurrent(window, gl)) return fail("Tu tarjeta gráfica no ofrece OpenGL 3.3. Prueba a actualizar el controlador."_t);
+    if (!gl || !SDL_GL_MakeCurrent(window, gl)) return fail("Your graphics card does not offer OpenGL 3.3. Try updating its driver."_t);
     const bool vsync = SDL_GL_SetSwapInterval(1);
-    if (!RmlGL3::Initialize()) return fail("No se ha podido cargar OpenGL."_t);
+    if (!RmlGL3::Initialize()) return fail("OpenGL could not be loaded."_t);
     if (save_file.empty()) {
         char* p = SDL_GetPrefPath(nullptr, "War by Rail"); save_file = std::string(p ? p : "") + "partida.sav"; SDL_free(p);
         // games and language saved under the earlier names of the game
@@ -107,7 +107,7 @@ int main(int argc, char** argv) {
             syl::App app(ctx, save_file);
             app.toggle_fullscreen = [&] { SDL_SetWindowFullscreen(window, !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN)); };
             app.retitle = [&] { SDL_SetWindowTitle(window, syl::game_title().c_str()); };
-            if (!app.load()) code = fail("Faltan archivos del juego."_t);
+            if (!app.load()) code = fail("Game files are missing."_t);
 #ifdef SYL_DEV
             syl::Dev dev(script, app, ctx, window);
 #else

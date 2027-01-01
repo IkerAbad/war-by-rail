@@ -17,12 +17,12 @@ if(SYL_SANITIZE)
   add_link_options(-fsanitize=address,undefined)
 endif()
 
-# data/en.txt becomes a table of whole texts; the build stops if one has no translation
+# the texts of the code and data/es.txt become a table of whole texts; one without Spanish is named and shown in English
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
-set(english ${CMAKE_BINARY_DIR}/text/english.inc)
+set(texts ${CMAKE_BINARY_DIR}/text/texts.inc)
 file(GLOB spoken CONFIGURE_DEPENDS src/sim/*.cpp src/app/*.cpp)
-add_custom_command(OUTPUT ${english} COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tools/i18n.py ${english} DEPENDS ${spoken} data/en.txt tools/i18n.py)
-add_library(sim STATIC ${english} src/sim/text.cpp src/sim/hexmap.cpp src/sim/data.cpp src/sim/units.cpp src/sim/logistics.cpp src/sim/home.cpp src/sim/game.cpp src/sim/save.cpp)
+add_custom_command(OUTPUT ${texts} COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tools/i18n.py ${texts} DEPENDS ${spoken} data/es.txt tools/i18n.py)
+add_library(sim STATIC ${texts} src/sim/text.cpp src/sim/hexmap.cpp src/sim/data.cpp src/sim/units.cpp src/sim/logistics.cpp src/sim/home.cpp src/sim/game.cpp src/sim/save.cpp)
 target_include_directories(sim PRIVATE ${CMAKE_BINARY_DIR}/text)
 target_compile_options(sim PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
 

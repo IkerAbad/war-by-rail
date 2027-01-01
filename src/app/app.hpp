@@ -98,6 +98,7 @@ template <class... A> std::string put_in(std::string_view pattern, const A&... a
 // text helpers shared by the screens
 std::string esc(std::string_view s);
 std::string lower(std::string_view s);                     // Spanish, first letters and accents used in the data
+std::string upper(std::string_view s);                     // the same the other way: RmlUi's text-transform leaves accented letters small
 std::string plural(long n, std::string_view one, std::string_view many);
 std::string hex(std::uint32_t rgb);
 std::string date(int week);
