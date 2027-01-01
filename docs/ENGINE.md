@@ -32,7 +32,7 @@ There are several networks and they never join. Two are always there: the Spanis
 
 The map keeps, for each network, which sides of each hexagon the track crosses and where it is double, plus the stations. `tools/hexmap.py` lays a real course on it, says what the file and `rail.txt` look like, and refuses to write a map if most of the file falls outside it. At 4 km two lines of the same network that share a hexagon are joined, whether or not they met there.
 
-A town need not have the track in its own hexagon: if a station of that network stands in the one next to it, trains of the town's depot start and end there (`HexMap::yard`). The depot itself is still the town, so it is lost when the town is.
+A town need not have the track in its own hexagon: if a station of that network stands in the one next to it, trains of the town's depot start and end there (`HexMap::yard`). With several, it is the one named most like the town: "Peñarroya" loads at "Peñarroya-Pueblonuevo". The depot itself is still the town, so it is lost when the town is.
 
 ## An hour
 

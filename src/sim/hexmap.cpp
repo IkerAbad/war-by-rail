@@ -3,6 +3,8 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <string_view>
+#include <utility>
 
 namespace syl {
 namespace {
@@ -16,6 +18,29 @@ struct Reader {
         for (int i = 0; i < n; ++i) { const std::uint8_t b = s[at++]; if (b >= limit) ok = false; v[std::size_t(i)] = T(b); }
     }
 };
+
+// Words of a name, without capitals or accents: " penarroya pueblonuevo ".
+std::string words(const std::string& name) {
+    static constexpr std::pair<char, const char*> kFolded[] = {{'a', "\x80\x81\x82\x84\xa0\xa1\xa2\xa4"}, {'c', "\x87\xa7"}, {'e', "\x88\x89\x8a\x8b\xa8\xa9\xaa\xab"}, {'i', "\x8c\x8d\x8e\x8f\xac\xad\xae\xaf"}, {'n', "\x91\xb1"}, {'o', "\x92\x93\x94\x96\xb2\xb3\xb4\xb6"}, {'u', "\x99\x9a\x9b\x9c\xb9\xba\xbb\xbc"}};
+    std::string out = " ";
+    for (std::size_t i = 0; i < name.size(); ++i) {
+        unsigned char c = static_cast<unsigned char>(name[i]);
+        if (c == 0xc3 && i + 1 < name.size()) { const char d = name[++i]; c = static_cast<unsigned char>(d); for (const auto& [plain, marked] : kFolded) if (std::strchr(marked, d)) c = static_cast<unsigned char>(plain); }
+        else if (c >= 'A' && c <= 'Z') c = static_cast<unsigned char>(c + 32);
+        if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c >= 0x80) out += char(c); else if (out.back() != ' ') out += ' ';
+    }
+    if (out.back() != ' ') out += ' ';
+    for (const std::string_view article : {" el ", " la ", " los ", " las ", " els ", " les ", " l "}) if (out.size() > article.size() && out.starts_with(article)) { out.erase(0, article.size() - 1); break; }
+    return out;
+}
+// How much a station is named after a town: 3 the same name, 2 one begins with the other, 1 the station holds
+// the town's, 0 none of those. A town that ends in a neighbour's name ("Herreruela de Oropesa") is not that one's.
+int likeness(const std::string& town, const std::string& station) {
+    if (town == station) return 3;
+    if (town.size() < 2 || station.size() < 2) return 0;
+    if (station.starts_with(town) || town.starts_with(station)) return 2;
+    return station.find(town) != std::string::npos;
+}
 }  // namespace
 
 bool HexMap::load(std::span<const std::uint8_t> file) {
@@ -93,11 +118,12 @@ int HexMap::yard(int i, int net) const {
     if (i < 0 || i >= hexes() || net < 0 || net >= nets()) return -1;
     const auto& track = line(net);
     if (track[std::size_t(i)]) return i;
-    const int town = town_at[std::size_t(i)]; int best = -1;
-    for (const Station& s : stations) {                    // the one with the town's name, or the first written
+    const int town = town_at[std::size_t(i)]; int best = -1, most = -1;
+    const std::string name = town >= 0 ? words(towns[std::size_t(town)].name) : std::string();
+    for (const Station& s : stations) {                    // the one named most like the town, else the first written
         if (s.net != net || !track[std::size_t(s.hex)] || distance(i, s.hex) != 1) continue;
-        if (town >= 0 && s.name == towns[std::size_t(town)].name) return s.hex;
-        if (best < 0) best = s.hex;
+        const int like = town >= 0 ? likeness(name, words(s.name)) : 0;
+        if (like > most) best = s.hex, most = like;
     }
     return best;
 }

@@ -157,6 +157,10 @@ int main(int argc, char** argv) {
         near.stations = {{"Other", madrid, kBroad}}; CHECK(near.yard(town_hex, kBroad) == madrid && near.yard(town_hex, kNarrow) < 0);
         int beside = -1; for (int d = 0; d < 6; ++d) { const int n = near.next(town_hex, d); if (n >= 0 && n != madrid && near.rail[std::size_t(n)] == 0) beside = n; }
         near.rail[std::size_t(beside)] = 1; near.stations.push_back({"Apeadero", beside, kBroad}); CHECK(near.yard(town_hex, kBroad) == beside);   // its own name wins
+        auto named = [&](const char* town, const char* station) { near.towns.back().name = town; near.stations.back().name = station; return near.yard(town_hex, kBroad) == beside; };
+        CHECK(named("Peñarroya", "Penarroya-Pueblonuevo") && named("Mora", "Mora y Orgaz") && named("Puigcerdá", "Puigcerda") && named("el Poal", "Poal"));   // or one like it
+        CHECK(!named("Mora", "Moraleja") && !named("Herreruela de Oropesa", "Oropesa"));                               // not a neighbour's
+        near.towns.back().name = near.stations.back().name = "Apeadero";
         near.rail[std::size_t(beside)] = 0; near.stations.pop_back();
         Engine f(near); World w = *start; w.services.clear(); w.holder[std::size_t(town_hex)] = w.holder[std::size_t(madrid)];
         w.depots.push_back(Depot{++w.last_id, town_hex, Holder::kRepublic}); const int to = w.last_id, from = depot(w, valencia).id;
