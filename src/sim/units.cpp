@@ -31,9 +31,9 @@ static std::string roman_numeral(int n) {
 }
 bool Formation::valid() const {
     auto key = [](const std::string& k) { return k.size() <= 32 && std::all_of(k.begin(), k.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-'; }); };
-    return size < Echelon::kEchelons && number >= 0 && number <= 1000000 && (!roman || (number >= 1 && number <= 3999)) && key(country) && key(corps);
+    return size < Echelon::kEchelons && number >= kNoNumber && number <= 1000000 && (!roman || (number >= 1 && number <= 3999)) && key(country) && key(corps);
 }
-std::string numeral(const Formation& f) { return !f.number ? "" : f.roman ? roman_numeral(f.number) : std::to_string(f.number); }
+std::string numeral(const Formation& f) { return f.number < 1 ? "" : f.roman ? roman_numeral(f.number) : std::to_string(f.number); }
 // The names the rules gave until version 4 of the save: "1.ª Brigada", "XI Brigada Internacional", "3rd Division".
 Formation formation_from_name(const std::string& name) {
     Formation f;

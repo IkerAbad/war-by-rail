@@ -103,8 +103,8 @@ void Game::produce() {
 
 // --- depots ----------------------------------------------------------------
 static double care_share(const Unit& u) { return u.care == kSaving ? .6 : 1; }
-double quiet_ammo(const Unit& u, bool front) { return (front ? 9 : 2) * care_share(u); }
-double quiet_food(const Unit& u) { return 24 * care_share(u); }
+double quiet_ammo(const Unit& u, bool front) { return (front ? kFrontAmmo : kRearAmmo) * care_share(u); }
+double quiet_food(const Unit& u) { return kWeekFood * care_share(u); }
 int quiet_days(const Unit& u, bool front) { return int(std::max(0., u.ammo - kDry) / quiet_ammo(u, front) * 7 + 1e-6); }
 int food_days(const Unit& u) { return int(std::max(0., u.food - kStarved) / quiet_food(u) * 7 + 1e-6); }
 

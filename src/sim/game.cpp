@@ -30,6 +30,7 @@ Game::Game(Side p, int dif, std::uint32_t seed) : difficulty(dif), player(p), rn
     constexpr Echelon brigade = Echelon::kBrigade;
     const Mix green = mix({{kInfantry, 3}, {kMilitia, 2}}), militia = mix({{kMilitia, 4}, {kMgBn, 1}}), line = mix({{kInfantry, 5}, {kMgBn, 1}, {kArtillery, 1}}), assault = mix({{kInfantry, 6}, {kArtillery, 2}});
     const Mix sierra = mix({{kMilitia, 3}, {kInfantry, 2}, {kMgBn, 1}}), brig = mix({{kInfantry, 4}, {kMgBn, 2}}), town = mix({{kMilitia, 4}, {kMgBn, 2}}), col = mix({{kMilitia, 3}, {kInfantry, 1}, {kMgBn, 1}});
+    // source: pending. The size and number of the five brigades below come from their prototype names.
     for (const Start& x : std::initializer_list<Start>{{"Columna de la Sierra", sierra, "nav"}, {"Columna del Escorial", sierra, "esc"}, {"Columna de Buitrago", sierra, "bui"}, {"1.ª Brigada", mix({{kInfantry, 4}, {kMgBn, 1}, {kArtillery, 1}}), "car", brigade, 1},
              {"2.ª Brigada", brig, "cas", brigade, 2}, {"3.ª Brigada", brig, "mad", brigade, 3}, {"Milicias de Madrid", town, "mad"}, {"4.ª Brigada", green, "val", brigade, 4}, {"Milicias de Vallecas", town, "val"}, {"Milicias de Las Rozas", militia, "roz"},
              {"Milicias de Aranjuez", militia, "ara"}, {"Reserva de Tarancón", mix({{kMilitia, 3}, {kInfantry, 1}}), "arg"}, {"Milicias de Mora", mix({{kMilitia, 3}}), "mor"}, {"Columna de Guadalajara", col, "cog"}, {"Columna de Brihuega", col, "bri"},
@@ -138,7 +139,7 @@ void Game::enemy_economy(Side s) {
     const double k = has(s, kForwardDumps) ? .75 : 1;
     std::vector<Unit*> U, L;
     for (Unit& u : units) if (u.side == s) U.push_back(&u);
-    for (Unit* u : U) { u->ammo = std::max(0., u->ammo - (front(u->zone) ? 9 : 2) * k); u->food = std::max(0., u->food - 24 * k); if (in[u->zone]) L.push_back(u); }
+    for (Unit* u : U) { u->ammo = std::max(0., u->ammo - (front(u->zone) ? kFrontAmmo : kRearAmmo) * k); u->food = std::max(0., u->food - kWeekFood * k); if (in[u->zone]) L.push_back(u); }
     std::stable_sort(L.begin(), L.end(), [&](auto a, auto b) { const bool x = front(a->zone), y = front(b->zone); return x != y ? x : a->ammo < b->ammo; });
     for (Unit* u : L) {
         const MixStats d = stats(u->mix);
@@ -215,6 +216,7 @@ void Game::research() {
 void Game::arrivals() {
     struct Arrival { int week; Side side; const char* text; std::vector<std::pair<EnemyGood, double>> goods; double recruits = 0; const char* unit = nullptr; Mix m{}; const char* zone = nullptr; Formation formation{}; };
     static const std::vector<Arrival> plan{
+        // source: pending. Brigade, number XI.
         {2, kRepublic, "Llegan las primeras Brigadas Internacionales al frente de Madrid.", {}, 0, "XI Brigada Internacional", mix({{kInfantry, 4}, {kMgBn, 2}}), "mad", {Echelon::kBrigade, 11, true}},
         {2, kNational, "Llega material alemán e italiano.", {{eGuns, 8}, {eVehicles, 6}, {eAmmo, 20}}},
         {3, kRepublic, "Desembarca material soviético: carros y cañones.", {{eVehicles, 9}, {eGuns, 6}, {eAmmo, 20}}},
@@ -222,6 +224,7 @@ void Game::arrivals() {
         {8, kRepublic, "Se organiza el Ejército Popular con nuevas brigadas mixtas.", {{eRifles, 24}}, 4000},
         {14, kNational, "Se concentran fuerzas para una ofensiva en el Jarama.", {{eAmmo, 35}, {eGuns, 5}}, 3500},
         {14, kRepublic, "Llegan reservas de Levante.", {{eAmmo, 25}, {eRifles, 18}}, 3000},
+        // source: pending. Division, number unknown.
         {18, kNational, "Un cuerpo italiano se despliega cerca de Sigüenza.", {{eAmmo, 15}}, 0, "División italiana", mix({{kInfantry, 6}, {kArtillery, 2}, {kMgBn, 1}}), "sig", {Echelon::kDivision}},
         {18, kRepublic, "La aviación y los camiones refuerzan la carretera de Aragón.", {{eVehicles, 6}, {eAmmo, 20}}}};
     for (const Arrival& a : plan) {

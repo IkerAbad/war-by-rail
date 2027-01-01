@@ -61,6 +61,7 @@ struct Unit {
 
 constexpr double kDry = 15;                                // with less ammunition a division fights at less than half
 constexpr double kStarved = 15;                            // with less food morale falls every week
+constexpr double kFrontAmmo = 9, kRearAmmo = 2, kWeekFood = 24;  // spent in a week in which nobody fights
 // What a division spends in a week in which nobody fights, and the whole days until it falls
 // to kDry or kStarved at that rate. A battle takes much more.
 double quiet_ammo(const Unit& u, bool front); double quiet_food(const Unit& u);

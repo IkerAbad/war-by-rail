@@ -10,9 +10,11 @@ namespace syl {
 // From smallest to largest. Saved as a number: only add at the end.
 enum class Echelon : std::uint8_t { kPending, kCompany, kBattalion, kRegiment, kBrigade, kDivision, kCorps, kArmy, kEchelons };
 
+constexpr std::int32_t kNoNumber = -1;                     // it is known to have none; 0 is not knowing
+
 struct Formation {
     Echelon size = Echelon::kPending;
-    std::int32_t number = 0;                               // 0: it has none, or none is known
+    std::int32_t number = 0;                               // 0: pending; kNoNumber: it has none
     bool roman = false;                                    // written XI, not 11
     std::string country{}, corps{};                        // keys of open lists ([a-z0-9_-]); empty: pending. corps "none": an ordinary unit
     bool valid() const;

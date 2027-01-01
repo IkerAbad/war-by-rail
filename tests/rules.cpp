@@ -730,8 +730,13 @@ static void units_keep_size_number_and_origin() {
     const Formation& f = h.units[0].formation;
     CHECK(f.size == Echelon::kCorps && f.number == 4 && f.roman && f.country == "it" && f.corps == "none" && numeral(f) == "IV");
     auto rejected = [&](auto change) { Game x = g; change(x.units[0].formation); Game y; return !load(y, save(x)); };
-    CHECK(rejected([](Formation& x) { x.size = Echelon::kEchelons; }) && rejected([](Formation& x) { x.number = -1; }) && rejected([](Formation& x) { x.number = 4000; })
+    CHECK(rejected([](Formation& x) { x.size = Echelon::kEchelons; }) && rejected([](Formation& x) { x.number = -2; }) && rejected([](Formation& x) { x.number = 4000; })
           && rejected([](Formation& x) { x.country = "Italia"; }) && rejected([](Formation& x) { x.corps = std::string(33, 'a'); }));
+    // having no number is not the same as not knowing it, also after saving
+    g.units[0].formation = {Echelon::kDivision, kNoNumber}; g.units[1].formation = {Echelon::kDivision};
+    Game k; CHECK(load(k, save(g)) && k.units[0].formation.number == kNoNumber && k.units[1].formation.number == 0);
+    CHECK(numeral(k.units[0].formation).empty() && numeral(k.units[1].formation).empty());
+    CHECK(rejected([](Formation& x) { x.number = kNoNumber; x.roman = true; }));
     // the names of games saved before
     const Formation a = formation_from_name("3rd Division «Madrid»"), b = formation_from_name("XIV Brigada Internacional"), c = formation_from_name("Columna del Sur"), d = formation_from_name("División italiana");
     CHECK(a.size == Echelon::kDivision && a.number == 3 && !a.roman && b.size == Echelon::kBrigade && b.number == 14 && b.roman);
