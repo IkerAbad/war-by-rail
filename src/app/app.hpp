@@ -102,5 +102,5 @@ char good_icon(Good g); char site_icon(Building k);
 enum class Health { kGood, kWarn, kBad };
 Health health(const Unit& u); Health health(double v, double low = 35, double mid = 60);
 const char* css(Health h); std::uint32_t health_color(Health h);
-constexpr std::uint32_t kSideColor[2] = {0xb8352b, 0x28598c};
+constexpr std::uint32_t kSideColor[2] = {0x9a2f22, 0x34506a};
 }  // namespace syl

@@ -7,7 +7,7 @@
 
 namespace syl {
 namespace {
-constexpr std::uint32_t kInk = 0x14202e, kPaper = 0xfbf8ea, kAlarm = 0xd8281c;
+constexpr std::uint32_t kInk = 0x1c1f15, kPaper = 0xe9dfbf, kAlarm = 0xd8281c;
 std::uint32_t side_color(Holder h) { return h == Holder::kRepublic ? kSideColor[0] : h == Holder::kNational ? kSideColor[1] : 0x6b6f66; }
 std::string cargo_name(int k) { const std::string n[war::kCargoes] = {"Víveres"_t, "Munición"_t, "Armas"_t, "Combustible"_t, "Carbón"_t, "Materiales"_t}; return n[k]; }
 std::string tonnes(std::int64_t kg) { return put_in("{} t", number(double(kg) / 1000)); }

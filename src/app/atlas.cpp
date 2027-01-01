@@ -6,7 +6,7 @@
 
 namespace syl {
 namespace {
-constexpr std::uint32_t kInk = 0x14202e, kPaper = 0xfbf8ea, kAmber = 0xffc23e, kSea = 0x5c8aa2;
+constexpr std::uint32_t kInk = 0x1c1f15, kPaper = 0xe9dfbf, kAmber = 0xd9a92f, kSea = 0x5c8aa2;
 constexpr std::uint32_t kHolderColor[4] = {0, kSideColor[0], kSideColor[1], 0x6b6f66};
 
 // Paints a texture with a picture from the executable, at full or half size.
@@ -98,6 +98,7 @@ void Atlas::draw(Canvas& c, Rml::RenderManager& rm, Rml::Vector2f size, float dp
     if (!relief_) relief_ = picture(rm, "spain.png", false), relief_small_ = picture(rm, "spain.png", true);
     const float k = cam_.k, cell = map_.size * k, u = std::clamp(cell / (9 * dp), .6f, 2.2f) * dp;   // u: how thick things look
     c.box(0, 0, size.x, size.y, 0, {kSea}); c.picture(k < .8f ? Rml::Texture(relief_small_) : Rml::Texture(relief_), S(0, 0), {map_.width * k, map_.height * k});
+    c.box(0, 0, size.x, size.y, 0, {0x3a3f22, .38f});      // the colours of a staff map, not of an atlas
     const int r0 = std::clamp(int(-cam_.y / k / map_.row()) - 1, 0, map_.h - 1), r1 = std::clamp(int((size.y - cam_.y) / k / map_.row()) + 1, 0, map_.h - 1);
     const int c0 = std::clamp(int(-cam_.x / k / map_.size) - 2, 0, map_.w - 1), c1 = std::clamp(int((size.x - cam_.x) / k / map_.size) + 1, 0, map_.w - 1);
 
@@ -120,7 +121,7 @@ void Atlas::draw(Canvas& c, Rml::RenderManager& rm, Rml::Vector2f size, float dp
         network(c, map_.twin, c0, c1, r0, r1, 3.6f * u, {kInk});
         if (cell >= 12 * dp) { c.layer(); network(c, map_.twin, c0, c1, r0, r1, 1.7f * u, {kPaper}, 3.5f * u); }
     }
-    if (show_[kHolders]) for (float w : {4.6f, 2.f}) for (const Side& s : front_) { const Vec a = S(s.a.x, s.a.y), b = S(s.b.x, s.b.y); if (std::max(a.x, b.x) < 0 || std::min(a.x, b.x) > size.x || std::max(a.y, b.y) < 0 || std::min(a.y, b.y) > size.y) continue; const Ink ink{w > 4 ? kInk : kAmber}; c.line(a, b, w * u, ink); if (cell > 7 * dp) c.circle(a, w * u / 2, ink), c.circle(b, w * u / 2, ink); }
+    if (show_[kHolders]) for (float w : {4.6f, 2.f}) for (const Side& s : front_) { const Vec a = S(s.a.x, s.a.y), b = S(s.b.x, s.b.y); if (std::max(a.x, b.x) < 0 || std::min(a.x, b.x) > size.x || std::max(a.y, b.y) < 0 || std::min(a.y, b.y) > size.y) continue; const Ink ink{w > 4 ? kInk : 0xc7342au}; c.line(a, b, w * u, ink); if (cell > 7 * dp) c.circle(a, w * u / 2, ink), c.circle(b, w * u / 2, ink); }
     if (!trip_.empty()) { std::vector<Vec> p; for (int i : trip_) p.push_back(S(i)); c.line(p, 7 * u, {kInk, .8f}); c.line(p, 4 * u, {kAmber}); }
 
     // towns, the biggest first; a name is left out if it would cover another

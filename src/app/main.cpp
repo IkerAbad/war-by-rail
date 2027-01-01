@@ -7,6 +7,7 @@
 #include <SDL3/SDL_main.h>
 #include <cstdlib>
 #include <cstring>
+#include <vector>
 #ifdef SYL_DEV
 #include "dev.hpp"
 #endif
@@ -33,6 +34,18 @@ struct System : SystemInterface_SDL {
     bool LogMessage(Rml::Log::Type t, const Rml::String& m) override { SDL_Log("%s", m.c_str()); if (t <= Rml::Log::LT_WARNING) ++problems; return true; }
     int problems = 0;
 };
+// The styles use PNG pictures; the renderer of the library only reads TGA.
+struct Renderer : RenderInterface_GL3 {
+    Rml::TextureHandle LoadTexture(Rml::Vector2i& size, const Rml::String& source) override {
+        Rml::String bytes; if (!Rml::GetFileInterface()->LoadFile(source, bytes)) return {};
+        SDL_Surface* raw = SDL_LoadPNG_IO(SDL_IOFromConstMem(bytes.data(), bytes.size()), true); if (!raw) return {};
+        SDL_Surface* s = SDL_ConvertSurface(raw, SDL_PIXELFORMAT_RGBA32); SDL_DestroySurface(raw); if (!s) return {};
+        size = {s->w, s->h}; std::vector<Rml::byte> p(std::size_t(s->w) * std::size_t(s->h) * 4);
+        for (int y = 0; y < s->h; ++y) std::memcpy(p.data() + std::size_t(y) * std::size_t(s->w) * 4, static_cast<const Rml::byte*>(s->pixels) + y * s->pitch, std::size_t(s->w) * 4);
+        for (std::size_t i = 0; i < p.size(); i += 4) for (int k = 0; k < 3; ++k) p[i + std::size_t(k)] = Rml::byte(p[i + std::size_t(k)] * p[i + 3] / 255);  // colours already multiplied by alpha
+        SDL_DestroySurface(s); return GenerateTexture({p.data(), p.size()}, size);
+    }
+};
 using syl::operator""_t;
 int fail(const std::string& what) {
     SDL_Log("%s: %s", what.c_str(), SDL_GetError());
@@ -44,7 +57,7 @@ int fail(const std::string& what) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    SDL_SetAppMetadata("War by Rail: Spain 1936", "0.5.0", "war-by-rail");
+    SDL_SetAppMetadata("War by Rail: Spain 1936", "0.6.0", "war-by-rail");
     SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) return fail("No se ha podido iniciar el juego."_t);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
@@ -78,12 +91,12 @@ int main(int argc, char** argv) {
 
     int code = 0;
     {
-        System system(window); RenderInterface_GL3 renderer; Files files;
+        System system(window); Renderer renderer; Files files;
         Rml::SetSystemInterface(&system); Rml::SetRenderInterface(&renderer); Rml::SetFileInterface(&files); Rml::Initialise();
         using W = Rml::Style::FontWeight;
         auto font = [&](const char* f, const char* family, int weight) { Rml::LoadFontFace(f, family, Rml::Style::FontStyle::Normal, W(weight)); };
         font("Barlow_500Medium.ttf", "Barlow", 400); font("Barlow_600SemiBold.ttf", "Barlow", 600); font("Barlow_700Bold.ttf", "Barlow", 700);
-        font("BarlowSemiCondensed_600SemiBold.ttf", "Barlow Semi", 600); font("BarlowSemiCondensed_700Bold.ttf", "Barlow Semi", 700); font("icons.ttf", "Icons", 400);
+        font("BarlowSemiCondensed_600SemiBold.ttf", "Barlow Semi", 600); font("BarlowSemiCondensed_700Bold.ttf", "Barlow Semi", 700); font("SairaStencilOne.ttf", "Stencil", 400); font("SpecialElite.ttf", "Typed", 400); font("icons.ttf", "Icons", 400);
         Rml::ElementInstancerGeneric<syl::CanvasElement> canvas; Rml::Factory::RegisterElementInstancer("canvas", &canvas);
         SDL_GetWindowSizeInPixels(window, &w, &h);
         Rml::Context* ctx = Rml::CreateContext("main", {w, h}); renderer.SetViewport(w, h);

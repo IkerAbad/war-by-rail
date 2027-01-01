@@ -6,6 +6,8 @@ Juego de estrategia y logística por turnos sobre la Guerra Civil española. Las
 
 **En desarrollo.** Hoy se juega el frente de Madrid, de noviembre de 1936 en adelante, con cualquiera de los dos bandos y en español o inglés. En el mapa de toda España ya circulan trenes con horario, prioridades y cortes de vía; las demás reglas pasarán allí por partes.
 
+![Portada](docs/start.jpg)
+
 ![Suministro en el frente de Madrid](docs/supply.jpg)
 
 ## Qué hay

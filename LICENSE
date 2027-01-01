@@ -11,6 +11,10 @@ Third-party material keeps its own licence:
 
 - Barlow and Barlow Semi Condensed typefaces, The Barlow Project Authors:
   SIL Open Font License 1.1 (data/fonts/OFL.txt).
+- Saira Stencil One typeface, The Saira Stencil Project Authors:
+  SIL Open Font License 1.1 (data/fonts/SairaStencilOne-OFL.txt).
+- Special Elite typeface, Astigmatic (AOETI):
+  Apache License 2.0 (data/fonts/SpecialElite-LICENSE.txt).
 - Coast, borders and rivers in data/spain.map and data/spain.png are derived
   from Natural Earth (public domain).
 - Towns and heights in data/spain.map and data/spain.png are derived from
