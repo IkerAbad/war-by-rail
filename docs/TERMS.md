@@ -2,9 +2,9 @@
 
 What each thing on the screen is called, in the American military English of the thirties and forties, with its Spanish of the time, one sentence to show on hover, and where it was read. This is the list to write from. No text of the game has been changed yet.
 
-122 concepts. In English, 27 were found in manuals printed before the war, 90 only in manuals of 1940 to 1945, and 5 are `pending`. In Spanish, 63 come from papers of the war, 4 from titles of papers in the military archive, 19 from older regulations, and 36 are `pending`.
+122 concepts. In English, 30 were found in manuals printed before the war, 89 only in manuals of 1940 to 1945, and 3 are `pending`. In Spanish, 64 come from papers of the war, 4 from titles of papers in the military archive, 19 from older regulations, and 35 are `pending`.
 
-**The dictionary TM 20-205 is not checked beyond its first 19 pages**, from A to "Army exchange": the copy on the web cannot be read further from here. The other manuals were read in part, as [How it was read](#how-it-was-read) explains. Where a term says "not found", it means in what could be read.
+**The dictionary TM 20-205 is not checked beyond its first 24 pages**, from A to "Army exchange": the copy on the web cannot be read further from here. The other manuals were read in part, as [How it was read](#how-it-was-read) explains. Where a term says "not found", it means in what could be read.
 
 ## What to decide before writing
 
@@ -15,12 +15,12 @@ What each thing on the screen is called, in the American military English of the
 | Order of Battle | Found in 1942, for the enemy's units | Yes |
 | Critical Deficiencies | Not found | **Shortages** |
 | Issue Orders | Found, 1941 | Yes |
-| Effective strength 3,200 / authorized 4,000 | *Strength* found, 1932. *Authorized strength* found, 1941. *Effective strength* not found | **Strength 3,200 / authorized 4,000** |
+| Effective strength 3,200 / authorized 4,000 | *Effective strength* found, 1932. *Authorized strength* found, 1941 | Yes |
 | 3 units of fire on hand | Real term, **wrong measure** for what the game counts | **Ammunition, 3 days of supply if not engaged**, see below |
 | 4 days of supply, Class I | *Day of supply* found, 1940. The number of the class changed with the years, see below | **Rations, 4 days of supply** |
-| Combat ready / Below strength / Combat ineffective | Looked for one by one in FM 100-10 of 1943, FM 101-5 and two chapters of FM 100-5: not found. The manuals speak of *combat efficiency* (1932) | Heading **Combat efficiency**, and under it what is wrong: *below authorized strength*, *ammunition short*, *morale shaken*. The short words for the three states stay `pending` |
-| Morale: steady. Troops fatigued | *Morale* and *shaken* found. *Steady* and *fatigued* are ordinary words, not terms | Yes, as plain English |
-| Line of communications severed | *Line of communications* found, 1940. *Severed* not found | **Line of communications interrupted** |
+| Combat ready / Below strength / Combat ineffective | Looked for one by one in the staff manual of 1932, FM 100-10 of 1943, FM 101-5 and chapters 4, 10, 11 and 15 of FM 100-5: not found. The manuals speak of *combat efficiency* (1932) | Heading **Combat efficiency**, and under it what is wrong: *below authorized strength*, *ammunition short*, *morale shaken*. The short words for the three states stay `pending` |
+| Morale: steady. Troops fatigued | *Morale*, *shaken*, *fatigue* and *exhaustion* found, 1941 or before. *Steady* is an ordinary word | *Morale: steady*, yes. *Troops fatigued*, **not yet**: the game does not count fatigue |
+| Line of communications severed | *Line of communications* found, 1940. *Severed* not found | **Line of communications interrupted**, once the game can tell a cut line from a depot too far away |
 | Depot, railhead | Both found, 1933 | Yes, but a depot away from the rails is not a railhead |
 | Enemy superiority. Position untenable without reinforcement | All found, 1941 | Yes |
 | Track severed at km 47 | *Severed* not found. The manual of 1943 says "interruption of rail traffic", and the railway one of 1945 *out of service* | **Traffic interrupted at km 47. Estimated repair, 18 hours** |
@@ -31,6 +31,7 @@ What each thing on the screen is called, in the American military English of the
 
 - A **day of supply** is what a unit uses on an average day of campaign. A **unit of fire** is what it is expected to fire in one day of battle. The manual of 1943 warns that they are not the same: "The unit of fire is not synonymous with the term "day of supply."" ([fm100-10-43][fm100-10-43], par. 1, p. 6).
 - The game shows days "if it does not fight". That is nearer to a day of supply, and calling it a unit of fire would be false. It is still not the same: the manual counts the average of a campaign, with its battles. So the words *if not engaged* must stay beside the figure.
+- The figure stops when 15% of the load is left, not at zero, and a unit at the front uses more in quiet days than one behind it. Its explanation, under [day_of_supply](#day_of_supply), says so.
 - The Republic measured it in the field as a *módulo de fuego*. The order for the XVIII Army Corps before Brunete sets it at "100 cartuchos por fusil individual, 2.000 cartuchos por fusil ametrallador, 3.000 cartuchos por ametralladora, 5.000 granadas de mano" ([brun18][brun18], 4 July 1937, 4/1-AHN). The same week the brigades of the V Corps were "dotadas como para combatir durante dos días" ([brun5][brun5], 5 July 1937, 354/21-IHCM).
 - If the rules ever count ammunition by days of battle, those figures are a start, and then *unit of fire* is the right name. The rebel figure is `pending`.
 
@@ -56,7 +57,8 @@ Today's texts are British. With the American spelling that the vision asks for: 
 - **English:** *seen before the war* means in a manual of 1932 or 1933. *Seen from 1941* means that the oldest text read with it is of 1941. It does not prove that the term was new.
 - **Spanish:** *text of the war* is 1936 to 1939. *Archive title* is the title the military archive gives to papers of the war. *Older text* is a regulation of 1882, 1913 or 1925.
 - **`pending`** means no source was found. Do not write it as if it had one.
-- **Now** is today's English text that it replaces. With nothing there, the game does not show it yet.
+- **Now** is today's English text that it replaces. With nothing there, the game does not show it yet, or shows something like it that is not the same. The note says which.
+- Where the game already has the thing, the explanation tells what the game does today, even where the manual means more.
 - The explanations are ours, in plain words. They are not quotations.
 
 ## Command and reports
@@ -66,9 +68,9 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Order of battle** · *orden de batalla*
 
 - **Age:** English seen from 1942; Spanish archive title
-- **Now:** `Troops`
-- **Hover, English:** The list of every unit in an army: what it is, where it is and who leads it.
-- **Hover, Spanish:** La lista de todas las unidades de un ejército: qué son, dónde están y quién las manda.
+- **Now:** `All your divisions ({})`
+- **Hover, English:** The list of the units of an army, with what each one is and where it is.
+- **Hover, Spanish:** La lista de las unidades de un ejército, con qué es cada una y dónde está.
 - **Source:** "a careful tabulation of all of the units in the Axis Armies" ([oob42][oob42], foreword, paragraph 3)
 - **Spanish source:** "Informes y órdenes de batalla del I Cuerpo de Ejército" ([ag1][ag1], C.550,10, July 1938 to January 1939)
 - **Note:** Not found in what could be read of the four manuals. The book of 1942 uses it for the enemy's units. For our own it is our extension.
@@ -79,8 +81,8 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 - **Age:** English seen from 1941; Spanish `pending`
 - **Now:** `End week`; `End the week`
-- **Hover, English:** Send your orders to the units. Then the week runs.
-- **Hover, Spanish:** Enviar las órdenes a las unidades. Después corre la semana.
+- **Hover, English:** Send your orders to the units and let the week run.
+- **Hover, Spanish:** Enviar las órdenes a las unidades y dejar correr la semana.
 - **Source:** "The authority to issue orders is an inherent function of command." ([fm100-5][fm100-5], par. 149, p. 30)
 
 ### field_order
@@ -130,10 +132,11 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Estimate of the situation** · `pending`
 
 - **Age:** English seen before the war; Spanish `pending`
-- **Now:** `What counted`; `What matters most`
+- **Now:** nothing
 - **Hover, English:** What a commander weighs before deciding: the mission, the enemy, his own troops and the ground.
 - **Hover, Spanish:** Lo que un jefe sopesa antes de decidir: la misión, el enemigo, sus tropas y el terreno.
 - **Source:** "Before attempting to draft a combat order, the commander must first make an estimate of the situation" ([sofm1][sofm1], par. 27a, p. 27)
+- **Note:** It comes before the decision. It is not the word for the reasons shown after a battle.
 
 ### mission
 
@@ -161,11 +164,11 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 **Command post** · *puesto de mando*
 
-- **Age:** English seen from 1941; Spanish text of the war
+- **Age:** English seen before the war; Spanish text of the war
 - **Now:** nothing
 - **Hover, English:** Where the commander and his staff work during the fighting.
 - **Hover, Spanish:** Donde trabajan el jefe y su estado mayor durante el combate.
-- **Source:** "The command post is the location of the forward echelon of a headquarters." ([fm100-5][fm100-5], par. 161, p. 33)
+- **Source:** "at artillery command post which should be at or near the forward echelon" ([sofm1][sofm1], par. 10d(1)(f), p. 8); "The command post is the location of the forward echelon of a headquarters." ([fm100-5][fm100-5], par. 161, p. 33)
 - **Spanish source:** "Las divisiones deben tener sus puestos de mando en los lugares indicados" ([brun5][brun5], Instrucción reservada 1, 2 July 1937, AHN)
 
 ### priorities
@@ -197,8 +200,8 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 - **Age:** English seen from 1941; Spanish older text
 - **Now:** `Division`; `Divisions`
-- **Hover, English:** The smallest unit with all arms and its own services. It can fight by itself.
-- **Hover, Spanish:** La unidad más pequeña con todas las armas y servicios propios. Puede combatir sola.
+- **Hover, English:** The smallest unit with all arms and its own services, able to fight by itself.
+- **Hover, Spanish:** La unidad más pequeña con todas las armas y servicios propios, capaz de combatir sola.
 - **Source:** "The division is the basic large unit of the combined arms." ([fm100-5][fm100-5], par. 15, p. 2)
 - **Spanish source:** "La unidad táctica orgánica de un ejército de operaciones es la división." ([rc1882][rc1882], art. 7, p. 6)
 
@@ -253,8 +256,8 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 - **Age:** English seen from 1941; Spanish text of the war
 - **Now:** `Defence column`; `Sierra Column`
-- **Hover, English:** Troops on the march, one behind another. In Spain in 1936, also a mixed force put together for one task.
-- **Hover, Spanish:** Tropas en marcha, unas detrás de otras. En la España de 1936, también una fuerza mixta reunida para una misión.
+- **Hover, English:** Troops on the march and, in the Spain of 1936, also a mixed force put together for one task.
+- **Hover, Spanish:** Tropas en marcha y, en la España de 1936, también una fuerza mixta reunida para una misión.
 - **Source:** "A column comprises its security detachments, the main body, and the trains." ([fm100-5][fm100-5], par. 358, p. 75)
 - **Spanish source:** "La brigada de cola de la columna de la 11 división quedará en reserva" ([brun5][brun5], Orden general 2, 2 July 1937, 339/21-IHCM)
 - **Note:** The American term only means the march. The second sense is Spanish, and the sentence that explains it is `pending`: no source was read for it. Use *Column* in a unit's name as a proper noun.
@@ -272,13 +275,14 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 ### garrison
 
-**Garrison** · `pending`
+**Garrison** · *guarnición*
 
-- **Age:** English seen from 1941; Spanish `pending`
+- **Age:** English seen from 1941; Spanish text of the war
 - **Now:** `Toledo Garrison`
 - **Hover, English:** The troops that hold a town or a stretch of trench.
 - **Hover, Spanish:** Las tropas que guardan una plaza o un tramo de trinchera.
 - **Source:** "Front-line garrisons may be reinforced." ([fm100-5][fm100-5], par. 666, p. 157)
+- **Spanish source:** "pasará a ser guarnición del pueblo de Quijorna" ([brun5][brun5], Orden general 2, 2 July 1937, 339/21-IHCM); "La guarnición de Majadahonda ha sido reforzada." ([brun18][brun18], intelligence summary, 9 July 1937, 48/4-IHCM)
 
 ### reserve
 
@@ -376,8 +380,8 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 - **Age:** English seen from 1941; Spanish text of the war
 - **Now:** `Machine guns`; `machine guns`; `MGs`
-- **Hover, English:** Automatic weapon served by several men. It decides the defense.
-- **Hover, Spanish:** Arma automática servida por varios hombres. Decide la defensa.
+- **Hover, English:** Automatic weapon served by several men, strongest in defense.
+- **Hover, Spanish:** Arma automática servida por varios hombres, más fuerte en la defensa.
 - **Source:** "The principal weapons of Infantry are the rifle and bayonet, the automatic rifle, and the machine gun." ([fm100-5][fm100-5], par. 31, p. 6)
 - **Spanish source:** "diez ametralladoras y más de 350 fusiles" ([pn-oct][pn-oct], 14 October 1937)
 
@@ -394,14 +398,15 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 ### bombardment_aviation
 
-**Bombardment aviation** · *aviación*
+**Bombardment aviation** · *aviones de bombardeo*
 
 - **Age:** English seen from 1941; Spanish text of the war
-- **Now:** `Bomb from the air`; `Air strike`
+- **Now:** nothing
 - **Hover, English:** Aircraft that attack targets on the ground.
 - **Hover, Spanish:** Aviones que atacan objetivos en tierra.
 - **Source:** "applied to units whose primary function is the attack of surface objectives." ([fm100-5][fm100-5], par. 74, p. 12)
-- **Spanish source:** "fueron bombardeados eficazmente por nuestra aviación la estación de Por-Bou" ([pn-oct][pn-oct], 19 October 1937)
+- **Spanish source:** "derribando nuestros aviones de bombardeo a un caza enemigo" ([pn-oct][pn-oct], 23 October 1937)
+- **Note:** The name of the force. For the order to bomb a zone, *Air strike* in the game, no source was looked for.
 
 ### pursuit_aviation
 
@@ -419,15 +424,15 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 ### strength
 
-**Strength** · *efectivos*
+**Effective strength** · *efectivos*
 
 - **Age:** English seen before the war; Spanish text of the war
 - **Now:** `Men`; `{} men`
 - **Hover, English:** How many men a unit has now.
 - **Hover, Spanish:** Cuántos hombres tiene ahora una unidad.
-- **Source:** "the numerical strength, combat efficiency (physical condition, morale," ([sofm1][sofm1], par. 38, p. 44)
+- **Source:** "Location, effective strength, and morale of combat troops" ([sofm1][sofm1], par. 18b(1), p. 14); "the numerical strength, combat efficiency (physical condition, morale," ([sofm1][sofm1], par. 38, p. 44)
 - **Spanish source:** "Sus efectivos llegan a completar, y aun exceden la plantilla reglamentaria" ([brun35][brun35], report of a commissar, 1 July 1937, 191/14-IHCM)
-- **Note:** *Effective strength*, the example in the vision, was not found in any manual read: `pending`. Write *Strength 3,200 / authorized 4,000*.
+- **Note:** The staff manual of 1932 also says plain *strength*, which is shorter for a table.
 
 ### authorized_strength
 
@@ -446,12 +451,12 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Casualties** · *bajas*
 
 - **Age:** English seen before the war; Spanish text of the war
-- **Now:** `Losses`; `with casualties`; `enemy casualties`; `dead`
+- **Now:** `Losses`; `with casualties`; `enemy casualties`
 - **Hover, English:** Men lost to a unit: killed, wounded, missing or taken prisoner.
 - **Hover, Spanish:** Hombres que pierde una unidad: muertos, heridos, desaparecidos o prisioneros.
 - **Source:** "reports on strength, casualties, captured materiel, prisoners of war" ([sofm1][sofm1], par. 23a(8), p. 19); "Battle casualties, including killed, in per cent of the unit strength" ([sofm2][sofm2], par. 20b(2), p. 65)
 - **Spanish source:** "que le han causado numerosas bajas" ([pn-oct][pn-oct], 18 October 1937); "Estadística de bajas y consumo de municiones en las operaciones del I Cuerpo de Ejército" ([ag1][ag1], C.536,3,1, June 1937)
-- **Note:** The manual of 1933 also gives rates: a division loses about 1 % a day in long operations and 6 to 8 % on a severe day (pp. 65-66). Useful for balance.
+- **Note:** *Dead* is not the same and stays. The manual of 1933 also gives rates for a division: 1 % a day as the average of all days and 6 to 8 % on a severe day (par. 20b(2), p. 65). For armies over a long time a footnote says 0.2 %. The scan of that table is damaged, so do not use it for balance before reading it again.
 
 ### replacement
 
@@ -459,8 +464,8 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 - **Age:** English seen before the war; Spanish older text
 - **Now:** `Hands out ammunition, food and replacements to nearby divisions. Serves 5 per level.`
-- **Hover, English:** A trained man sent to fill a gap in a unit.
-- **Hover, Spanish:** Hombre instruido que se envía a cubrir un hueco en una unidad.
+- **Hover, English:** A man sent to fill a gap in a unit.
+- **Hover, Spanish:** Hombre enviado a cubrir un hueco en una unidad.
 - **Source:** "Replacement of personnel in accordance with priorities formulated by the operations and training section." ([sofm1][sofm1], par. 16b, p. 10); "Individual available for assignment." ([fm100-10-43][fm100-10-43], par. 1, p. 5)
 - **Spanish source:** "vigente Reglamento para el reclutamiento y reemplazo del Ejército" ([gm1925][gm1925], decree on recruiting)
 - **Note:** Not the same as a recruit, who is not trained yet. In Spanish *reemplazo* is also the men called up in one year.
@@ -471,8 +476,8 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 - **Age:** English seen from 1940; Spanish text of the war
 - **Now:** nothing
-- **Hover, English:** Enemy soldiers in your hands. They must be fed, guarded and sent to the rear.
-- **Hover, Spanish:** Soldados enemigos en tu poder. Hay que alimentarlos, vigilarlos y enviarlos a retaguardia.
+- **Hover, English:** Enemy soldiers in your hands, who must be fed, guarded and sent to the rear.
+- **Hover, Spanish:** Soldados enemigos en tu poder, a los que hay que alimentar, vigilar y enviar a retaguardia.
 - **Source:** "every person captured or interned by a belligerent power because of the war is" ([fm27-10][fm27-10], par. 70, p. 16)
 - **Spanish source:** "Se han hecho 133 prisioneros, entre ellos un capitán y tres tenientes" ([pn-oct][pn-oct], 13 October 1937)
 
@@ -490,25 +495,25 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 ### straggler
 
-**Straggler** · `pending`
+**Straggler** · *rezagado*
 
-- **Age:** English seen before the war; Spanish `pending`
+- **Age:** English seen before the war; Spanish older text
 - **Now:** nothing
 - **Hover, English:** A soldier who has fallen behind or lost his unit.
 - **Hover, Spanish:** Soldado que se ha quedado atrás o ha perdido su unidad.
 - **Source:** "Location of straggler line and collecting points for stragglers" ([sofm1][sofm1], par. 16k, p. 11)
+- **Spanish source:** "los rezagados y dar cuenta al superior" ([rc1882][rc1882], art. 26)
 
 ### captured_materiel
 
-**Captured materiel** · *material cogido*
+**Captured materiel** · *material cogido al enemigo*
 
 - **Age:** English seen before the war; Spanish text of the war
 - **Now:** nothing
 - **Hover, English:** Weapons and supplies taken from the enemy.
 - **Hover, Spanish:** Armas y suministros tomados al enemigo.
 - **Source:** "reports on strength, casualties, captured materiel, prisoners of war" ([sofm1][sofm1], par. 23a(8), p. 19)
-- **Spanish source:** "habiéndose cogido también al enemigo 87 muertos y mucho armamento" ([pn-oct][pn-oct], 14 October 1937)
-- **Note:** *Cogido* is the verb of the communiqué; the whole phrase in Spanish is ours.
+- **Spanish source:** "El material cogido al enemigo es importantísimo" ([pn-abr][pn-abr], 29 April 1937)
 
 ### combat_efficiency
 
@@ -516,8 +521,8 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 - **Age:** English seen before the war; Spanish text of the war
 - **Now:** `Ready`; `Lacks something`; `In trouble`
-- **Hover, English:** How fit a unit is to fight: men, rest, morale, training and supplies.
-- **Hover, Spanish:** Hasta qué punto puede combatir una unidad: hombres, descanso, moral, instrucción y suministros.
+- **Hover, English:** How fit a unit is to fight: men, morale, ammunition and food.
+- **Hover, Spanish:** Hasta qué punto puede combatir una unidad: hombres, moral, munición y víveres.
 - **Source:** "the numerical strength, combat efficiency (physical condition, morale," ([sofm1][sofm1], par. 38, p. 44); "A successful march places troops at their destination at the proper time and in effective condition for combat." ([fm100-5][fm100-5], par. 338, p. 69)
 - **Spanish source:** "carezcan ya de una gran capacidad combativa por causa del agotamiento físico" ([brun18][brun18], commander of the XVIII Corps, 14 July 1937, 227/16-IHCM)
 - **Note:** The name of the heading, not of its three values. For the values see [the examples of the vision](#the-examples-of-the-vision-one-by-one).
@@ -527,11 +532,12 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Morale** · *moral*
 
 - **Age:** English seen before the war; Spanish text of the war
-- **Now:** `Morale`; `{}, {} morale`; `troop morale`
+- **Now:** `Morale`; `{}, {} morale`; `troop morale`; `tired`
 - **Hover, English:** The will of the men to go on fighting.
 - **Hover, Spanish:** Las ganas de los hombres de seguir combatiendo.
 - **Source:** "the numerical strength, combat efficiency (physical condition, morale," ([sofm1][sofm1], par. 38, p. 44); "The morale of a unit is that of its leader." ([fm100-5][fm100-5], par. 112, p. 21)
 - **Spanish source:** "vio a la 108 con un estado de moral débil" ([brun35][brun35], report of a commissar, 1 July 1937, 191/14-IHCM); "Informe sobre moral y disciplina de las Brigadas 40ª, 41ª, 42ª" ([agc][agc], C.409,11, July 1937 to November 1938)
+- **Note:** *Tired* is morale between 55 and 70 out of 100, not lack of rest. No source was found for a word for that degree: `pending`. It should be a word of morale, not of fatigue.
 
 ### shaken
 
@@ -539,33 +545,34 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 - **Age:** English seen from 1941; Spanish text of the war
 - **Now:** `about to break`; `About to break`
-- **Hover, English:** Morale is giving way. One more blow and the unit may run.
-- **Hover, Spanish:** La moral cede. Un golpe más y la unidad puede huir.
+- **Hover, English:** Morale is very low, between 15 and 35 out of 100, and the unit fights much worse.
+- **Hover, Spanish:** La moral está muy baja, entre 15 y 35 sobre 100, y la unidad combate mucho peor.
 - **Source:** "the shaken morale of the defeated enemy is converted into panic." ([fm100-5][fm100-5], par. 580, p. 132)
 - **Spanish source:** "aumentando la desmoralización en las unidades extranjeras" ([pn-abr][pn-abr], 15 April 1937)
 
-### panic
+### rout
 
-**Panic** · *desbandada*
+**Rout** · *desbandada*
 
 - **Age:** English seen from 1941; Spanish text of the war
 - **Now:** `in rout`
-- **Hover, English:** The men run and no longer obey.
-- **Hover, Spanish:** Los hombres huyen y ya no obedecen.
-- **Source:** "Every leader must take energetic action against indiscipline, panic, pillage, and other disruptive influences." ([fm100-5][fm100-5], par. 108, p. 20)
+- **Hover, English:** Morale has collapsed, under 15 out of 100, and the unit fights at little more than half its force.
+- **Hover, Spanish:** La moral se ha hundido, por debajo de 15 sobre 100, y la unidad combate con poco más de la mitad de su fuerza.
+- **Source:** "The incipient dissolution of his organization is transformed into rout." ([fm100-5][fm100-5], par. 580, p. 132)
 - **Spanish source:** "con la más grande de las desbandadas de los asaltantes" ([pn-abr][pn-abr], 12 April 1937)
-- **Note:** *Rout* is not in the chapters read.
+- **Note:** Said of the game as it is today: the unit still moves and attacks when told to. The manual keeps *panic* for the men and *rout* for the unit that dissolves.
 
 ### exhaustion
 
-**`pending`** · *agotamiento*
+**Exhaustion** · *agotamiento*
 
-- **Age:** English `pending`; Spanish text of the war
-- **Now:** `tired`
-- **Hover, English:** The men need rest and sleep before they can fight well.
-- **Hover, Spanish:** Los hombres necesitan descansar y dormir para combatir bien.
+- **Age:** English seen from 1941; Spanish text of the war
+- **Now:** nothing
+- **Hover, English:** What marching, fighting and lack of sleep do to the men.
+- **Hover, Spanish:** Lo que hacen en los hombres las marchas, el combate y la falta de sueño.
+- **Source:** "through his own maneuvers, losses, errors, exhaustion, or other cause" ([fm100-5][fm100-5], par. 672, p. 158); "Fatigue and heat exhaustion can be minimized by the consumption of common table salt." ([fm100-5][fm100-5], par. 342, p. 70)
 - **Spanish source:** "por causa del agotamiento físico" ([brun18][brun18], commander of the XVIII Corps, 14 July 1937, 227/16-IHCM)
-- **Note:** *Fatigue* and *exhaustion* are not in chapter 3 of FM 100-5, which deals with the men. They are ordinary words; there is no source for them as a label.
+- **Note:** The game does not count it. Its word *tired* is a degree of morale: see `morale`.
 
 ## Ground and operations
 
@@ -574,12 +581,12 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Sector** · *sector*
 
 - **Age:** English seen from 1941; Spanish text of the war
-- **Now:** `Zone`
+- **Now:** nothing
 - **Hover, English:** The stretch of ground a unit has to defend.
 - **Hover, Spanish:** El tramo de terreno que tiene que defender una unidad.
 - **Source:** "Sectors are delimited in orders by boundaries--lines indicated on the map or ground extending from rear to front." ([fm100-5][fm100-5], par. 614, p. 142)
 - **Spanish source:** "garantice su sector a toda costa" ([brun35][brun35], orden particular reservada 11, 9 July 1937, 9-AHN)
-- **Note:** For defense. In attack the manual says *zone of action*.
+- **Note:** For defense. In attack the manual says *zone of action*. The zones of today's map are whole districts, not sectors.
 
 ### zone_of_action
 
@@ -597,12 +604,12 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Main line of resistance** · *línea principal de resistencia*
 
 - **Age:** English seen from 1941; Spanish text of the war
-- **Now:** `Lines of defence: {} of 3.`; `Loses a line in`
-- **Hover, English:** The line you mean to hold. Behind it the artillery and the reserves are ready.
-- **Hover, Spanish:** La línea que se piensa conservar. Detrás están listas la artillería y las reservas.
+- **Now:** nothing
+- **Hover, English:** The line that must be held, with the artillery and the reserves behind it.
+- **Hover, Spanish:** La línea que hay que conservar, con la artillería y las reservas detrás.
 - **Source:** "A line joining the forward edge of the most advanced organized defense areas is called the main line of resistance." ([fm100-5][fm100-5], par. 610, p. 141)
 - **Spanish source:** "La línea principal de resistencia fija sobre el terreno la línea" ([brun5][brun5], orden particular reservada 12, 9 July 1937, 209/15-IHCM)
-- **Note:** There is only one. The three lines of Madrid in the game are not three of these: call them defensive lines, or leave it until they go with the prototype.
+- **Note:** There is only one. The three lines of Madrid in the game are not three of these: call them defensive lines, or leave them until they go with the prototype.
 
 ### field_fortifications
 
@@ -632,11 +639,12 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Main attack** · *esfuerzo principal*
 
 - **Age:** English seen from 1941; Spanish text of the war
-- **Now:** `Attack on {}`
+- **Now:** nothing
 - **Hover, English:** The blow that must decide, with most of the men and guns.
 - **Hover, Spanish:** El golpe que debe decidir, con la mayoría de los hombres y cañones.
 - **Source:** "main or decisive attacks" ([fm100-5][fm100-5], par. 454, p. 98)
 - **Spanish source:** "el esfuerzo principal se realizará en la dirección Valdemorillo – Brunete – Móstoles" ([brun5][brun5], plan of 29 June 1937, 3/1-AHN)
+- **Note:** Only for the one that must decide. The game's *Attack on {}* is any attack.
 
 ### secondary_attack
 
@@ -644,7 +652,7 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 - **Age:** English seen from 1941; Spanish text of the war
 - **Now:** nothing
-- **Hover, English:** An attack to pin the enemy down and help the main one. Also called a holding attack.
+- **Hover, English:** An attack to pin the enemy down and help the main one, also called a holding attack.
 - **Hover, Spanish:** Ataque para fijar al enemigo y ayudar al principal.
 - **Source:** "secondary or holding attacks" ([fm100-5][fm100-5], par. 454, p. 98)
 - **Spanish source:** "el cuerpo de ejército de Vallecas que acometerán el ataque secundario" ([brun5][brun5], plan of 29 June 1937, 3/1-AHN)
@@ -654,23 +662,23 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Envelopment** · *envolvimiento*
 
 - **Age:** English seen from 1941; Spanish text of the war
-- **Now:** `You attack from several zones`
+- **Now:** nothing
 - **Hover, English:** Attacking the enemy's side or rear instead of his front.
 - **Hover, Spanish:** Atacar al enemigo por el flanco o por detrás, y no de frente.
 - **Source:** "the main attack is directed against the flank or rear of the initial disposition of the enemy's main forces" ([fm100-5][fm100-5], par. 462, p. 99)
 - **Spanish source:** "para facilitar su envolvimiento y ocupación" ([brun5][brun5], annex of 3 July 1937, 2/1-AHN)
+- **Note:** Not for *You attack from several zones*: the game only sees that the divisions start from two different zones, and nothing says that one of them is on the flank.
 
 ### penetration
 
-**Penetration** · *rotura*
+**Penetration** · `pending`
 
-- **Age:** English seen from 1941; Spanish text of the war
+- **Age:** English seen from 1941; Spanish `pending`
 - **Now:** `Breaks a line in`; `We break a line in`; `You have broken`; `The enemy breaks`
 - **Hover, English:** Breaking through the enemy's line at one point.
 - **Hover, Spanish:** Romper la línea enemiga por un punto.
 - **Source:** "In a penetration the main attack passes through some portion of the area occupied by the enemy's main forces" ([fm100-5][fm100-5], par. 468, p. 101)
-- **Spanish source:** "han roto hoy la línea fortificada enemiga" ([pn-oct][pn-oct], 8 October 1937); "Una vez rota la línea defensiva" ([brun5][brun5], annex of 3 July 1937, AHN)
-- **Note:** Both Spanish texts use the verb; the noun *rotura* is ours. When the whole position gives way the manual says *break-through*, with a hyphen (par. 559).
+- **Note:** The Spanish texts have only the verb: "Una vez rota la línea defensiva" (`brun5`, annex of 3 July 1937) and "han roto hoy la línea fortificada enemiga" (`pn-oct`, 8 October 1937). Write *romper la línea*. The noun stays `pending`. When the whole position gives way the manual says *break-through*, with a hyphen (par. 559).
 
 ### exploitation
 
@@ -700,8 +708,8 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 - **Age:** English `pending`; Spanish `pending`
 - **Now:** `At night`
-- **Hover, English:** An attack in the dark: fewer losses on the way in, more confusion.
-- **Hover, Spanish:** Ataque en la oscuridad: menos bajas al acercarse, más confusión.
+- **Hover, English:** An attack in the dark: trenches and the river help the defender less, but you strike with 12% less force.
+- **Hover, Spanish:** Ataque en la oscuridad: las trincheras y el río ayudan menos al defensor, pero golpeas con un 12 % menos de fuerza.
 - **Note:** The copy of FM 100-5 on the web leaves its chapter 12, Special Operations, blank.
 
 ### river_line
@@ -719,12 +727,12 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Counterattack** · *contraataque*
 
 - **Age:** English seen from 1941; Spanish text of the war
-- **Now:** `holds off an attack`
+- **Now:** nothing
 - **Hover, English:** The defender strikes back to win back what he has lost.
 - **Hover, Spanish:** El defensor golpea para recobrar lo perdido.
 - **Source:** "The counterattack is the decisive element of defensive action." ([fm100-5][fm100-5], par. 651, p. 152)
 - **Spanish source:** "Deberá asegurar absolutamente su flanco O de todo contraataque" ([brun5][brun5], Orden general 2, 2 July 1937, 339/21-IHCM); "siendo contraatacadas nuestras tropas repetidas veces" ([pn-oct][pn-oct], 9 October 1937)
-- **Note:** Only when the defender attacks in turn. If he just stays, write that the attack was repulsed.
+- **Note:** Only when the defender attacks in turn. Where he just stays, as in *holds off an attack*, write that the attack was *repulsed*.
 
 ### hold_at_all_costs
 
@@ -732,11 +740,11 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 - **Age:** English seen from 1941; Spanish text of the war
 - **Now:** `Hold at all costs`
-- **Hover, English:** Nobody retires, whatever the losses.
-- **Hover, Spanish:** Nadie se retira, cueste lo que cueste.
+- **Hover, English:** The unit defends 15% better and loses 30% more men, but if it is beaten it falls back like any other.
+- **Hover, Spanish:** La unidad defiende un 15 % mejor y pierde un 30 % más de hombres, pero si la vencen se retira como las demás.
 - **Source:** "battle position to be held at all costs" ([fm100-5][fm100-5], par. 598, p. 137)
 - **Spanish source:** "la defensa a toda costa de su subsector" ([brun5][brun5], orden particular, 9 July 1937, 9/1-AHN); "Defender a toda costa el llano que siguen las comunicaciones de La Galera y Ulldecona" ([ebro][ebro], p. 37, Republic, 17 April 1938)
-- **Note:** The game already says it. It stays.
+- **Note:** The game already says it. The explanation tells what the order does today. The words promise more: see that the rule or the name changes.
 
 ### withdrawal
 
@@ -755,19 +763,21 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 - **Age:** English seen from 1941; Spanish `pending`
 - **Now:** `Give ground`; `gives ground`
-- **Hover, English:** Trading ground for time without being drawn into a decisive fight.
-- **Hover, Spanish:** Ceder terreno para ganar tiempo, sin empeñarse en un combate decisivo.
+- **Hover, English:** The unit defends 15% worse, loses 40% fewer men and keeps more of its morale when it falls back.
+- **Hover, Spanish:** La unidad defiende un 15 % peor, pierde un 40 % menos de hombres y conserva más moral al retirarse.
 - **Source:** "Its purpose is to gain time while avoiding decisive action." ([fm100-5][fm100-5], par. 752, p. 176)
+- **Note:** The explanation tells what the order does in the game. In the manual it is trading ground for time.
 
 ### pursuit
 
-**Pursuit** · `pending`
+**Pursuit** · *persecución*
 
-- **Age:** English seen from 1941; Spanish `pending`
+- **Age:** English seen from 1941; Spanish text of the war
 - **Now:** nothing
 - **Hover, English:** Chasing a beaten enemy so that he cannot form again.
 - **Hover, Spanish:** Seguir de cerca al enemigo vencido para que no se rehaga.
 - **Source:** "The pursuit is launched when the enemy is no longer able to maintain his position" ([fm100-5][fm100-5], par. 578, p. 131)
+- **Spanish source:** "salieron en persecución del enemigo" ([pn-abr][pn-abr], 9 April 1937); "en una persecución, por ejemplo, el enemigo en retirada todo lo destruye" ([rc1882][rc1882], art. 101)
 
 ### reinforcements
 
@@ -800,17 +810,18 @@ Today's texts are British. With the American spelling that the vision asks for: 
 - **Hover, English:** A position that can no longer be held.
 - **Hover, Spanish:** Posición que ya no se puede conservar.
 - **Source:** "the situation clearly shows that the first position is untenable" ([fm100-5][fm100-5], par. 667, p. 157)
+- **Note:** Only in the whole phrase, *Position untenable without reinforcement*. The game's *may fall* is a risk, not a certainty.
 
 ### bridgehead
 
-**`pending`** · *cabeza de puente*
+**Bridgehead** · *cabeza de puente*
 
-- **Age:** English `pending`; Spanish text of the war
+- **Age:** English seen before the war; Spanish text of the war
 - **Now:** nothing
 - **Hover, English:** Ground held on the far bank so that the rest can cross.
 - **Hover, Spanish:** Terreno ocupado en la otra orilla para que cruce el resto.
+- **Source:** "location and limits of bridgeheads to be established" ([sofm1][sofm1], form *Attack against a river line*, par. 3a, p. 58)
 - **Spanish source:** "Ocupar una cabeza de puente al E del Guadarrama" ([brun5][brun5], Instrucción reservada 7, 8 July 1937, 42/4-IHCM); "establecer una cabeza de puente sobre el río Algas" ([ebro][ebro], p. 19, rebels, war diary of the 55 División, 31 March 1938)
-- **Note:** *Bridgehead* belongs to the blank chapter 12 of FM 100-5.
 
 ### siege
 
@@ -882,7 +893,7 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Demolition** · *voladura*
 
 - **Age:** English seen before the war; Spanish text of the war
-- **Now:** `Track torn up`
+- **Now:** nothing
 - **Hover, English:** Blowing up a bridge, a tunnel or a track so that the enemy cannot use it.
 - **Hover, Spanish:** Volar un puente, un túnel o una vía para que el enemigo no los use.
 - **Source:** "Demolitions" ([sofm2][sofm2], par. 5, p. 39, heading); "Demolitions and obstructions; special obstacles" ([fm101-5][fm101-5], par. 73, p. 63)
@@ -907,12 +918,12 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Line of communications** · *línea de etapas*
 
 - **Age:** English seen from 1940; Spanish older text
-- **Now:** `{}. Nothing reaches them. A depot covers {} zones.`
-- **Hover, English:** The railways and roads that join an army to its bases. Everything it eats and fires comes along them.
-- **Hover, Spanish:** Los ferrocarriles y carreteras que unen un ejército con sus bases. Por ahí llega todo lo que come y dispara.
+- **Now:** nothing
+- **Hover, English:** The railways and roads that join an army to its bases.
+- **Hover, Spanish:** Los ferrocarriles y carreteras que unen un ejército con sus bases.
 - **Source:** "Network of railways, waterways, and roads which lead into the combat zone from administrative establishments" ([fm100-10-40][fm100-10-40], par. 1, p. 3); "contains the lines of communication, establishments for supply and evacuation" ([fm100-5][fm100-5], par. 4, p. 1)
 - **Spanish source:** "Linea de etapas, en general, es la que enlaza un ejército, ó cualquiera de sus cuerpos independientes" ([rc1882][rc1882], art. 83, p. 38)
-- **Note:** *Severed* was not found next to it. The railway manual says traffic is *interrupted*.
+- **Note:** *Severed* was not found next to it. The railway manual says traffic is *interrupted*. The game's *Nothing reaches them* means that no depot is near enough through your own zones. It cannot tell a cut line from a long one, so it must not say *interrupted* yet.
 
 ### depot
 
@@ -931,23 +942,23 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Railhead** · *estación de cabeza de etapa*
 
 - **Age:** English seen before the war; Spanish older text
-- **Now:** `Depot at`
-- **Hover, English:** The last station the supply trains reach. From there it goes by road.
-- **Hover, Spanish:** La última estación a la que llegan los trenes de suministro. De ahí se sigue por carretera.
+- **Now:** nothing
+- **Hover, English:** The last station the supply trains reach, from which supplies go on by road.
+- **Hover, Spanish:** La última estación a la que llegan los trenes de suministro, desde la que se sigue por carretera.
 - **Source:** "A railhead is a point on a railroad designated as such which provides rail accommodations for the troops" ([sofm2][sofm2], par. 24b, p. 72); "supply point where loads are transferred from particular type of transportation being employed." ([fm100-10-40][fm100-10-40], par. 1, p. 3)
 - **Spanish source:** "estaciones de cabeza de etapa de ferrocarril fijas y móviles" ([ri1913][ri1913], art. 174)
-- **Note:** Only a station that serves troops. A depot that is not at the end of the rails is not one.
+- **Note:** Only a station that serves troops. The game calls every store a depot, with rails or without: leave *depot* until it can tell them apart.
 
 ### regulating_station
 
 **Regulating station** · `pending`
 
 - **Age:** English seen from 1940; Spanish `pending`
-- **Now:** `Arrivals station`; `Arrivals`
+- **Now:** nothing
 - **Hover, English:** The station where trains for the front are checked, sorted and sent on by priority.
 - **Hover, Spanish:** La estación donde los trenes para el frente se comprueban, se ordenan y salen según su prioridad.
 - **Source:** "Traffic control agency established on lines of communications and through which movements" ([fm100-10-40][fm100-10-40], par. 1, p. 3); "Regulating stations are traffic control agencies." ([fm100-10-43][fm100-10-43], par. 85, p. 39)
-- **Note:** The nearest thing to the game's arrivals station, through which everything from outside the map passes. The match is our proposal. In Spanish *estación reguladora* is likely, but no text of the time was found.
+- **Note:** The game's *Arrivals station* is where everything from outside the map comes in and goes out. It sorts nothing, so it is not this. In Spanish *estación reguladora* is likely, but no text of the time was found.
 
 ### refilling_point
 
@@ -965,11 +976,11 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Distributing point** · `pending`
 
 - **Age:** English seen before the war; Spanish `pending`
-- **Now:** `Supplied by`
+- **Now:** nothing
 - **Hover, English:** Where supplies are handed over to the regiments.
 - **Hover, Spanish:** Donde se entregan los suministros a los regimientos.
 - **Source:** "A distributing point is a place at which supplies are issued to the field and combat trains of the troops." ([sofm2][sofm2], par. 24e, p. 72)
-- **Note:** Good for 1936 and 1940. Not found in the definitions of 1943.
+- **Note:** Good for 1936 and 1940. Not found in the definitions of 1943. The game's *Supplied by* names a depot.
 
 ### supply_point
 
@@ -987,10 +998,11 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Dump** · `pending`
 
 - **Age:** English seen before the war; Spanish `pending`
-- **Now:** `Forward depots`
+- **Now:** nothing
 - **Hover, English:** A stock left near the front for a short time.
 - **Hover, Spanish:** Acopio que se deja cerca del frente por poco tiempo.
 - **Source:** "A place for the temporary storage of supplies, designated as such by the division commander" ([sofm2][sofm2], par. 24h, division dump); "location within the combat zone, where ammunition for the unit is temporarily stored," ([tm20][tm20], p. 16, entry "ammunition dump")
+- **Note:** The game's *Forward depots* is a piece of research that gives depots a longer reach. It is not a dump.
 
 ### day_of_supply
 
@@ -998,11 +1010,11 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 - **Age:** English seen from 1940; Spanish older text
 - **Now:** `{} days`; `1 day`; `Food: {}`; `Days it lasts with nothing arriving`; `Ammunition: {} days`; `Ammunition: {}`
-- **Hover, English:** What a unit uses on an average day of campaign.
-- **Hover, Spanish:** Lo que gasta una unidad en un día normal de campaña.
+- **Hover, English:** How many days the unit lasts with nothing arriving and no fighting, until only 15% of its load is left.
+- **Hover, Spanish:** Cuántos días aguanta la unidad sin recibir nada y sin combatir, hasta que solo le queda el 15 % de su carga.
 - **Source:** "Estimated average expenditure of various items of supply per day in campaign." ([fm100-10-40][fm100-10-40], par. 1, p. 2)
 - **Spanish source:** "cuente para ello con ocho días completos de víveres" ([ri1913][ri1913], art. 171)
-- **Note:** The Spanish equivalent is only for food. For ammunition, add *if not engaged*: see [the two measures](#two-measures-of-ammunition). The term is not in what could be read of the manual of 1933, so its age before 1940 is not proved.
+- **Note:** The explanation is for the figure of the game. In the manual a day of supply is the average use of one day of campaign. At 0 days the unit still has that last 15%. The same full load of ammunition shows 66 days at the front and 297 behind it, because a quiet front uses more. The Spanish equivalent is only for food. For ammunition, add *if not engaged*: see [the two measures](#two-measures-of-ammunition). The term is not in what could be read of the manual of 1933, so its age before 1940 is not proved.
 
 ### unit_of_fire
 
@@ -1032,7 +1044,7 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Shortage** · `pending`
 
 - **Age:** English seen from 1941; Spanish `pending`
-- **Now:** `What holds you back`; `Short of`; `short of`; `Low ammunition`; `No ammunition`
+- **Now:** `What holds you back`; `Short of`; `short of`; `Low ammunition`; `No ammunition`; `Hungry`
 - **Hover, English:** Something is missing, or will be soon.
 - **Hover, Spanish:** Algo falta, o va a faltar pronto.
 - **Source:** "Whenever any shortage is indicated or anticipated in any article of supply" ([fm100-10-43][fm100-10-43], par. 63, p. 32); "Shortages of equipment exist in most organizations" ([cos41][cos41], p. 27)
@@ -1040,14 +1052,14 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 ### supply_reserves
 
-**Reserves of supplies** · *víveres de reserva*
+**Reserves of supplies** · *reservas*
 
-- **Age:** English seen from 1940; Spanish older text
+- **Age:** English seen from 1940; Spanish text of the war
 - **Now:** `You use more than you make, but have reserves`; `Initial reserves`
 - **Hover, English:** Stock kept above daily needs, for the day the trains do not come.
 - **Hover, Spanish:** Lo que se guarda por encima del gasto diario, para el día en que no lleguen trenes.
 - **Source:** "Supplies accumulated in excess of immediate needs for the purpose of insuring continuity of adequate supply." ([fm100-10-40][fm100-10-40], par. 1, p. 4)
-- **Spanish source:** "víveres de reserva ó raciones confeccionadas" ([ri1913][ri1913], art. 177)
+- **Spanish source:** "En el primero existirán reservas permanentes de 20.000 litros de gasolina" ([brun18][brun18], Instrucción reservada 2, 4 July 1937, 4/1-AHN); "víveres de reserva ó raciones confeccionadas" ([ri1913][ri1913], art. 177)
 - **Note:** Always with *of supplies*, so that nobody takes it for troops in reserve.
 
 ### credit
@@ -1055,7 +1067,7 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Credit** · `pending`
 
 - **Age:** English seen before the war; Spanish `pending`
-- **Now:** `Share it out`
+- **Now:** nothing
 - **Hover, English:** An amount of supplies set aside for one commander, to draw on when he wants.
 - **Hover, Spanish:** Cantidad de suministros apartada para un jefe, que la pide cuando quiere.
 - **Source:** "A credit is an allocation of a definite quantity of supplies" ([sofm2][sofm2], par. 24l); "Class V supplies (ammunition) are normally made available in the form of credits" ([fm100-10-43][fm100-10-43], par. 84, p. 38)
@@ -1078,22 +1090,22 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Ration** · *ración*
 
 - **Age:** English seen before the war; Spanish text of the war
-- **Now:** `Food`; `Rations`; `Hungry`
+- **Now:** `Food`
 - **Hover, English:** The food of one man for one day.
 - **Hover, Spanish:** La comida de un hombre para un día.
 - **Source:** "as rations, forage, fuel, gasoline, lubricants, and illuminants." ([sofm2][sofm2], par. 25a(1), p. 73); "When a complete ration is on hand at dark" ([fm7-30][fm7-30], par. 10e, p. 23)
 - **Spanish source:** "El suministro de las raciones tendrá lugar precisamente en especie" ([ri1913][ri1913], art. 91); "depósitos de raciones de víveres" ([brun5][brun5], handwritten summary, 5 July 1937, 354/21-IHCM)
-- **Note:** For troops. What cities eat is civilian food: no military term was looked for.
+- **Note:** For troops. What cities eat, and the law *Rations* that sets it, is civilian food: no military term was looked for.
 
 ### ammunition
 
 **Ammunition** · *municiones*
 
-- **Age:** English seen from 1944; Spanish text of the war
+- **Age:** English seen before the war; Spanish text of the war
 - **Now:** `Ammunition`; `ammunition`
 - **Hover, English:** Cartridges, shells, grenades and bombs.
 - **Hover, Spanish:** Cartuchos, proyectiles, granadas y bombas.
-- **Source:** "all the materials used in discharging every kind of firearm or any weapon that throws projectiles." ([tm20][tm20], p. 15)
+- **Source:** "ammunition, fortification materials" ([sofm2][sofm2], par. 25a(4), p. 73); "all the materials used in discharging every kind of firearm or any weapon that throws projectiles." ([tm20][tm20], p. 15)
 - **Spanish source:** "Municionamiento de infantería: El XVIII cuerpo de ejército se abastecerá en Torrelodones." ([brun18][brun18], Instrucción reservada 2, 4 July 1937, 4/1-AHN); "la explosión de un depósito de municiones" ([pn-oct][pn-oct], 19 October 1937)
 - **Note:** *Municionamiento* is the act of supplying it.
 
@@ -1103,8 +1115,8 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 - **Age:** English seen from 1940; Spanish older text
 - **Now:** nothing
-- **Hover, English:** The trucks and carts that carry a unit's supplies. Not a railway train.
-- **Hover, Spanish:** Los camiones y carros que llevan lo de una unidad. No es un tren de ferrocarril.
+- **Hover, English:** The trucks and carts that carry a unit's supplies, and not a railway train.
+- **Hover, Spanish:** Los camiones y carros que llevan los suministros de una unidad, y no un tren de ferrocarril.
 - **Source:** "The train of a unit is that portion of the unit's transportation, including personnel, operating under" ([fm100-10-40][fm100-10-40], par. 1, p. 4)
 - **Spanish source:** "tren regimental, convoy administrativo" ([ri1913][ri1913], art. 171)
 - **Note:** Dangerous in a game about railways. Never write *train* alone for this.
@@ -1116,7 +1128,7 @@ Today's texts are British. With the American spelling that the vision asks for: 
 - **Age:** English seen before the war; Spanish `pending`
 - **Now:** nothing
 - **Hover, English:** The train that reaches a railhead each day with the supplies of its troops.
-- **Hover, Spanish:** El tren que llega cada día a una estación de cabeza de etapa con lo de sus tropas.
+- **Hover, Spanish:** El tren que llega cada día a una estación de cabeza de etapa con los suministros de las tropas que dependen de ella.
 - **Source:** "The railway train arriving daily at a railhead with supplies for the troops" ([sofm2][sofm2], par. 24i, p. 73)
 
 ### motor_transport
@@ -1137,40 +1149,41 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Military railway** · *ferrocarril militar*
 
 - **Age:** English seen from 1944; Spanish older text
-- **Now:** `Railways`; `Railway corps`
+- **Now:** nothing
 - **Hover, English:** A railway run or controlled by the army.
 - **Hover, Spanish:** Ferrocarril que explota o controla el ejército.
 - **Source:** "Military railways are defined as those in the theater of operations under military operation or control." ([fm55-50][fm55-50], par. 2, p. 1)
 - **Spanish source:** "un inspector especial de ferro-carriles militares, á las órdenes directas del inspector general" ([rc1882][rc1882], art. 84, pp. 39-40)
-- **Note:** Both *railroad* and *railway* are right: "railroads (railways) form the backbone of the transportation system in a theater of operations" (FM 100-10, 1943, par. 104, p. 47). *Railway* can stay.
+- **Note:** Not for *Railways*, which are all the lines of the map, nor for *Railway corps*, which only adds a building crew. Both *railroad* and *railway* are right: "railroads (railways) form the backbone of the transportation system in a theater of operations" (FM 100-10, 1943, par. 104, p. 47). *Railway* can stay.
 
 ### railway_capacity
 
 **Capacity** · `pending`
 
 - **Age:** English seen from 1944; Spanish `pending`
-- **Now:** `Railway level {}.`; `Railway full:`; `Capacity now`
-- **Hover, English:** How much a line can carry in a day.
-- **Hover, Spanish:** Cuánto puede pasar por una línea en un día.
+- **Now:** `Railway full:`; `Capacity now`
+- **Hover, English:** How many cars a line can carry in a week.
+- **Hover, Spanish:** Cuántos vagones puede llevar una línea en una semana.
 - **Source:** "The capacity of a railway line depends on—" ([fm55-50][fm55-50], par. 14, p. 7)
-- **Note:** Real figures exist to replace levels: "The battalion can furnish crews for 20 to 24 trains each way per day" (`fm101-10`, par. 29, p. 62).
+- **Note:** The game counts cars in a week; the manual, trains in a day. The level of a line is not its capacity. Real figures exist to replace levels: "The battalion can furnish crews for 20 to 24 trains each way per day" (`fm101-10`, par. 29, p. 62).
 
 ### train_density
 
 **Train density** · `pending`
 
 - **Age:** English seen from 1944; Spanish `pending`
-- **Now:** `{} trains on the move`
+- **Now:** nothing
 - **Hover, English:** Trains that run one way over a line in 24 hours.
 - **Hover, Spanish:** Trenes que pasan en un sentido por una línea en 24 horas.
 - **Source:** "the number of trains that run in one direction over a railway line during a 24-hour period." ([fm55-50][fm55-50], par. 15a, p. 8)
+- **Note:** Not for the number of trains running on the whole map, which the game shows today.
 
 ### rolling_stock
 
 **Rolling stock** · `pending`
 
 - **Age:** English seen from 1940; Spanish `pending`
-- **Now:** `Trains`
+- **Now:** nothing
 - **Hover, English:** Locomotives and cars, all that runs on the rails.
 - **Hover, Spanish:** Locomotoras y vagones, todo lo que rueda por la vía.
 - **Source:** "shortage of railway rolling stock and of yards and sidings" ([fm100-10-40][fm100-10-40], par. 116, p. 40)
@@ -1227,8 +1240,8 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 - **Age:** English seen from 1944; Spanish `pending`
 - **Now:** `double`; `single`
-- **Hover, English:** Two tracks let trains run both ways at once. With one, they must wait to pass.
-- **Hover, Spanish:** Con dos vías los trenes van en los dos sentidos a la vez. Con una, esperan para cruzarse.
+- **Hover, English:** Two tracks let trains run both ways at once, while on a single one they must wait to pass.
+- **Hover, Spanish:** Con dos vías los trenes van en los dos sentidos a la vez, y con una esperan para cruzarse.
 - **Source:** "Double or multiple track." ([fm55-50][fm55-50], par. 11a(2), p. 5); "The problems presented by one short single-track railway" ([fm55-50][fm55-50], par. 4, p. 2)
 
 ### gauge
@@ -1237,21 +1250,20 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 - **Age:** English seen from 1944; Spanish `pending`
 - **Now:** nothing
-- **Hover, English:** The distance between the rails. A train cannot pass from one to another.
-- **Hover, Spanish:** La distancia entre los carriles. Un tren no puede pasar de una a otra.
+- **Hover, English:** The distance between the rails, which keeps a train from passing from one network to another.
+- **Hover, Spanish:** La distancia entre los carriles, que impide a un tren pasar de una red a otra.
 - **Source:** "Railways are classified by gauge— standard, broad, or narrow." ([fm55-50][fm55-50], par. 10, p. 5)
 
 ### traffic_interrupted
 
-**Traffic interrupted** · *desperfectos de la línea*
+**Traffic interrupted** · `pending`
 
-- **Age:** English seen from 1943; Spanish text of the war
+- **Age:** English seen from 1943; Spanish `pending`
 - **Now:** `Line cut near {}: {} hours of work.`
 - **Hover, English:** No train can pass until the track is repaired.
 - **Hover, Spanish:** No puede pasar ningún tren hasta que se repare la vía.
 - **Source:** "interruption of rail traffic" ([fm100-10-43][fm100-10-43], par. 86, p. 39); "Completion of repairs will be reported promptly if traffic has been interrupted." ([tm55-275][tm55-275], par. 9e); "Where track connecting to main track is out of service for long periods of time" ([tm55-275][tm55-275], par. 118)
-- **Spanish source:** "los desperfectos de la línea férrea" ([pn-oct][pn-oct], 23 October 1937)
-- **Note:** In place of *Track severed*. Example: *Traffic interrupted at km 47. Estimated repair, 18 hours.*
+- **Note:** In place of *Track severed*. Example: *Traffic interrupted at km 47. Estimated repair, 18 hours.* In Spanish only "los desperfectos de la línea férrea" was found (`pn-oct`, 23 October 1937), which is the damage and not the stop.
 
 ### alternate_route
 
@@ -1268,11 +1280,11 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Railway shop** · `pending`
 
 - **Age:** English seen from 1944; Spanish `pending`
-- **Now:** `Railway workshop`
-- **Hover, English:** Where locomotives and cars are repaired.
-- **Hover, Spanish:** Donde se reparan locomotoras y vagones.
+- **Now:** `Railway workshop`; `Trains`
+- **Hover, English:** Where locomotives are put together, one every two weeks for each level.
+- **Hover, Spanish:** Donde se montan locomotoras, una cada dos semanas por nivel.
 - **Source:** "The railway shop battalion (T/O 55-235) performs heavy repairs (3rd and 4th echelon) on locomotives" ([fm55-50][fm55-50], par. 34d, p. 31)
-- **Note:** *Workshop* is British. The manual only repairs in them; it does not build locomotives, as the game does.
+- **Note:** *Trains* is the short name of this building. *Workshop* is British. In the manual these shops only repair.
 
 ### timetable
 
@@ -1302,44 +1314,47 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Evacuation** · *evacuación*
 
 - **Age:** English seen from 1940; Spanish text of the war
-- **Now:** `Wounded waiting`; `Untreated wounded`
+- **Now:** nothing
 - **Hover, English:** Moving the wounded from the front to a hospital, step by step.
 - **Hover, Spanish:** Llevar a los heridos del frente al hospital, paso a paso.
 - **Source:** "Administrative orders cover supply, evacuation, and other administrative details of operations." ([fm101-5][fm101-5], par. 68a, p. 47); "Principal service functions of the Medical Department are evacuation, hospitalization, and sanitation" ([fm100-10-43][fm100-10-43], par. 28, p. 18)
 - **Spanish source:** "Las evacuaciones se harán por el itinerario" ([brun18][brun18], Instrucción reservada 2, 4 July 1937, 4/1-AHN)
+- **Note:** The game does not move the wounded yet. *Wounded waiting* and *Untreated wounded* are men without a bed, not men on the way.
 
 ### aid_station
 
 **Aid station** · `pending`
 
 - **Age:** English seen from 1944; Spanish `pending`
-- **Now:** `Medics`
+- **Now:** nothing
 - **Hover, English:** The first place where a wounded man is treated, close to the fighting.
 - **Hover, Spanish:** El primer sitio donde se atiende a un herido, junto al combate.
 - **Source:** "first post or center established by the Medical Department on the route of evacuation from a combat area" ([tm20][tm20], p. 7)
+- **Note:** Not for *Medics*, which in the game is a battalion inside a division. The name of that battalion was not looked up.
 
 ### clearing_station
 
 **Clearing station** · *puesto de clasificación*
 
 - **Age:** English seen from 1943; Spanish text of the war
-- **Now:** `Field hospitals`
+- **Now:** nothing
 - **Hover, English:** Where a division or corps gathers its wounded and decides where each one goes.
 - **Hover, Spanish:** Donde una división o un cuerpo reúne a sus heridos y decide adónde va cada uno.
 - **Source:** "Corps or division medical installation where sick and wounded are assembled from collecting and aid stations" ([fm100-10-43][fm100-10-43], par. 1, p. 2)
 - **Spanish source:** "Sanidad: El V cuerpo de ejército tiene establecidos el puesto de clasificación en Valdemorillo" ([brun5][brun5], handwritten summary, 5 July 1937, 354/21-IHCM)
-- **Note:** The match between both is ours, by what each one does.
+- **Note:** The match between both is ours, by what each one does. The game has no such post: its *Field hospitals* go with `general_hospital`.
 
 ### general_hospital
 
 **General hospital** · *hospital militar*
 
 - **Age:** English seen before the war; Spanish older text
-- **Now:** `Hospital`
-- **Hover, English:** Hospital far from the front, with beds for long cures.
-- **Hover, Spanish:** Hospital lejos del frente, con camas para curas largas.
+- **Now:** `Hospital`; `Field hospitals`
+- **Hover, English:** Where the wounded are treated, and half of them return as recruits.
+- **Hover, Spanish:** Donde se atiende a los heridos, y la mitad vuelven como reclutas.
 - **Source:** "sick and wounded men and animals from the combat zone to general hospitals in the communications zone" ([fm100-10-43][fm100-10-43], par. 95, p. 44); "The number of beds (in fixed hospitals) required after several months accumulation equals strength times" ([sofm2][sofm2], par. 21, p. 67)
 - **Spanish source:** "la administración y contabilidad del servicio de hospitales militares" ([ri1913][ri1913], art. 134)
+- **Note:** *Field hospitals* is the research that allows the building *Hospital*, so both must carry the same word. In the manual the general hospital is far behind the front; in the game it can be built anywhere, so plain *hospital* is safer for both.
 
 ## The rear
 
@@ -1348,12 +1363,12 @@ Today's texts are British. With the American spelling that the vision asks for: 
 **Zone of the interior** · *retaguardia*
 
 - **Age:** English seen from 1941; Spanish text of the war
-- **Now:** `The home front cannot take any more`; `Look after the home front`
+- **Now:** nothing
 - **Hover, English:** The country behind the armies, where men are trained and arms are made.
 - **Hover, Spanish:** El país detrás de los ejércitos, donde se instruye a los hombres y se fabrican las armas.
 - **Source:** "comprises the area of the national territory exclusive of areas included in the theater of operations" ([fm100-5][fm100-5], par. 5, p. 1)
 - **Spanish source:** "las únicas víctimas que causan sus bombardeos en nuestras retaguardias" ([pn-abr][pn-abr], 10 April 1937)
-- **Note:** The manual means the national territory outside the theater of operations, and in Spain the front ran through it. For the people's support, plain *home front* reads better; no source was found for it.
+- **Note:** Not for the texts about the *home front*, which speak of the people's support: leave them as they are. No source was found for *home front*. The manual means the national territory outside the theater of operations, and in Spain the front ran through it.
 
 ### mobilization
 
@@ -1379,15 +1394,15 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 ### training_center
 
-**Replacement training center** · *Centro de Reclutamiento, Instrucción y Movilización*
+**Training center** · *Centro de Reclutamiento, Instrucción y Movilización*
 
 - **Age:** English seen from 1941; Spanish text of the war
 - **Now:** `Training centre`; `Centre`
-- **Hover, English:** Where recruits become soldiers before joining a unit.
-- **Hover, Spanish:** Donde los reclutas se hacen soldados antes de ir a una unidad.
+- **Hover, English:** Where recruits and weapons are brought together to form a new division.
+- **Hover, Spanish:** Donde se juntan reclutas y armas para formar una división nueva.
 - **Source:** "21 replacement training centers were established where each arm and service" ([cos41][cos41], p. 9)
 - **Spanish source:** "Centros de Reclutamiento, Instrucción y Movilización" ([do38][do38], names of offices)
-- **Note:** The Spanish name belongs to the Republic (CRIM). The rebel one is `pending`, so a common label for both sides should be the plain *training center*.
+- **Note:** The manuals' *replacement training center* sends single men; the game's one sends whole divisions, so leave *replacement* out. The Spanish name belongs to the Republic (CRIM). The rebel one is `pending`.
 
 ### labor
 
@@ -1434,17 +1449,17 @@ Today's texts are British. With the American spelling that the vision asks for: 
 
 ## Still missing
 
-- **English `pending`:** `exhaustion`, `night_attack`, `bridgehead`, `conscription`, `war_industries`.
-- **Spanish `pending`:** `issue_orders`, `administrative_order`, `situation_map`, `estimate`, `priorities`, `garrison`, `antitank_gun`, `straggler`, `night_attack`, `river_line`, `delaying_action`, `pursuit`, `superiority`, `untenable`, `dispositions`, `sabotage`, `regulating_station`, `refilling_point`, `distributing_point`, `supply_point`, `dump`, `shortage`, `credit`, `daily_train`, `railway_capacity`, `train_density`, `rolling_stock`, `siding`, `yard`, `double_track`, `gauge`, `alternate_route`, `railway_shop`, `timetable`, `aid_station`, `all_clear`.
-- **On the screen and not looked up**, because they are not military terms or no time was left: goods and buildings of industry (iron, steel, coal, grain, foundry, bakery, arms factory, ammunition plant), *Guns*, *Barracks*, *Recruiting office*, *Propaganda*, *Volunteers*, *Breakdown*, *Riots*, *Funds*, *Leave*, and the names of the two sides.
+- **English `pending`:** `night_attack`, `conscription`, `war_industries`.
+- **Spanish `pending`:** `issue_orders`, `administrative_order`, `situation_map`, `estimate`, `priorities`, `antitank_gun`, `penetration`, `night_attack`, `river_line`, `delaying_action`, `superiority`, `untenable`, `dispositions`, `sabotage`, `regulating_station`, `refilling_point`, `distributing_point`, `supply_point`, `dump`, `shortage`, `credit`, `daily_train`, `railway_capacity`, `train_density`, `rolling_stock`, `siding`, `yard`, `double_track`, `gauge`, `traffic_interrupted`, `alternate_route`, `railway_shop`, `timetable`, `aid_station`, `all_clear`.
+- **On the screen and not looked up**, because they are not military terms or no time was left: goods and buildings of industry (iron, steel, coal, grain, foundry, bakery, arms factory, ammunition plant), *Medics*, *Air strike*, *Arrivals station*, *Railway corps*, *home front*, *Guns*, *Barracks*, *Recruiting office*, *Propaganda*, *Volunteers*, *Breakdown*, *Riots*, *Funds*, *Leave*, and the names of the two sides.
 - **Almost all Spanish papers of the war are Republican.** Of the rebels there are only communiqués of 1937 and quotations in Mezquida's book. Their orders and their supply service are missing, and where both sides used different words this list cannot show it.
 - **Best next sources:** the rest of TM 20-205; the *Reglamento de los servicios de Intendencia de campaña* of 1929 and the *Reglamento para el empleo táctico de las grandes unidades* of 1925, neither of which was found in a form that could be read; the chapter of FM 100-5 on special operations; the supply chapter of FM 101-10 (pp. 149-218).
 
 ## How it was read
 
-- The pages were read as text through a tool that gives back short pieces, not as pictures. It reads about the first 120,000 characters of each file, so the end of every long manual is unread. What matters most that stays out: TM 20-205 after page 19, and the supply chapter of FM 101-10.
+- The pages were read as text through a tool that gives back short pieces, not as pictures. It reads about the first 120,000 characters of each file, so the end of every long manual is unread. The last 20,000 of those were read only in the second round, and only in the two staff manuals, both editions of FM 100-10, FM 101-5 and TM 20-205. What matters most that stays out: TM 20-205 after page 24, and the supply chapter of FM 101-10.
 - The text comes from scans. Small slips were put right (*dllmps*, dumps). Page numbers may be one off.
-- A second reading looked up the words before and after each quotation in the staff manual of 1932, the one of 1933, both editions of FM 100-10, FM 55-50, TM 20-205, chapters 9 and 10 of FM 100-5, the Spanish regulations and the papers of Brunete and the Ebro. Two quotations were wrong and were corrected. **The rest of FM 100-5, FM 101-5 in part, FM 5-15, FM 7-30, FM 27-10, TM 55-275, the report of 1941, the book of 1942 and the archive titles were read only once.**
+- A second reading looked up the words before and after each quotation in the staff manual of 1932, the one of 1933, both editions of FM 100-10, FM 55-50, TM 20-205, chapters 9 and 10 of FM 100-5, the Spanish regulations and the papers of Brunete and the Ebro. Two quotations were wrong and were corrected. A review opened more than 60 again and found them right. **The rest of FM 100-5, FM 101-5 in part, FM 5-15, FM 7-30, FM 27-10, TM 55-275, the report of 1941, the book of 1942 and the archive titles were read only once.**
 - The papers of Brunete are copied out in a blog, with the number of each paper in its archive. The originals were not seen. The blog with the communiqués does not say where it took them from.
 - The manuals of the United States government are quoted in short pieces as evidence. Nothing of them goes into the game.
 
