@@ -943,9 +943,9 @@ track broad double -3.62851,40.09592 -3.62076,40.11540 -3.62076,40.11540
 track broad double -3.69655,40.33237 -3.68979,40.33344 -3.68577,40.33530 -3.68461,40.33776 -3.68369,40.34052
 track broad double -3.68369,40.34052 -3.68384,40.34436 -3.68259,40.34835
 track broad double -3.70363,40.24291 -3.70467,40.25343 -3.70445,40.27603 -3.70530,40.28869 -3.70751,40.30546 -3.70751,40.30546
-track broad double -3.70751,40.30546 -3.70959,40.31979 -3.70959,40.31979
+track broad double -3.70751,40.30546 -3.70959,40.31979
 track broad double -3.62076,40.11540 -3.61040,40.14236 -3.60781,40.15136 -3.60997,40.15904 -3.60997,40.15904
-track broad double -3.70959,40.31979 -3.71006,40.32190 -3.70924,40.32481 -3.70640,40.32851 -3.70306,40.33048 -3.69655,40.33237 -3.69655,40.33237
+track broad double -3.70959,40.31979 -3.71006,40.32190 -3.70924,40.32481 -3.70640,40.32851 -3.70306,40.33048 -3.69655,40.33237
 track broad double -3.60997,40.15904 -3.61304,40.16471 -3.63406,40.17826 -3.63796,40.18345 -3.64787,40.18390 -3.65551,40.18646 -3.66481,40.19608
 track broad double -3.69042,40.40602 -3.69042,40.40602
 track broad double -3.69042,40.40602 -3.69042,40.40602
@@ -1051,7 +1051,7 @@ track broad double -3.67874,40.39557 -3.68018,40.39511 -3.68181,40.39538 -3.6917
 track broad double -4.00757,40.62631 -4.01206,40.62686 -4.03101,40.61785 -4.03101,40.61785
 track broad double -3.95639,40.57440 -3.96042,40.57719 -3.96208,40.58011 -3.96207,40.58353 -3.96306,40.58632 -3.96525,40.58808 -3.97244,40.59188 -3.97444,40.59683 -3.97614,40.59804 -3.98213,40.60030
 track broad double -4.03101,40.61785 -4.03677,40.61473 -4.04437,40.60997 -4.04624,40.60927
-track broad double -3.79995,40.44739 -3.79995,40.44739 -3.79995,40.44739 -3.80161,40.44854 -3.79905,40.46172 -3.80073,40.46355 -3.80375,40.46472 -3.80759,40.46551 -3.80759,40.46551
+track broad double -3.79995,40.44739 -3.79995,40.44739 -3.79995,40.44739 -3.80161,40.44854 -3.79905,40.46172 -3.80073,40.46355 -3.80375,40.46472 -3.80759,40.46551
 track broad double -3.88200,40.52230 -3.90095,40.56002 -3.90095,40.56002
 track broad double -3.84602,40.47440 -3.84602,40.47440 -3.84602,40.47440 -3.84949,40.47666 -3.85304,40.48276 -3.86287,40.48790 -3.86800,40.49433
 track broad double -4.04624,40.60927 -4.06213,40.60687 -4.06685,40.60849 -4.06935,40.61008 -4.07561,40.61085 -4.08225,40.61081 -4.08671,40.60979 -4.09731,40.60330 -4.10920,40.60108 -4.12292,40.59806 -4.13160,40.58976 -4.13214,40.58527
@@ -1065,7 +1065,7 @@ track broad double -3.69172,40.39982 -3.69315,40.40071 -3.70239,40.40122 -3.7109
 track broad double -3.71596,40.40469 -3.71881,40.40610 -3.71964,40.40815 -3.71816,40.41108 -3.71639,40.41697 -3.71719,40.41911 -3.71890,40.42148
 track broad double -4.13214,40.58527 -4.13214,40.58527
 track broad double -4.02174,40.63860 -4.02052,40.63640 -4.01458,40.62757 -4.00757,40.62631
-track broad double -3.85617,40.51105 -3.85617,40.51105 -3.86515,40.51318 -3.87342,40.51230 -3.87518,40.51237 -3.87748,40.51331
+track broad double -3.85617,40.51105 -3.86515,40.51318 -3.87342,40.51230 -3.87518,40.51237 -3.87748,40.51331
 track broad double -3.67857,40.39564 -3.67874,40.39557
 track broad double -3.71094,40.40301 -3.71501,40.40417 -3.71596,40.40469
 track broad double -3.87908,40.51649 -3.88200,40.52230
@@ -1182,7 +1182,7 @@ track broad single -3.79220,40.29673 -3.78273,40.31491 -3.77091,40.32878
 track broad single -3.84197,40.12095 -3.84307,40.12508 -3.84959,40.15512
 track broad single -3.83173,40.25192 -3.83173,40.25192 -3.81109,40.27515 -3.80562,40.27895 -3.79881,40.28303 -3.79881,40.28303
 track broad single -3.85605,40.20872 -3.85605,40.20872 -3.85706,40.21515 -3.84711,40.23535 -3.83173,40.25192
-track broad single -3.79881,40.28303 -3.79220,40.29672 -3.79220,40.29673 -3.79220,40.29673
+track broad single -3.79881,40.28303 -3.79220,40.29673
 track broad single -3.84959,40.15512 -3.85175,40.16516 -3.85132,40.16646
 track broad single -3.85132,40.16646 -3.85605,40.20872
 track broad single -3.96290,39.98757 -3.96290,39.98757 -3.93637,40.00565 -3.90991,40.02112 -3.90208,40.03231
@@ -1271,7 +1271,7 @@ track broad double -3.62436,40.38199 -3.61283,40.38495 -3.60887,40.38702
 track broad double -3.66805,40.38164 -3.66608,40.38003 -3.66064,40.37695 -3.65586,40.37612
 track broad double -3.60887,40.38702 -3.60768,40.38952 -3.60326,40.39640 -3.59734,40.40019 -3.59577,40.40124
 track broad double -3.65586,40.37612 -3.64713,40.37702 -3.62436,40.38199 -3.62436,40.38199
-track broad double -3.59577,40.40124 -3.58674,40.40574 -3.57756,40.41101 -3.56380,40.41998 -3.56063,40.42378 -3.56063,40.42378
+track broad double -3.59577,40.40124 -3.58674,40.40574 -3.57756,40.41101 -3.56380,40.41998 -3.56063,40.42378
 track broad double -3.47970,40.45473 -3.47502,40.45642 -3.45068,40.46109 -3.36645,40.48899 -3.36645,40.48899
 track broad double -3.53402,40.44268 -3.53402,40.44268 -3.47970,40.45473
 track broad double -3.29825,40.53459 -3.29825,40.53459 -3.29361,40.53873 -3.26570,40.56076 -3.26570,40.56076
@@ -2556,15 +2556,15 @@ track broad single -4.79537,40.76150 -4.79537,40.76150 -4.79461,40.77402 -4.8001
 track broad single -4.75060,40.73913 -4.76483,40.75100 -4.77589,40.74733 -4.77825,40.73602 -4.78606,40.73792 -4.78507,40.75114 -4.79338,40.75411 -4.79537,40.76150
 track broad single -4.83677,40.78586 -4.83486,40.79910 -4.85549,40.80866 -4.87006,40.80395 -4.87006,40.80395
 # Stations, broad
-station broad -8.65028,42.78322 AEscravitude
-station broad -8.15797,42.25419 Aarnoia
+station broad -8.15797,42.25419 A Arnoia
+station broad -8.65028,42.78322 A Escravitude
 station broad -2.88683,43.22545 Abaroa-San Miguel
 station broad -8.32611,43.28886 Abegondo
 station broad -2.79972,41.80298 Abejar
-station broad -5.80463,43.26741 Ablana-Renfe
+station broad -2.78384,37.16761 Abla y Abrucena
 station broad -3.85287,39.81448 Ablates
-station broad -2.78384,37.16761 AblayAbrucena
-station broad -0.30754,39.61740 AcequiadelPalomo
+station broad -5.80463,43.26741 Ablaña
+station broad -0.30754,39.61740 Acequia del Palomo
 station broad -4.61471,40.93370 Adanero
 station broad -2.46007,41.36399 Adradas
 station broad 0.32609,41.80959 Agallon-Esplus
@@ -2574,9 +2574,8 @@ station broad -1.63024,38.40332 Agramon
 station broad -0.52164,38.79690 Agres
 station broad -5.00826,37.24810 Aguadulce
 station broad -4.66083,37.52419 Aguilar
-station broad -4.23316,42.78563 AguilardeCampoo
-station broad 1.62385,41.73880 AguilardeSegarra
-station broad -1.57228,37.40997 Aguilas
+station broad -4.23316,42.78563 Aguilar de Campoo
+station broad 1.62385,41.73880 Aguilar de Segarra
 station broad -0.55175,38.83042 Agullent
 station broad -4.24864,41.02780 Ahusin
 station broad -1.11157,41.77088 Alagón
@@ -2584,8 +2583,8 @@ station broad -3.30227,37.57994 Alamedilla-Guadahortuna
 station broad -3.65968,38.12729 Alamillas
 station broad -4.83516,38.72056 Alamillo
 station broad 0.74397,41.62805 Alamus
-station broad -5.75799,37.99656 Alanis
-station broad -4.31114,42.65682 AlardelRey
+station broad -5.75799,37.99656 Alanís
+station broad -4.31114,42.65682 Alar del Rey
 station broad -1.33221,40.61900 Alba del Campo
 station broad -1.85082,38.99732 Albacete
 station broad -0.51844,38.84547 Albaida
@@ -2596,33 +2595,33 @@ station broad -3.64683,37.23414 Albolote
 station broad -2.13889,37.34664 Albox
 station broad -1.39190,38.03372 Albudeite
 station broad -5.85582,37.33571 Alcala de Guadaira
-station broad 0.22900,40.30475 Alcala de Xivert
-station broad -3.36645,40.48899 AlcaladeHenares
+station broad 0.22900,40.30475 Alcalà de Xivert
+station broad -3.36645,40.48899 Alcalá de Henares
 station broad -2.12019,42.40702 Alcanadre
 station broad 0.44364,40.52578 Alcanar
 station broad 0.42489,40.55547 Alcanar-Apd
 station broad -1.21580,37.97268 Alcantarilla
 station broad -4.12169,37.61023 Alcaudete
 station broad -5.68766,37.40617 Alcaudete de Guadaira
-station broad -3.20564,39.39625 AlcazardeSanJuan
 station broad -0.14723,41.06036 Alcañiz
 station broad -5.11110,39.90697 Alcañizo
 station broad -4.90206,39.93593 Alcobas
 station broad -4.67482,37.93325 Alcolea
-station broad -5.73072,37.63529 AlcoleadelRio
+station broad -5.73072,37.63529 Alcolea del Río
 station broad 0.68972,41.65846 Alcoletge
-station broad -2.55099,37.35177 Alcontar
 station broad 0.25532,40.25882 Alcosseber
 station broad 1.17510,41.26348 Alcover
 station broad -2.60076,41.10602 Alcuneza
+station broad -3.20564,39.39625 Alcázar de San Juan
+station broad -2.55099,37.35177 Alcóntar
 station broad -0.46304,39.46109 Aldaia
+station broad -6.39132,39.45106 Aldea Moret
 station broad -4.94909,37.71343 Aldea de la spedreras
-station broad -6.39132,39.45106 AldeaMoret
-station broad -6.37900,39.29282 AldeadelCano
+station broad -6.37900,39.29282 Aldea del Cano
 station broad -5.55331,40.97997 Aldealengua
-station broad -5.93606,40.25164 AldeanuevadelCamino
+station broad -5.93606,40.25164 Aldeanueva del Camino
 station broad -5.24800,40.92429 Aldeaseca de la Frontera
-station broad -6.05363,40.85094 Aldehuela de la Boveda
+station broad -6.05363,40.85094 Aldehuela de la Bóveda
 station broad -2.09705,43.10174 Alegria de Oria
 station broad -2.51445,42.84876 Alegria-Dulantzi
 station broad -2.36066,41.38675 Alentisque
@@ -2630,16 +2629,16 @@ station broad -3.07290,37.27036 AleudiadeGuadix
 station broad -0.39247,39.42251 Alfafar
 station broad -0.36769,39.74702 Alfara y Algimia
 station broad -1.74794,42.18620 Alfaro
-station broad -0.36745,39.77238 AlgardePalancia
-station broad -0.37340,39.77899 AlgardePalancia-cambiadero
+station broad -0.36745,39.77238 Algar de Palancia
+station broad -0.37340,39.77899 Algar de Palancia-Cambiadero
 station broad -5.44893,36.12650 Algeciras
 station broad -5.44097,36.12836 Algeciras-Puerto
-station broad -0.44089,39.19431 Algemesi
+station broad -0.44089,39.19431 Algemesí
 station broad -0.43542,39.24740 Alginet
 station broad -3.85991,39.91367 Algodor
 station broad -1.24520,38.05178 Alguazas-Molina
-station broad -1.90419,41.29442 Alhama de Aragon
-station broad -1.41453,37.84922 AlhamadeMurcia
+station broad -1.90419,41.29442 Alhama de Aragón
+station broad -1.41453,37.84922 Alhama de Murcia
 station broad -4.97202,38.13285 Alhondiguilla
 station broad -0.49521,38.34464 Alicante
 station broad -0.49357,38.33787 Alicante-Benalua
@@ -2652,19 +2651,19 @@ station broad -3.71094,38.89562 Almagro
 station broad -1.99228,37.38656 Almajalejo
 station broad -1.10540,38.86785 Almansa
 station broad -5.01987,37.00102 Almargen
-station broad -2.52517,41.48923 Almazan
 station broad -0.07672,39.95481 Almazora
+station broad -2.52517,41.48923 Almazán
 station broad -0.21531,39.75221 Almenara
 station broad -6.39969,38.68463 Almendralejo
 station broad -1.77932,37.47482 Almendricos
 station broad -2.45595,36.83469 Almería
 station broad -2.43499,36.84242 Almería-Puerto
-station broad -5.00851,37.81327 AlmodovardelRio
+station broad -5.00851,37.81327 Almodóvar del Río
 station broad -3.82300,39.75387 Almonacid
 station broad -6.79607,37.90135 Almonaster-Cortegana
 station broad -0.78018,38.12476 Almoradi-Dolores
 station broad -5.42984,36.27656 Almoraima
-station broad -5.29023,38.69657 Almorchon
+station broad -5.29023,38.69657 Almorchón
 station broad 1.12998,41.17989 Almoster
 station broad -0.64336,41.99658 Almudevar
 station broad -0.43662,41.93823 Almuniente
@@ -2678,31 +2677,27 @@ station broad -3.11585,37.18309 Alquife
 station broad -2.18029,42.89488 Alsasua
 station broad 1.37447,41.13695 Altafulla-Tamarit
 station broad -0.45081,39.15525 Alzira
-station broad -3.05704,42.65339 Amepugo
+station broad -3.05704,42.65339 Ameyugo
 station broad 0.70928,40.81203 Ampolla
 station broad 0.62749,40.74932 Amposta
 station broad -3.00059,43.05022 Amurrio
 station broad -4.47969,42.17868 Amusco
-station broad -2.40357,37.35983 Amuña-Almanzora
 station broad -2.90486,42.92204 Andagoya-Anda
 station broad -2.01546,43.22220 Andoain
 station broad -2.02025,43.21553 Andoain-centro
-station broad -4.06574,38.02814 Andujar
+station broad -4.06574,38.02814 Andújar
 station broad 1.07727,41.64605 Anglesola
 station broad -8.63827,42.79624 Angucira
 station broad -2.07004,43.16244 Anoeta
-station broad -1.97268,43.26608 Anoeta2
+station broad -1.97268,43.26608 Anoeta
 station broad -4.56077,37.02808 Antequera
-station broad -4.78500,37.89025 Antigua Estación Central
-station broad -5.98407,37.38299 Antigua Estación de Cádiz (Sevilla)
 station broad -3.69159,40.39885 Antigua Estación de Delicias
-station broad -3.63181,38.10056 Antigua estación de Madrid (Linares)
 station broad -0.64294,42.40333 Anzanigo
 station broad -3.78511,37.25312 Anzola
 station broad -2.93374,43.15442 Aracalda
 station broad -5.54841,37.26803 Arahal
 station broad -3.69652,41.66877 Aranda de Duero
-station broad -3.68763,41.65499 Aranda de Duero-2
+station broad -3.68763,41.65499 Aranda de Duero
 station broad -7.98338,43.17902 Aranga
 station broad -3.61838,40.03468 Aranjuez
 station broad -5.62868,40.89510 Arapiles
@@ -2717,32 +2712,33 @@ station broad -8.61051,42.34042 Arcada
 station broad -1.23587,38.13139 Archena-Fortuna
 station broad -4.42480,37.13577 Archidona
 station broad -3.51666,42.59965 Arconada
-station broad -2.27753,41.21574 Arcos de Jalon
+station broad -2.27753,41.21574 Arcos de Jalón
 station broad -7.62810,42.45796 Areas
 station broad -8.18198,43.42528 Arenal
 station broad -2.99114,39.34504 Arenales
-station broad -4.05002,43.18469 ArenasIguña
+station broad -4.05002,43.18469 Arenas de Iguña
 station broad -5.47122,36.15823 Arenillas
 station broad -5.75039,37.70124 Arenillas
 station broad -5.39986,36.30154 Arenillas-Apd Militar
 station broad 2.54950,41.57767 Arenys de Mar
 station broad -2.94394,43.14531 Areta
-station broad -4.70200,41.04748 Arevalo
 station broad -3.08753,39.13654 Argamasilla
 station broad -4.08478,38.73626 Argamasilla de Calatrava
 station broad -1.62500,42.13800 Arguedas
 station broad -2.05934,41.30956 Ariza
 station broad -4.11665,38.01056 Arjonilla
 station broad -4.32911,41.09141 Armuna Bernardos
+station broad -2.40357,37.35983 Armuña de Almanzora
 station broad -2.91822,43.16990 Arrankudiaga
 station broad -5.13778,36.79109 Arriate
 station broad -2.88853,43.21014 Arrigorriaga
-station broad -6.53460,39.46822 Arroyo Malpartida
+station broad -6.53460,39.46822 Arroyo-Malpartida
 station broad -2.25596,42.43101 Arrubal
 station broad -3.80094,37.97791 Artichuela
 station broad -2.97967,42.98680 Artomaña
+station broad -4.70200,41.04748 Arévalo
 station broad -8.41928,42.07555 As Neves
-station broad 0.56951,41.18073 Asco
+station broad 0.56951,41.18073 Ascó
 station broad -6.04729,42.45943 Astorga
 station broad -4.79174,41.17841 Ataquines
 station broad -3.69574,37.21658 Atarfe
@@ -2752,6 +2748,7 @@ station broad -5.91741,43.55455 Avilés
 station broad -0.68267,42.27551 Ayerbe
 station broad -0.48495,41.27410 Azaila
 station broad -5.62046,37.60049 Azanaque
+station broad -3.86404,40.08160 Azaña y Yuncos
 station broad -6.25870,37.31457 Aznalcazar-Pilas
 station broad -2.71907,42.85411 Azucarera Alavesa
 station broad -3.49220,39.03113 Azuer
@@ -2763,35 +2760,33 @@ station broad -6.98172,38.89072 Badajoz
 station broad 2.24894,41.44572 Badalona
 station broad -1.25145,41.13968 Badules
 station broad -4.31972,37.61209 Baena
-station broad -1.36016,41.03593 Baguena
 station broad -2.78586,41.00499 Baides
-station broad -3.73663,38.09326 Bailen
+station broad -3.73663,38.09326 Bailén
 station broad 2.16128,42.27689 Baixador de Montagut
 station broad 2.21309,41.40275 Baixador de Poble Nou
 station broad -2.90910,43.17710 Bakiola
 station broad -4.75866,37.97378 Balanzona
-station broad 2.23344,41.81492 Baleña-ElsHostalets
+station broad 2.23344,41.81492 Baleña-Els Hostalets
 station broad 2.24752,41.84192 Baleña-Tona-Seva
 station broad -6.32775,38.38628 Balneario El Raposo
 station broad -0.95064,37.81888 Balsicas
 station broad -2.98489,43.30067 Barakaldo-Desierto
 station broad -8.18832,43.46275 Barallobre
-station broad -3.36329,42.03946 Barbadillo de lMercado
+station broad -3.36329,42.03946 Barbadillo del Mercado
 station broad -5.87883,40.91014 Barbadillo y Calzada
 station broad -8.01159,42.33809 Barbantes
 station broad 0.12797,42.03476 Barbastro
-station broad 2.11856,41.51368 BarberadelValles
+station broad 2.11856,41.51368 Barberá del Vallés
 station broad -2.60538,41.46850 Barca
 station broad 2.20465,41.39672 Barcelona Bogatell
-station broad -4.05316,43.12876 Barcena de Pie de Concha
 station broad -5.65965,41.93456 Barcial del Barco
 station broad -6.98596,42.42068 Barco de Valdeorras
 station broad -4.02306,39.97225 Bargas
 station broad -7.80268,42.40210 Barra de Miño
 station broad -0.69610,40.01173 Barracas
 station broad -5.96437,42.41467 Barrientos
-station broad -4.07289,43.28007 Barros-SanFelices
-station broad -4.28829,42.90544 Barruelo de Santullan
+station broad -4.07289,43.28007 Barros-San Felices
+station broad -4.28829,42.90544 Barruelo de Santullán
 station broad -2.89022,43.23514 Basauri
 station broad -2.94926,43.26207 Basurto
 station broad -2.92871,37.42804 Baul
@@ -2799,12 +2794,12 @@ station broad -2.77801,37.48775 Baza
 station broad -5.89819,39.91312 Bazagona
 station broad -5.85875,40.30775 Baños de Montemayor
 station broad -3.73685,38.17630 Baños de la Encina
+station broad -2.22817,43.04946 Beasain
 station broad -2.20223,43.04633 Beasain
 station broad -4.64633,42.10401 Becerril de Campos
-station broad -3.53325,37.95413 Begijar
 station broad -7.68514,43.14853 Begonte
+station broad -3.53325,37.95413 Begíjar
 station broad -1.63163,42.45403 Beire
-station broad -5.78009,40.38451 Bejar
 station broad -0.68352,39.94727 Bejis-Toras
 station broad -5.07444,38.71477 Belalcazar
 station broad 0.78348,41.63167 Bell-Lloch
@@ -2819,18 +2814,17 @@ station broad -6.20289,37.36267 Benacazón
 station broad -0.59341,39.59524 Benaguacil
 station broad -2.45536,36.92246 Benahadux
 station broad -3.16322,37.34552 Benalua
-station broad -5.24638,36.71371 Benaojan
+station broad -5.24638,36.71371 Benaoján
 station broad -5.68434,42.00161 Benavente
 station broad -1.06857,37.97635 Beniajan
-station broad 0.41526,40.42777 Benicarlo
+station broad 0.41526,40.42777 Benicarló
 station broad 0.06451,40.05370 Benicasim
 station broad -0.99890,38.04514 Beniel
-station broad -0.43038,39.28389 Benifaio
+station broad -0.43038,39.28389 Benifaió
 station broad -0.45249,38.93799 Beniganim
 station broad -0.43278,39.47724 Benimaclet
 station broad -5.15709,42.40703 Bercianos del Real Camino
-station broad -1.62681,42.74218 Beriain
-station broad -2.22817,43.04946 Besain 2
+station broad -1.62681,42.74218 Beriáin
 station broad -8.21598,43.28402 Betanzos
 station broad -8.22608,43.27059 Betanzos Infesta
 station broad -1.78550,43.34505 Bidasoa
@@ -2838,7 +2832,7 @@ station broad -2.90680,43.24420 Bidebieta-Basauri
 station broad -2.93251,43.25646 Bilbao
 station broad -3.06116,43.34337 Bilbao-Mercancias
 station broad -2.93129,43.26810 Bilbao-Parkea
-station broad 0.29207,41.84977 Binefar
+station broad 0.29207,41.84977 Binéfar
 station broad -1.65264,42.69019 Biurrun-Campanas
 station broad -1.32474,38.22294 Blanca-Abaran
 station broad 2.76865,41.67302 Blanes
@@ -2879,18 +2873,21 @@ station broad -0.10373,39.89675 Burriana
 station broad -5.70917,42.98433 Busdongo
 station broad -0.78694,39.42883 Buñol
 station broad -1.48728,41.97138 Buñuel
-station broad -3.96290,39.98757 Cabanas de la Sagra
+station broad -1.36016,41.03593 Báguena
+station broad -4.05316,43.12876 Bárcena de Pie de Concha
+station broad -5.78009,40.38451 Béjar
 station broad -1.55569,42.01747 Cabanillas
 station broad -8.16851,43.41555 Cabañas
 station broad -1.16660,41.78714 Cabañas de Ebro
+station broad -3.96290,39.98757 Cabañas de la Sagra
 station broad -5.19069,38.25530 Cabeza de Vaca
 station broad -5.22697,38.72396 Cabeza del Buey
 station broad -4.65102,41.73726 Cabezon de Pisuerga
-station broad -3.24821,41.93296 Cabezon de la Sierra
+station broad -3.24821,41.93296 Cabezón de la Sierra
 station broad -4.42443,37.47677 Cabra
 station broad -3.26251,37.65654 Cabra del Santo Cristo y Alicun
-station broad -2.84617,41.80273 Cabreja del Pinar
-station broad -2.26151,41.68294 CabrejasdelCampo
+station broad -2.26151,41.68294 Cabrejas del Campo
+station broad -2.84617,41.80273 Cabrejas del Pinar
 station broad -3.53251,38.19029 Cabrerizas
 station broad -5.61109,40.97558 Cabrerizos
 station broad -1.70626,42.20553 Cadreita
@@ -2935,8 +2932,8 @@ station broad -4.70841,37.40104 Campo Real
 station broad -3.11747,39.39453 Campo de Criptana
 station broad -3.42256,42.12326 Campolara
 station broad -5.81616,43.11009 Campomanes
-station broad -1.35334,38.04233 Campos del Rio
-station broad 0.56942,40.75554 Campredó 2
+station broad -1.35334,38.04233 Campos del Río
+station broad 0.56942,40.75554 Campredó
 station broad 0.55583,40.75905 Campredó-apd
 station broad -2.30199,41.70953 Candilichera
 station broad -6.76325,37.32706 Candon
@@ -2962,19 +2959,18 @@ station broad -1.85316,38.10286 Caravaca
 station broad -5.64990,40.93057 Carbajosa La Sagrada
 station broad -0.45471,39.11921 Carcaixent
 station broad 2.35594,41.63668 Cardedeu
-station broad -4.75060,40.73913 Cardenosa
 station broad -3.66828,42.30060 Cardeñadijo
-station broad -1.22849,41.33566 Carinena
+station broad -4.75060,40.73913 Cardeñosa
+station broad -1.22849,41.33566 Cariñena
 station broad -4.42301,39.96237 Carmena
 station broad -5.64492,37.47454 Carmona
 station broad -5.63322,37.46208 Carmona B
 station broad -6.36670,39.15615 Carmonita
-station broad -6.62079,40.58702 CarpiodeAzaba
+station broad -6.62079,40.58702 Carpio de Azaba
 station broad -6.38010,39.05905 Carrascalejo
 station broad -3.01264,40.90596 Carrascosa de Henares
-station broad -6.33483,37.36890 Carrion de los cespedes
+station broad -6.33483,37.36890 Carrión de los Céspedes
 station broad -0.97613,37.60476 Cartagena
-station broad -4.60752,36.73386 Cartama
 station broad -8.58705,42.86181 Casal
 station broad -6.48045,39.62055 Casar de Cáceres
 station broad -4.76389,37.29438 Casariche
@@ -2984,14 +2980,14 @@ station broad -6.33226,39.80466 Casas de Millán
 station broad -6.32589,39.81202 Casas de Millán cgd
 station broad -1.02273,38.82677 Casas del Campillo
 station broad -5.97816,40.20949 Casas del Monte
-station broad -5.73945,41.37647 Casaseca de Campean
+station broad -5.73945,41.37647 Casaseca de Campeán
 station broad -5.67762,39.89205 Casatejada
 station broad -3.38758,42.05671 Cascajares
 station broad -5.64282,42.75696 Cascantes
 station broad -1.01876,41.72223 Casetas
 station broad -0.04209,41.23972 Caspe
-station broad -1.69236,42.17280 Castejon
-station broad 0.15495,41.96550 Castejon Puente
+station broad -1.69236,42.17280 Castejón
+station broad 0.15495,41.96550 Castejón del Puente
 station broad -5.40680,36.33116 Castellar
 station broad 1.86906,41.62873 Castellbell i el Vilar-Monistrol de Montserrat
 station broad 1.96758,41.47350 Castellbisbal
@@ -3005,7 +3001,7 @@ station broad -2.49633,40.14136 Castillejo del Romeral
 station broad -3.73811,39.94947 Castillejo-Anover
 station broad -3.24767,41.98789 Castrillo de la Reina
 station broad -3.78366,41.66631 Castrillo de la Vega
-station broad -5.24269,41.40247 Castronuno
+station broad -5.24269,41.40247 Castronuño
 station broad -5.54138,38.73490 Castuera
 station broad -0.39898,39.40009 Catarroja
 station broad -8.72498,42.67202 Catoira
@@ -3023,13 +3019,12 @@ station broad 0.60833,40.73999 Cañada-Aldea
 station broad -6.37426,39.78908 Cañaveral
 station broad -4.12038,43.01863 Cañeda
 station broad -5.08272,36.94185 Cañete la Real
-station broad -5.73574,41.70647 Cebrian de Castro
-station broad -5.83320,42.25114 Cebrones-SanJuan
+station broad -5.83320,42.25114 Cebrones-San Juan
 station broad -8.30583,43.28825 Cecebre
-station broad -1.79010,38.08590 Ceheqin
+station broad -1.79010,38.08590 Cehegín
 station broad -3.92796,42.25961 Celada del Camino
 station broad -1.24457,40.45532 Cella
-station broad 2.87492,42.02734 Celra
+station broad 2.87492,42.02734 Celrà
 station broad -2.63055,42.48564 Cenicero
 station broad -8.07170,42.32206 Cenlle
 station broad 2.22279,41.79955 Centelles
@@ -3049,7 +3044,7 @@ station broad -4.77987,37.80358 Charral
 station broad -2.27225,41.35336 Chercoles
 station broad -0.68600,39.49051 Cheste
 station broad -0.18969,39.78293 Chiches
-station broad -2.22095,40.10291 Chillaron de Cuenca
+station broad -2.22095,40.10291 Chillarón de Cuenca
 station broad -4.87739,38.71140 Chillon
 station broad -1.69545,38.90349 Chinchilla
 station broad -6.42422,36.73718 Chipiona
@@ -3060,14 +3055,14 @@ station broad -2.63622,41.80804 Cidones
 station broad -3.60997,40.15904 Ciempozuelos
 station broad -1.42169,38.24679 Cieza
 station broad -3.23225,39.16907 Cinco Casas
-station broad -2.22328,42.86973 Ciordi
+station broad -2.22328,42.86973 Ciordia
 station broad -1.97025,41.61690 Ciria
 station broad -4.58126,41.22577 Ciruelos de Coca
 station broad -4.85008,42.19102 Cisneros
 station broad -3.91333,38.98541 Ciudad Real
 station broad -6.53041,40.60866 Ciudad Rodrigo
 station broad -5.64107,42.88910 Ciñera
-station broad -1.85087,41.52440 Clares de Ripota
+station broad -1.85087,41.52440 Clarés de Ribota
 station broad -4.06754,43.13127 Cobejo
 station broad -4.54231,41.20308 Coca
 station broad -0.45166,38.75583 Cocentaina Norte
@@ -3093,7 +3088,6 @@ station broad -5.33364,36.59712 Cortes
 station broad -1.41957,41.91514 Cortes
 station broad -4.74546,36.96741 Coscojal
 station broad -2.46888,41.43914 Coscurita
-station broad -3.56063,40.42378 Coslada
 station broad -6.83241,42.48014 Covas
 station broad -8.20233,42.15477 Crecente-Pousa
 station broad 1.44873,41.16177 Creixell
@@ -3121,19 +3115,21 @@ station broad -8.14342,43.12716 Curtis
 station broad -2.71374,41.00890 Cutamilla
 station broad -6.38410,39.46310 Cáceres
 station broad -6.28749,36.53100 Cádiz
+station broad -4.60752,36.73386 Cártama
+station broad -4.78500,37.89025 Córdoba
 station broad -3.60481,39.06136 Daimiel
 station broad -1.42187,41.10509 Daroca
 station broad -6.68899,42.54428 Dehesas
 station broad -3.59627,37.33255 Deifontes
 station broad -4.02631,43.34186 Dierrapando
 station broad -4.43689,41.11109 Domingo-Garcia
-station broad -6.26625,38.83880 Don Alvaro
 station broad -5.86267,38.96684 Don Benito
 station broad -5.84786,37.23331 Don Rodrigo
+station broad -6.26625,38.83880 Don Álvaro
 station broad -3.67564,39.85128 Dos Bocas
 station broad -5.92350,37.28715 Dos Hermanas
 station broad -2.69070,37.14369 Doña Maria
-station broad -4.35114,37.54726 Doña Mencia
+station broad -4.35114,37.54726 Doña Mencía
 station broad -5.74627,40.94691 Doñinos de Salamanca
 station broad 0.92192,41.14406 Duessaigues-L'Argentera
 station broad -4.54042,41.87197 Dueñas
@@ -3141,7 +3137,6 @@ station broad -2.35691,42.86256 Eguilaz
 station broad -2.26153,42.86796 Eguino
 station broad -0.52415,38.30186 El Altet
 station broad -1.20611,38.86307 El Angel
-station broad -3.80759,40.46551 El Barrial-Centro Comercial
 station broad -2.88961,41.49822 El Batan
 station broad -8.36858,43.31781 El Burgo
 station broad -5.20840,42.42587 El Burgo Ranero
@@ -3152,9 +3147,7 @@ station broad -3.88339,39.30011 El Canachar
 station broad -4.48927,37.94228 El Carpio
 station broad -1.64552,42.65274 El Carrascal
 station broad -4.49568,42.11669 El Carrion
-station broad -3.70959,40.31979 El Casar
 station broad -3.60497,39.78122 El Casar de la Guardia
-station broad 1.33877,41.17558 El Catllar
 station broad -6.89253,37.70491 El Cerro de Andevalo
 station broad -5.60940,37.95541 El Cerro del Hierro
 station broad -4.75958,37.79921 El Chaparral
@@ -3168,7 +3161,6 @@ station broad -0.28514,39.64564 El Coscollar
 station broad -3.88326,39.31924 El Emperador
 station broad -4.13214,40.58527 El Escorial
 station broad -4.18906,40.74036 El Espinar
-station broad -0.48330,38.99057 El Genoves
 station broad -0.33791,39.45752 El Grau
 station broad -3.10348,40.89541 El Henares-El Malcargado
 station broad -4.83890,37.87106 El Higueron
@@ -3187,8 +3179,10 @@ station broad -0.69588,38.27176 El Parque
 station broad -5.76230,37.83734 El Pedroso
 station broad -5.73726,37.86385 El Pedroso Fabrica
 station broad -5.40669,41.07949 El Pedroso de la Armuna
+station broad -5.74522,41.42373 El Perdigón-Morales del Vino
 station broad -0.80085,38.48495 El Petrer
 station broad -2.52996,37.00350 El Picacho
+station broad -3.84602,40.47440 El Plantío-Majadahonda
 station broad -6.13044,36.63974 El Portal
 station broad -1.33045,40.88184 El Poyo del Cid
 station broad -6.36519,38.91555 El Prado-cgd
@@ -3198,7 +3192,6 @@ station broad -0.39549,39.30787 El Romaní
 station broad -3.42989,39.69412 El Romeral
 station broad -6.43297,40.66568 El Salto
 station broad -6.90051,37.72028 El Tamujoso
-station broad -3.85617,40.51105 El Tejar
 station broad -0.03760,41.84888 El Tormillo
 station broad -4.85281,38.07691 El Vacar
 station broad 1.53858,41.22112 El Vendrell
@@ -3206,7 +3199,6 @@ station broad 1.66063,41.31505 Els Monjos
 station broad -1.61240,41.40064 Embid de la Ribera
 station broad -1.27852,41.28870 Encinacorba
 station broad -5.55776,40.77169 Encinas de Arriba
-station broad -1.30094,41.60984 Epila
 station broad -4.48666,39.94949 Erustes
 station broad -6.39236,37.39808 Escacena del Campo
 station broad -0.28954,41.21260 Escatron
@@ -3219,41 +3211,41 @@ station broad -1.15031,38.01281 Espinardo
 station broad -3.07466,40.91018 Espinosa de Henares
 station broad -4.37426,42.47900 Espinosa de Villagonzalo
 station broad -4.37026,42.49713 Espinosa-El Caballo
+station broad -3.07064,37.19834 Estación Minera de la Calahorra
 station broad -0.35982,39.46892 Estación de Aragon
 station broad -3.01617,43.32051 Estación de Portugalete
 station broad -3.61467,37.18886 Estación del CSE
 station broad 2.18342,41.39433 Estación del Nord
+station broad -3.71890,40.42148 Estación del Norte
 station broad -5.67274,43.54096 Estación del Norte
 station broad -0.87181,41.66008 Estación del Norte
 station broad -6.23732,36.51039 Estación del Trocadero
-station broad -3.07064,37.19834 EstaciónMinera de la Calahorra
-station broad -3.71890,40.42148 EstacióndeNorte-Principe Pio
-station broad -3.89376,42.27251 Estepar
 station broad -0.34972,39.70899 Estivella-Albalal
 station broad -5.02563,38.15749 Estrella
-station broad -2.07108,42.91123 EtxarriAranatz
+station broad -3.89376,42.27251 Estépar
+station broad -2.07108,42.91123 Etxarri Aranatz
 station broad -2.45398,42.84322 Ezkerekotxa
 station broad 0.14252,41.23478 Fabara
-station broad 0.35131,41.22510 Faio-LaPobladeMassaluca
+station broad 0.35131,41.22510 Faio-La Pobla de Massaluca
 station broad -5.71076,43.31818 Felguera
 station broad -3.88258,39.11350 Fernan Caballero
-station broad -4.66694,37.70135 Fernan Nunez
-station broad -1.23778,41.06335 FerrerueladeHuerva
+station broad -4.66694,37.70135 Fernán-Núñez
+station broad -1.23778,41.06335 Ferreruela de Huerva
 station broad -8.22844,43.49079 Ferrol
 station broad -5.86147,43.47593 Ferrones
 station broad 2.27139,41.72438 Figaro
 station broad -8.18459,42.21934 Figueira
 station broad -8.63202,42.37983 Figueirido
 station broad 2.96863,42.26506 Figueres
-station broad -2.83916,37.18450 Finana
 station broad -2.28205,37.35872 Fines-Olula
+station broad -2.83916,37.18450 Fiñana
 station broad 2.95738,42.04756 Flaca
 station broad 0.54138,41.22945 Flix
 station broad 0.92411,41.50482 Floresta
 station broad -6.25153,42.63049 Folgoso
 station broad -4.12152,42.91915 Fonbellida
 station broad -3.18461,37.36280 Fonelas
-station broad -3.19909,37.40373 FonelasApt
+station broad -3.19909,37.40373 Fonelas-Apartadero
 station broad -3.16965,40.71943 Fontanar
 station broad -4.61102,38.71266 Fontanosas
 station broad -8.38015,43.32289 Fonte Culler
@@ -3266,12 +3258,12 @@ station broad -6.63692,38.16862 Fregenal de la Sierra
 station broad 0.51110,40.67295 Freginals
 station broad -7.34668,42.48478 Freixeiro
 station broad -3.45037,42.41355 Fresno de Rodilla-Cantera
-station broad -5.55828,41.52962 Fresno de la Rivera
-station broad -5.13740,41.19128 FresnoelViejo
+station broad -5.55828,41.52962 Fresno de la Ribera
+station broad -5.13740,41.19128 Fresno el Viejo
 station broad -5.73862,43.32098 Frieres
-station broad -4.40276,42.26498 Fromista
-station broad -2.54019,42.48045 FuenMayor
+station broad -4.40276,42.26498 Frómista
 station broad -3.79881,40.28303 Fuenlabrada
+station broad -2.54019,42.48045 Fuenmayor
 station broad -6.14672,39.98821 Fuente Dueñas
 station broad -4.63973,41.24941 Fuente Olmedo
 station broad -2.52477,37.04433 Fuente Santa
@@ -3281,13 +3273,12 @@ station broad -4.60745,41.22384 Fuente de Santa Cruz
 station broad -5.89978,38.16310 Fuente del Arco
 station broad -3.87509,39.22672 Fuente del Fresno
 station broad -1.33418,40.86615 Fuentes Claras
-station broad -5.34293,37.46361 Fuentes de Andalucia
-station broad -5.69035,40.50593 Fuentes de Bejar
+station broad -5.34293,37.46361 Fuentes de Andalucía
+station broad -5.69035,40.50593 Fuentes de Béjar
 station broad -0.61846,41.51479 Fuentes de Ebro
 station broad -1.54845,41.23213 Fuentes de Jiloca
 station broad -6.82460,40.59866 Fuentes de Onoro
 station broad -2.27830,43.05873 Gabiria
-station broad -2.48748,36.95157 Gador
 station broad -1.85853,43.32611 Gaintxurizketa
 station broad -3.98213,40.60030 Galapagar-La Navata
 station broad -3.00973,43.30418 Galindo
@@ -3306,16 +3297,15 @@ station broad 2.01147,41.30370 Gavà
 station broad -0.46856,39.82787 Geldo
 station broad 1.86523,41.44854 Gelida
 station broad -0.47655,41.39835 Gelsa
-station broad -2.59104,37.10927 Gergal
-station broad -2.52863,37.11564 Gergal-CruzdeMayo
-station broad -3.73225,40.31230 GetafeB.
-station broad -3.70751,40.30546 GetafeIndustrial
+station broad -0.48330,38.99057 Genovés
+station broad -3.70751,40.30546 Getafe-Alicante
+station broad -3.73225,40.31230 Getafe-Badajoz
 station broad -6.94473,38.91701 Gevora
-station broad -6.96085,37.36641 GibraLeón
 station broad -6.97093,37.37192 GibraLeón-apd
-station broad -6.85007,37.85776 GilMarquez
+station broad -6.96085,37.36641 Gibraleón
+station broad -6.85007,37.85776 Gil Márquez
 station broad -0.32040,39.67873 Gilet
-station broad -5.12369,40.86398 Gimialcon
+station broad -5.12369,40.86398 Gimialcón
 station broad -2.82701,42.55430 Gimileo
 station broad 2.81636,41.97641 Girona
 station broad -4.73821,36.97659 Gobantes
@@ -3327,24 +3317,24 @@ station broad 1.97398,41.56921 Gontere-Viladecavalls
 station broad -3.00246,37.39058 Gor
 station broad -2.98352,37.39417 Gorafe
 station broad -3.81630,37.78938 Gordillo
-station broad -5.01320,42.32331 GrajaldeCampos
+station broad -5.01320,42.32331 Grajal de Campos
 station broad -3.61201,37.18480 Granada
 station broad -0.54592,39.47499 Granja Escuela Hnas Chabas
 station broad -5.70429,41.83232 Granja de Moreruela
 station broad -6.29495,42.60630 Granja de San Vicente
 station broad -5.70438,41.83205 Granjas de Moruelos
-station broad 2.27669,41.61184 Granollers2
-station broad 2.29003,41.60742 GranollersCentre
-station broad -0.36962,41.93812 Grañen
+station broad 2.27669,41.61184 Granollers
+station broad 2.29003,41.60742 Granollers Centre
 station broad -3.77026,37.82124 Grañena
+station broad -0.36962,41.93812 Grañén
 station broad -4.58378,42.04918 Grijota
-station broad -3.85605,40.20872 Grinon
-station broad -1.16647,41.74482 Grisen
+station broad -1.16647,41.74482 Grisén
+station broad -3.85605,40.20872 Griñón
 station broad -5.66993,37.58162 Guadajoz
 station broad -3.18184,40.64420 Guadalajara
 station broad -5.80187,38.08987 Guadalcanal
-station broad -4.92516,37.75259 Guadalcazar
-station broad -6.68978,38.92200 Guadiana del Caudillo
+station broad -4.92516,37.75259 Guadalcázar
+station broad -6.68978,38.92200 Guadiana
 station broad -3.12687,37.31647 Guadix
 station broad -6.12851,38.89671 Guarena
 station broad -3.85947,43.39142 Guarnizo
@@ -3355,32 +3345,34 @@ station broad -4.61475,40.64905 Guimorcondo
 station broad -8.26969,43.29232 Guisamo
 station broad -7.89537,43.17857 Guitiriz
 station broad 0.74613,41.09664 Guramets
-station broad -0.75644,42.00773 Gurrea de Gallego
+station broad -0.75644,42.00773 Gurrea de Gállego
+station broad -2.48748,36.95157 Gádor
+station broad -2.59104,37.10927 Gérgal
+station broad -2.52863,37.11564 Gérgal-Cruz de Mayo
 station broad -5.78667,38.05366 Hamapega
 station broad -2.84836,42.58329 Haro
-station broad -1.68835,38.50892 Hellin
-station broad -3.05924,37.37766 HernanValle
+station broad -1.68835,38.50892 Hellín
 station broad -1.97268,43.26608 Hernani
-station broad -1.96355,43.27243 Hernani2
+station broad -1.96355,43.27243 Hernani
+station broad -3.05924,37.37766 Hernán-Valle
 station broad -1.93712,43.31942 Herrera
 station broad -1.92005,43.32048 Herrera
 station broad -4.31629,42.59852 Herrera de Pisuerga
 station broad -3.25187,39.08292 Herrera de la Mancha
 station broad -2.70592,41.80981 Herreros
 station broad -6.89469,39.39465 Herreruelas
-station broad -5.85920,40.27024 Hervas
+station broad -5.85920,40.27024 Hervás
 station broad -1.41209,38.91468 Higueruela
 station broad -2.62052,37.40777 Hijate
-station broad -6.77442,40.97948 HinojosadelDuero
+station broad -6.77442,40.97948 Hinojosa de Duero
 station broad -4.20892,40.99005 Hontanares de Eresma
-station broad -3.15578,41.84715 HontoriadelPinar
+station broad -3.15578,41.84715 Hontoria del Pinar
 station broad -2.54707,41.13387 Horna
 station broad -5.20569,37.77407 Hornachuelos
 station broad 0.92100,40.99592 Hospitalet del Infant
 station broad 2.63214,41.74799 Hostalrich
-station broad -1.59583,38.92409 Hoya Gonzalo
 station broad -2.08485,39.14794 Hoya del Pozo
-station broad -3.25041,37.40542 Huelago
+station broad -1.59583,38.92409 Hoya-Gonzalo
 station broad -3.29529,37.61935 Huelma
 station broad -5.69191,41.13071 Huelmos
 station broad -6.95100,37.25300 Huelva-Término
@@ -3388,18 +3380,19 @@ station broad -6.90990,37.26837 Huelva-cargas
 station broad -2.88383,40.04431 Huelves
 station broad -2.94838,37.22172 Hueneja-Dolar
 station broad -1.95070,37.40268 Huercal-Overa
-station broad -2.43582,36.88251 HuercaldeAlmería
 station broad -0.46375,42.15430 Huerios
-station broad -3.65259,39.81757 HuertadeValdecarabanos
+station broad -3.65259,39.81757 Huerta de Valdecarábanos
 station broad -3.18621,37.71651 Huesa
 station broad -0.40948,42.13286 Huesca
-station broad -4.05879,37.20408 Huetar-Tajar
 station broad -2.68131,40.14711 Huete
 station broad -6.28159,37.35507 Huevar
 station broad -3.83173,40.25192 Humanes
 station broad -3.13855,40.83152 Humanes
 station broad -5.66650,43.54055 Humedal
 station broad -4.52085,42.08729 Husillos
+station broad -3.25041,37.40542 Huélago
+station broad -2.43582,36.88251 Huércal de Almería
+station broad -4.05879,37.20408 Huétor-Tájar
 station broad -2.12555,43.09409 Ikaztegieta
 station broad 2.16289,42.24203 Illa
 station broad -4.55985,39.96829 Illan de Vacas-Cebolla
@@ -3411,28 +3404,28 @@ station broad -2.99588,43.05817 Iparralde
 station broad -2.89915,42.65530 Ircio-Zambrana
 station broad -1.83222,42.90947 Irurtzun
 station broad -1.80340,43.33795 Irún
-station broad -3.84935,43.44029 Isla de Oleo (NuevaMontaña)
+station broad -3.84935,43.44029 Isla de Óleo (Nueva Montaña)
 station broad -2.16250,43.06829 Itsasondo
 station broad -2.90069,42.95152 Izarra
 station broad -3.52764,37.39557 Iznalloz
 station broad -3.00376,43.03556 Iñarraxu
 station broad -6.14159,36.67688 J. Alcubilla
 station broad -3.70803,38.00064 Jabalquinto
-station broad -6.77249,37.92756 Jabugo-Galaorza
+station broad -6.77249,37.92756 Jabugo-Galaroza
 station broad -0.53849,42.57767 Jaca
 station broad -2.93562,40.93009 Jadraque
-station broad -3.78925,37.77982 Jaen
 station broad -3.38110,42.07137 Jaramillo Quemado
 station broad -1.69112,37.39593 Jaravia
+station broad -3.78925,37.77982 Jaén
 station broad -6.12981,36.68041 Jerez
-station broad -0.56926,39.91509 Jerica
 station broad -5.43401,36.42432 Jimena de la Frontera
-station broad -5.28119,36.66079 Jimera de Libar
+station broad -5.28119,36.66079 Jimera de Líbar
 station broad -3.34930,37.91342 Jodar
 station broad -2.34021,41.19631 Jubera
 station broad -2.74195,42.85203 Jundiz
 station broad 0.82468,41.54436 Juneda
-station broad -0.58669,38.96892 L'AlcudiadeCrespins
+station broad -0.56926,39.91509 Jérica
+station broad -0.58669,38.96892 L'Alcúdia de Crespins
 station broad 0.80156,40.88644 L'Ametlla de Mar
 station broad 1.60063,41.27364 L'Arboc
 station broad -6.40709,36.69577 La Ballena
@@ -3440,27 +3433,27 @@ station broad -5.90499,42.29846 La Banyeza
 station broad -6.82513,42.49949 La Barosa
 station broad -3.03028,37.25374 La Calahorra-Ferreira
 station broad -5.30447,38.31251 La Calera
-station broad -5.27253,39.90705 La CalzadadeOropesa
+station broad -5.27253,39.90705 La Calzada de Oropesa
 station broad 1.18515,41.11149 La Canoja (apartadero)
 station broad -4.98258,37.70461 La Carlota
 station broad -0.82059,41.60051 La Cartuja
 station broad -4.49480,40.60008 La Cañada
 station broad -6.01431,38.91575 La China
 station broad -5.81561,43.13006 La Cobertoria
-station broad -8.39813,43.35807 La Coruña-SanDiego
+station broad -8.39813,43.35807 La Coruña-San Diego
 station broad -0.48385,39.50087 La Cova
 station broad -2.53718,41.46601 La Dehesa
 station broad -6.93263,37.54379 La Encarnacion
 station broad -0.95416,38.76541 La Encina
 station broad -5.71148,37.97165 La Esperanza
-station broad 2.20394,42.13017 La FargadeBebie
+station broad 2.20394,42.13017 La Farga de Bebié
 station broad -3.65542,40.01692 La Flamenca
 station broad -0.88968,38.79657 La Font de La Figuera
 station broad -5.80365,43.10146 La Frecha
 station broad -6.83717,40.98908 La Fregeneda
 station broad 2.28881,41.68387 La Garriga
 station broad -1.99913,39.11104 La Gineta
-station broad -5.34017,38.36748 La GrajueLa
+station broad -5.34017,38.36748 La Grajuela
 station broad 1.72519,41.37095 La Granada
 station broad -4.25354,42.75939 La Horada
 station broad -1.59529,37.70370 La Hoya
@@ -3471,8 +3464,8 @@ station broad -6.38451,36.76408 La Jara
 station broad -1.07150,41.74958 La Joyosa-Torres
 station broad -3.39646,41.60662 La Laguna
 station broad -3.92184,39.03029 La Lebrera
+station broad 2.19024,41.51491 La Llagosta
 station broad 2.19990,41.51062 La Llagosta
-station broad 2.19024,41.51491 La Llagosta 2
 station broad -0.20506,39.76613 La Llosa
 station broad -4.14081,40.85676 La Losa
 station broad -1.78500,38.95417 La Losilla
@@ -3483,11 +3476,11 @@ station broad -5.61966,40.69449 La Maya
 station broad 1.95622,42.34342 La Molina
 station broad -2.92591,43.26045 La Naja
 station broad -6.75219,37.99569 La Nava
-station broad -4.14521,38.67728 La NavadePuertolLa no
+station broad -4.14521,38.67728 La Nava de Puertollano
 station broad -6.55428,37.39046 La Palma del Condado
 station broad -0.97779,37.69995 La Palma-Pozo Estrecho
 station broad -6.06315,36.75503 La Parra
-station broad -0.83898,38.84563 La ParrilLa
+station broad -0.83898,38.84563 La Parrilla
 station broad -4.49128,37.05781 La Pena
 station broad -4.76689,37.27623 La Pesadilla
 station broad -0.69578,42.38035 La Peña
@@ -3495,7 +3488,6 @@ station broad -1.91860,39.05924 La Pinilla
 station broad -0.46948,39.08322 La Pobla Llarga
 station broad -0.51687,39.51831 La Presa
 station broad -2.82995,42.76604 La Puebla de Arganzon
-station broad -2.57066,42.48804 La Puebla de Labarca
 station broad -3.09998,41.53440 La Rasa
 station broad -3.33409,42.01853 La Revilla
 station broad -5.93973,37.48051 La Rinconada
@@ -3506,7 +3498,7 @@ station broad -4.77464,37.20971 La Roda de Andalucia
 station broad -7.11193,42.39268 La Rua-Petin
 station broad -3.84012,39.97783 La Sagra
 station broad -5.96357,37.32917 La Salud
-station broad -3.79220,40.29673 La Serna
+station broad 1.26099,41.19389 La Secuita-Perafort
 station broad -5.80629,43.42406 La Silvota
 station broad -4.90922,38.10835 La Solana
 station broad -5.11495,41.21498 La Torre
@@ -3516,9 +3508,10 @@ station broad -0.42670,41.32095 La Zaida
 station broad -5.70585,41.81329 La tabla-Villafafilla
 station broad -2.02970,42.92673 Lacunza
 station broad -1.69838,42.80984 Landaben
-station broad -3.39646,41.60662 LangadeDuero
+station broad -3.39646,41.60662 Langa de Duero
 station broad -8.75464,42.63615 Lantero
 station broad -4.08408,43.05839 Lantueno-Santiurde
+station broad -2.57066,42.48804 Lapuebla de Labarca
 station broad -3.23104,37.77751 Larva
 station broad -5.86161,37.09289 Las Alcantarillas
 station broad -2.58163,37.09262 Las Alcubillas
@@ -3533,7 +3526,7 @@ station broad -3.81659,39.44846 Las Guadalerzas
 station broad -3.82942,39.49323 Las Guadalerzas
 station broad -3.69454,39.99166 Las Infantas
 station broad -8.38712,43.34261 Las Jubias
-station broad -6.69127,37.35546 Las MalLas
+station broad -6.69127,37.35546 Las Mallas
 station broad -2.55160,37.07902 Las Manchegas
 station broad -4.69621,37.04395 Las Maravillas
 station broad -3.90095,40.56002 Las Matas
@@ -3559,13 +3552,13 @@ station broad -7.48156,42.95787 Laxosa
 station broad -6.08498,36.93202 Lebrija
 station broad -1.26899,40.95770 Lechago
 station broad -5.71284,40.47173 Ledrada
-station broad -3.77091,40.32878 Leganes
+station broad -3.77091,40.32878 Leganés
 station broad -2.33046,43.05111 Legazpi
 station broad -2.14070,43.08576 Legorreta
 station broad -2.98476,43.02060 Lekamana
 station broad -3.48811,42.63152 Lences
 station broad -3.59024,42.57456 Lermilla
-station broad 2.29497,41.63019 Les Franqueses del Valles
+station broad 2.29497,41.63019 Les Franqueses del Vallès
 station broad -0.00131,40.02353 Les Palmes
 station broad 1.10344,41.40060 Lespluga de Francoli
 station broad -1.89913,43.31604 Lezo-Renteria
@@ -3574,28 +3567,29 @@ station broad -1.34706,37.88612 Librilla
 station broad -3.37208,39.66831 Lillo
 station broad -3.62278,38.09615 Linares- San José
 station broad -3.58890,38.06940 Linares-Baeza
+station broad -3.63181,38.10056 Linares-Estación de Madrid
 station broad -3.64222,38.09945 Linares-Zarzuela
 station broad 3.14892,42.36682 Llanca
 station broad -0.56809,39.48599 Llano
 station broad 0.63300,41.62084 Lleida
 station broad -6.00960,38.23760 Llerena
 station broad 2.29708,41.64798 Llerona
-station broad 2.40455,41.63804 Llinarsdelvalles
+station broad 2.40455,41.63804 Llinars del Vallès
 station broad -0.59204,39.62212 Lliria
 station broad -2.96122,43.14144 Llodio
 station broad -2.04779,42.35407 Lodosa
-station broad -2.44234,42.45786 Logrono
-station broad -1.96365,43.30456 Loiola2
+station broad -2.44234,42.45786 Logroño
+station broad -1.96365,43.30456 Loiola
 station broad -4.13611,37.17508 Loja
 station broad -4.06768,43.26579 Lombera
 station broad -2.89246,40.04149 Lomilla de la renal
 station broad -1.15864,41.40440 Longares
-station broad -5.53063,37.66130 LoradelRio
+station broad -5.53063,37.66130 Lora del Río
 station broad -4.07844,39.95975 Loranque
 station broad -1.68552,37.68084 Lorca-San Diego
-station broad -1.69604,37.67212 LorcaSutullena(principal)
+station broad -1.69604,37.67212 Lorca-Sutullena
 station broad -5.62735,42.66681 Lorenzama
-station broad -1.23849,38.08682 Lorqui
+station broad -1.23849,38.08682 Lorquí
 station broad -4.20770,40.77773 Los Angeles
 station broad -3.60765,42.23347 Los Ausines
 station broad -5.46062,36.17388 Los Barrios
@@ -3612,7 +3606,7 @@ station broad -5.96882,37.30878 Los Merinales
 station broad -6.92005,37.58563 Los Milanos
 station broad -4.06700,40.70660 Los Molinos
 station broad -4.02174,40.63860 Los Negrales
-station broad -5.29626,37.31513 Los OjueLos -Lentejuelas
+station broad -5.29626,37.31513 Los Ojuelos-Lentejuelas
 station broad -7.73582,42.45051 Los Peares
 station broad -4.92936,38.69928 Los Pedroches
 station broad -4.76768,37.94836 Los Pradillos
@@ -3621,7 +3615,7 @@ station broad -1.02899,37.99816 Los Ramos-Alquerias
 station broad -4.58108,36.72144 Los Remedios
 station broad -1.27640,38.05298 Los Rodeos
 station broad -5.72867,37.59187 Los Rosales
-station broad -6.36157,38.44957 Los SantosdeMaimona
+station broad -6.36157,38.44957 Los Santos de Maimona
 station broad -4.21008,38.00982 Los Siles
 station broad -0.23996,39.71960 Los Valles
 station broad -4.31624,37.55394 Los Zuheros
@@ -3643,9 +3637,8 @@ station broad -3.69042,40.40602 Madrid Atocha
 station broad -3.63722,38.01993 Madrigueras
 station broad -5.72295,38.91650 Magacela
 station broad -4.43186,41.97660 Magaz
-station broad -5.74290,37.36690 Mairena Alcor
-station broad -3.84602,40.47440 Majadahonda
-station broad -3.85915,39.17074 Malagon
+station broad -5.74290,37.36690 Mairena del Alcor
+station broad -3.85915,39.17074 Malagón
 station broad -1.88192,41.55394 Malanquilla
 station broad 2.74165,41.64182 Malgrat de Mar
 station broad -3.84153,43.41753 Maliaño
@@ -3676,10 +3669,10 @@ station broad -0.73972,42.09452 Marracos
 station broad 0.81094,41.13081 Marsa Falsets
 station broad -2.35346,41.74443 Martialay
 station broad -1.38479,41.06731 Martin Rio
-station broad -6.29256,40.77858 Martin de Yeltes
 station broad 1.92731,41.47935 Martorell
 station broad -3.97820,37.72095 Martos
 station broad -1.95701,43.29708 Martutene
+station broad -6.29256,40.77858 Martín de Yeltes
 station broad -0.99743,41.54029 María de Huerva
 station broad 0.65104,40.76217 Mas de Avall
 station broad -0.63675,39.96477 Masadas
@@ -3695,21 +3688,21 @@ station broad -2.44633,39.25766 Matas Verdes
 station broad -2.84301,40.95393 Matillas
 station broad -5.60541,40.87330 Maza de Alba
 station broad -3.29825,40.53459 Meco
-station broad -5.97210,38.93417 Medellin
+station broad -5.97210,38.93417 Medellín
+station broad -3.49200,42.91309 Medina de Pomar
 station broad -6.41089,38.35261 Medina de las Torres
 station broad -4.90975,41.31751 Medina del Campo
-station broad -3.49200,42.91309 Medina del Palomar
 station broad -2.42109,41.16527 Medinaceli
 station broad -2.20459,42.41400 Mendavia
 station broad -3.78296,37.98924 Mengibar
 station broad -3.54589,39.75839 Mesa
-station broad -5.78220,43.25017 Mieres Renfe
+station broad -5.78220,43.25017 Mieres
 station broad -3.88395,38.96832 Miguelturra
 station broad -1.73245,42.24293 Milagro
 station broad -5.71786,37.65407 Minas de San Fernando
 station broad -1.60029,38.46407 Minateda
 station broad -2.34831,39.24028 Minaya
-station broad -4.65290,40.74799 Mingorria
+station broad -4.65290,40.74799 Mingorría
 station broad -6.22897,39.86612 Mirabel
 station broad -0.86481,41.63132 Miraflores
 station broad -4.77240,37.91278 Miralbueno
@@ -3730,7 +3723,6 @@ station broad -3.46746,42.89130 Moneo
 station broad 0.08691,41.89055 Monesma
 station broad -7.50134,42.53264 Monforte de Lemos
 station broad -0.69499,38.40641 Monforte del Cid
-station broad -6.09945,39.93948 Monfrague
 station broad -0.81671,38.44071 Monovar
 station broad -1.35568,40.79725 Monreal
 station broad -2.10194,41.29769 Monreal de Ariza
@@ -3742,11 +3734,11 @@ station broad -0.49173,38.88391 Montaverner
 station broad 1.16485,41.37741 Montblanc
 station broad 2.18828,41.48427 Montcada i Reixac
 station broad 2.16675,41.48136 Montcada i Reixac-Santa Maria
-station broad -5.23286,36.73336 MonteJaque
+station broad -5.50343,41.50804 Monte la Reina
 station broad -2.15518,41.35878 Monteagudo y Pozuel
 station broad -5.74638,43.52077 Monteana
-station broad -4.64533,39.96075 Montearagon
-station broad -5.50343,41.50804 MontelaReina
+station broad -4.64533,39.96075 Montearagón
+station broad -5.23286,36.73336 Montejaque
 station broad -4.65688,37.63810 Montemayor
 station broad -5.66238,41.02258 Monterubio-Armuña
 station broad -0.64118,38.94293 Montesa
@@ -3764,17 +3756,17 @@ station broad -0.77331,40.11797 Mora de Rubielos
 station broad 0.65357,41.10631 Mora la Nova
 station broad -3.79969,39.67403 Mora y Orgaz
 station broad -3.88776,37.78852 Moralduro
-station broad -1.47618,41.47646 Morata de Jalon
+station broad -1.47618,41.47646 Morata de Jalón
 station broad -1.58445,41.24915 Morata de Jiloca
 station broad -3.31127,37.42849 Moreda
 station broad 1.20940,41.18902 Morell
 station broad -5.72548,41.63263 Moreruela de los Infanzones
-station broad -1.56670,41.47846 Mores
 station broad -4.58808,37.41806 Moriles-Zapateros
 station broad -2.89591,42.86888 Morillas-Subijana
 station broad -5.58389,41.01192 Moriscos
-station broad -2.40757,41.40714 Moron de Almazan
-station broad -5.45284,37.13303 Moron de la Frontera
+station broad -1.56670,41.47846 Morés
+station broad -2.40757,41.40714 Morón de Almazán
+station broad -5.45284,37.13303 Morón de la Frontera
 station broad -1.07607,41.47868 Mozota
 station broad -1.08617,41.46917 Muel
 station broad -1.48710,38.03517 Mula
@@ -3785,13 +3777,13 @@ station broad -1.13049,37.99484 Murcia Zaraicha
 station broad -1.48549,41.15678 Murero-Manchones
 station broad -1.63572,42.39995 Murillo el Cuende
 station broad -3.11218,43.32137 Muskiz-San Julian
-station broad -4.90724,40.82058 Muñoz grande
+station broad -4.90724,40.82058 Muñogrande
 station broad -4.43150,36.71212 Málaga
 station broad -6.34308,38.92138 Mérida
 station broad -2.62937,37.13697 Nacimiento
 station broad -2.80471,42.81650 Nanclares de Oca
 station broad -5.05320,40.86632 Narros del Castillo
-station broad -4.48550,41.15828 Nava de la Asuncion
+station broad -4.48550,41.15828 Nava de la Asunción
 station broad -5.07711,41.33524 Nava del Rey
 station broad -0.51035,39.87535 Navajas
 station broad -1.66411,38.65185 Navajuelas
@@ -3800,7 +3792,7 @@ station broad -2.53438,41.69069 Navalcaballo
 station broad -3.00443,41.85784 Navaleno
 station broad -6.37774,42.58941 Navaleo
 station broad -4.53486,40.60617 Navalgrande
-station broad -5.78162,40.42366 Navalmoral de Bejar
+station broad -5.78162,40.42366 Navalmoral de Béjar
 station broad -5.54313,39.89542 Navalmoral de la Mata
 station broad -4.40860,40.59051 Navalperal de Pinares
 station broad -1.26134,40.93687 Navarrete del Rio
@@ -3821,11 +3813,10 @@ station broad -5.86993,43.52339 Nubledo
 station broad -3.84708,43.44477 Nuevo Montaña
 station broad -0.15189,39.85340 Nules
 station broad 1.29876,41.25207 Nulles-Brafim
-station broad -3.86404,40.08160 Numancia y Yuncos
 station broad -3.85844,37.24992 Obeilar
 station broad -4.78926,38.02581 Obejo
-station broad -3.48585,39.96475 Ocana
 station broad 2.32050,41.47925 Ocata
+station broad -3.48585,39.96475 Ocaña
 station broad -0.54006,39.89385 Ojos Negros
 station broad -3.44119,42.47295 Olalla de Bureba
 station broad -2.95492,43.26407 Olaveaga
@@ -3838,9 +3829,9 @@ station broad -1.82704,42.87745 Ollo-Atondo
 station broad -5.81901,43.29618 Olloniego
 station broad -4.67862,41.27790 Olmedo
 station broad -6.61582,40.90629 Olmedo y Cerralbo
-station broad -3.56688,39.99233 Ontigola
+station broad -0.60170,38.80974 Onteniente
 station broad -0.73492,41.94332 Ontiñar de Saz
-station broad -0.60170,38.80974 Ontynient
+station broad -3.56688,39.99233 Ontígola
 station broad -4.65928,40.99768 Orbita-Espinosa
 station broad -2.35507,42.86217 Ordoñana-Mezquia
 station broad -3.01523,42.99501 Orduña
@@ -3866,7 +3857,7 @@ station broad -5.85379,43.36736 Oviedo
 station broad -8.18596,43.21849 Oza de los Rios
 station broad -3.41263,42.73751 Oña
 station broad -8.20322,43.31761 Paderne
-station broad -8.65242,42.73900 Padron
+station broad -8.65242,42.73900 Padrón
 station broad -5.77266,43.02755 Pajares
 station broad -4.75069,41.11739 Palacios de Goda
 station broad -5.49708,42.46075 Palanquinos
@@ -3899,10 +3890,9 @@ station broad -1.20148,41.80511 Pedrola
 station broad -4.66952,40.70249 Pedrosillo
 station broad -6.95073,37.34742 Peguerillas
 station broad -5.74949,41.31779 Peleas de Arriba
+station broad 3.02841,42.29494 Peralada
 station broad -2.52700,39.26392 Peralta
 station broad -8.20114,43.37800 Perbes
-station broad -5.74522,41.42373 Perdigón Morales del Vino
-station broad 3.02841,42.29494 Perelada
 station broad -8.17576,43.47215 Perlio
 station broad -7.75970,42.42928 Peroja-Nogueira
 station broad -4.07391,43.08209 Pesquera
@@ -3919,9 +3909,7 @@ station broad -4.46665,41.94353 Picón de los Serranos
 station broad -5.72557,41.67593 Piedrahita de Castro
 station broad -0.70039,42.18338 Piedramorrera
 station broad -3.24123,39.43607 Piedrola
-station broad -4.43392,42.21236 Pina de Campos
 station broad -0.55645,41.47956 Pina de Ebro
-station broad -3.88200,40.52230 Pinar
 station broad -2.94003,41.84056 Pinar Grande
 station broad -4.75381,41.58770 Pinar-Valladolid
 station broad 2.69367,41.62247 Pineda de Mar
@@ -3933,16 +3921,18 @@ station broad -5.47479,41.06378 Pitiegua
 station broad -1.63034,42.42275 Pitillas
 station broad -4.71209,36.76381 Pizarra
 station broad -5.65917,40.61972 Pizarral
+station broad -4.43392,42.21236 Piña de Campos
 station broad -3.42624,37.40061 Piñar
 station broad -8.19159,43.14549 Piñol
 station broad 0.65713,41.61645 Pla de Vilanovela
 station broad 1.19603,41.30627 Plana-Picamoitxons
 station broad 2.09984,42.31433 Planoles
 station broad -6.09780,40.02419 Plasencia
-station broad -1.23415,41.68957 Plasencia de Jalon
+station broad -1.23415,41.68957 Plasencia de Jalón
 station broad -0.55965,42.20493 Plasencia del Monte
+station broad -6.09945,39.93948 Plasencia-Empalme
 station broad 3.15084,42.39117 Playa de Garbet
-station broad 2.16817,41.38736 Plaza de Cataluña (RENFE)
+station broad 2.16817,41.38736 Plaza de Cataluña
 station broad -1.20625,41.71379 Pleitas
 station broad -2.90633,42.80641 Pobes
 station broad 1.41449,41.18110 Pobla Montornes
@@ -3959,7 +3949,7 @@ station broad -8.63594,42.42163 Pontevedra
 station broad -8.65789,42.58746 Porlas
 station broad -6.10709,42.59873 Porqueros
 station broad -8.62041,42.16604 Porriño
-station broad 3.15775,42.42496 Port-Bou
+station broad 3.15775,42.42496 Port Bou
 station broad -8.65396,42.51689 Portela
 station broad -2.11710,41.63312 Portillo de Soria
 station broad -3.02358,43.32624 Portugalete
@@ -3977,15 +3967,15 @@ station broad -1.72415,38.80443 Pozo-Canada
 station broad -3.79995,40.44739 Pozuelo
 station broad -3.79663,38.95260 Pozuelo y Torralba de Calatrava
 station broad 0.85903,41.13315 Pradell
-station broad -3.34569,42.50043 Pradeños de Bureba
 station broad 2.09009,41.33077 Prat de Llobregat
 station broad 2.35570,41.48793 Premiá de Mar
 station broad -5.43452,37.69052 Priorato
 station broad -3.28233,37.89211 Propios-Cazorla
 station broad -6.38741,38.99421 Proserpina
+station broad -3.34569,42.50043 Prádanos de Bureba
 station broad -3.11421,39.59617 Puebla Amoradiel
 station broad -0.43784,41.22373 Puebla de Hijar
-station broad -6.39611,38.39748 Puebla de Sancho Perez
+station broad -6.39611,38.39748 Puebla de Sancho Pérez
 station broad -0.94464,40.21370 Puebla de Valverde
 station broad -1.45382,38.04081 Puebla de la Mula
 station broad -7.39990,42.53334 Puebla del Brollón
@@ -4003,14 +3993,14 @@ station broad -1.59310,38.27639 Puerto Errade
 station broad -1.73170,37.58109 Puerto Lumbreras
 station broad -6.18513,36.53129 Puerto Real
 station broad -1.26040,41.23959 Puerto de Alto
-station broad -5.84549,40.34150 Puerto de Bejar
+station broad -5.84549,40.34150 Puerto de Béjar
 station broad -6.21777,36.60580 Puerto de Santa Maria
 station broad -1.72590,37.36644 Puerto de los Peines
 station broad -0.98480,40.27307 Puerto del Escandon
 station broad -4.11117,38.69242 Puertollano
 station broad -1.64606,42.56633 Pueyo
 station broad -0.31135,39.58812 Puig de Santa Maria
-station broad 1.92260,42.43069 Puigcerda
+station broad 1.92260,42.43069 Puigcerdá
 station broad -0.27793,41.12174 Puigmoreno
 station broad 0.73290,41.55380 Puigvert-Artesa
 station broad -4.08269,43.12277 Pujayo
@@ -4026,21 +4016,20 @@ station broad -6.82845,42.42225 Quereno
 station broad -3.26622,39.50426 Quero
 station broad -3.24059,37.83943 Quesada
 station broad -2.60959,41.63965 Quintana Redonda
-station broad -3.42024,42.47995 Quintana Vides
 station broad -5.63809,42.54995 Quintana de Raneros
 station broad -5.60322,38.77097 Quintana de la Serena
 station broad -4.19821,42.08014 Quintana del Puente
-station broad -3.04491,39.59692 Quintanar Orden
+station broad -3.54043,42.40077 Quintanapalla
+station broad -3.04491,39.59692 Quintanar de la Orden
 station broad -2.97748,41.50127 Quintanas de Gormaz
+station broad -3.42024,42.47995 Quintanavides
+station broad -4.35604,41.62498 Quintanilla de Abajo
 station broad -4.22313,41.61733 Quintanilla de Arriba
-station broad -4.35604,41.62498 Quintanilla de Onesimo
 station broad -3.81166,42.32738 Quintanilla de las Carretas
 station broad -4.20240,42.81952 Quintanilla de las Torres
 station broad -3.29229,42.59311 Quintanillabon-Grisalen
-station broad -3.54043,42.40077 Quintapanalla
 station broad -0.49061,41.41967 Quinto
-station broad -7.62603,43.12205 Rabade
-station broad -3.19664,41.88818 RabaneradelPinar
+station broad -3.19664,41.88818 Rabanera del Pinar
 station broad -2.45751,41.26219 Radona
 station broad 1.69857,41.73260 Rajadell
 station broad 0.47425,41.68753 Raymat
@@ -4055,7 +4044,7 @@ station broad -3.37241,42.49367 Reinoso
 station broad -3.94963,43.35309 Renedo
 station broad -1.10438,39.49126 Requena
 station broad -4.23649,38.66487 Retamar
-station broad 1.11122,41.14981 Reus 2
+station broad 1.11122,41.14981 Reus
 station broad 1.09942,41.16032 Reus-Paso Mata
 station broad -3.53692,42.20382 Revilla del Campo
 station broad -3.65051,42.22896 Revillarruz
@@ -4070,23 +4059,23 @@ station broad -1.21002,38.03623 Ribera de M.
 station broad 2.16541,42.29880 Ribes de Freser
 station broad -1.40405,41.50148 Ricla-La Almunia
 station broad -5.98767,42.38595 Riego de la Vega
-station broad 2.56793,41.72598 Rielsi Viabrea-Breda
+station broad 2.56793,41.72598 Riells i Viabrea-Breda
 station broad -4.19399,39.96347 Rielves
 station broad -0.73155,42.34494 Riglos
 station broad -0.72731,42.31635 Riglos-Concilio
-station broad -1.84819,42.23068 Rincon Soto
+station broad -1.84819,42.23068 Rincón de Soto
 station broad -6.22653,36.45816 Rio Arillo
 station broad -6.45751,39.70451 Rio Tajo
 station broad -2.95092,39.33476 Rio Zancara
 station broad -4.20113,37.15273 Riofrio
 station broad 2.19580,42.19609 Ripoll
 station broad -0.97308,37.89606 Riquelme-Sucina
-station broad 0.97359,41.13923 Riudecarriles-Bofarell
+station broad 0.97359,41.13923 Riudecanyes-Botarell
 station broad 2.81131,41.89672 Riudellots
 station broad -3.91564,41.68182 Roa
 station broad -4.24603,40.52018 Robledo de Chavela
 station broad -5.97917,40.88162 Robliza-Quejigal
-station broad 1.44025,41.18404 Roda de Bará
+station broad 1.44025,41.18404 Roda de Barà
 station broad -0.74645,38.06319 Rojales-Benijofar
 station broad -5.16169,36.74855 Ronda
 station broad -8.65843,42.28370 Ronde
@@ -4095,10 +4084,11 @@ station broad -3.57319,42.38941 Rubena
 station broad -7.48466,42.64927 Rubia
 station broad -8.72764,42.57614 Rubians
 station broad -0.74084,40.11070 Rubielos de Mora
+station broad -7.62603,43.12205 Rábade
 station broad 2.11508,41.54790 Sabadell
 station broad -0.37278,42.52019 Sabiñánigo
 station broad -0.27202,39.67543 Sagunto
-station broad -5.02237,42.36946 Sahagun
+station broad -5.02237,42.36946 Sahagún
 station broad -5.64865,40.97181 Salamanca
 station broad -3.46752,42.68984 Salas de Bureba
 station broad -3.28800,42.01032 Salas de los Infantes
@@ -4106,7 +4096,7 @@ station broad -2.99931,43.07407 Salbio
 station broad -3.66856,38.11738 Salidas
 station broad -1.32551,41.56800 Salillas de Jalón
 station broad -4.29742,37.12306 Salinas
-station broad 1.37657,41.22396 Salomo
+station broad 1.37657,41.22396 Salomó
 station broad 1.12906,41.07741 Salou
 station broad -6.09905,37.41136 Salteras
 station broad -5.76922,42.14468 Saludes
@@ -4116,16 +4106,16 @@ station broad -5.67936,43.29209 Sama
 station broad -5.86931,43.50735 Sama de Abajo
 station broad -0.37136,41.18183 Samper
 station broad -0.39196,41.19814 Samper de Calanda
-station broad -0.72270,40.04138 San Agustin
+station broad -0.72270,40.04138 San Agustín
 station broad -1.15095,39.52328 San Antonio
 station broad -3.13347,40.85979 San Antonio del Cerezo
 station broad -2.74574,42.52029 San Asensio
 station broad -5.97990,37.37899 San Bernardo
+station broad -5.73574,41.70647 San Cebrián de Castro
 station broad -5.91822,43.35666 San Claudio
 station broad -7.28908,42.46502 San Clodio
-station broad -3.69655,40.33237 San Cristobal Industrial
-station broad -4.35717,42.54218 San Cristobal de Boedo
 station broad -3.68369,40.34052 San Cristobal de los Ángeles
+station broad -4.35717,42.54218 San Cristóbal de Boedo
 station broad -5.66669,43.28808 San Esteban de Ciaño
 station broad -3.19093,41.56954 San Esteban de Gormaz
 station broad -7.66314,42.42725 San Esteban do Sil
@@ -4134,24 +4124,24 @@ station broad -3.53402,40.44268 San Fernando de Henares
 station broad -4.14966,37.17501 San Francisco de Loja
 station broad -0.83794,38.16722 San Isidro
 station broad 2.28419,42.23713 San Juan Abadesas
-station broad -0.84310,41.72192 San Juan Mozarrifar
+station broad -0.84310,41.72192 San Juan de Mozarrifar
 station broad -5.93155,43.58844 San Juan de Nieva
 station broad -6.84641,37.30956 San Juan del Puerto y Moguer
-station broad -3.06733,41.83153 San Leónardo
+station broad -3.06733,41.83153 San Leonardo
 station broad -6.35612,36.78252 San Lucar
 station broad -6.34398,36.77635 San Lucar (pueblo)
 station broad -3.79880,42.33602 San Mames de Burgos
 station broad -5.40500,39.90918 San Marcos
 station broad 2.54052,41.71903 San Marti de Centelles-Gualba
 station broad -2.22885,42.42223 San Martin de Berbenara
-station broad -3.98039,41.63684 San Martin de Rubiales
 station broad -5.81995,42.47656 San Martin del Camino
-station broad -0.77992,41.84589 San Mateo de Gallego
+station broad -3.98039,41.63684 San Martín de Rubiales
+station broad -0.77992,41.84589 San Mateo de Gállego
 station broad -2.88219,43.22336 San Miguel de Basauri
 station broad -7.19096,42.39356 San Miguel de Monte Furado
 station broad -6.52395,42.58640 San Miguel de las Dueñas
 station broad -5.49298,40.98386 San Morales
-station broad -5.64921,37.98929 San Nicolas del Puerto
+station broad -5.64921,37.98929 San Nicolás del Puerto
 station broad -5.41886,36.46792 San Pablo de Buceite
 station broad -7.71290,42.45310 San Pedro de Sil
 station broad -4.87006,40.80395 San Pedro del Arroyo
@@ -4159,13 +4149,13 @@ station broad 2.18178,41.49653 San Pere Reixac
 station broad -4.18109,40.71497 San Rafael
 station broad -5.29809,41.46988 San Román
 station broad -5.43552,36.22956 San Roque
-station broad -1.97667,43.31769 San Sebastian
-station broad -7.11695,39.38084 San Vicente de Alcantara
-station broad -4.60159,40.88562 Sanchidrian
+station broad -1.97667,43.31769 San Sebastián
+station broad -7.11695,39.38084 San Vicente de Alcántara
+station broad -4.60159,40.88562 Sanchidrián
 station broad -5.73941,40.43929 Sanchotello
 station broad -6.40036,40.71938 Sancti Spiritus
 station broad -0.43662,41.93823 Sangarren
-station broad -6.19398,37.38151 Sanlucar la Mayor
+station broad -6.19398,37.38151 Sanlúcar la Mayor
 station broad 2.23062,41.42446 Sant Adriá de Besós
 station broad 2.18301,41.43090 Sant Andreu Arenal
 station broad 2.19343,41.43628 Sant Andreu Comtal
@@ -4182,24 +4172,28 @@ station broad 2.62474,41.60177 Sant Pol de Mar
 station broad 2.21764,42.10487 Sant Quirze de Besora
 station broad 1.79480,41.42057 Sant Sadurni d'Anoia
 station broad -0.53447,38.39804 Sant Vicent del Raspeig
-station broad 1.86259,41.66894 Sant Vincent de Castellet
+station broad 1.86259,41.66894 Sant Vicenç de Castellet
 station broad 0.50592,40.71506 Santa Bárbara
 station broad 0.52354,40.78805 Santa Candida
 station broad -4.21457,42.06973 Santa Cecilia
 station broad -3.45209,38.64332 Santa Cruz de Mudela
 station broad -3.18072,39.97294 Santa Cruz de la Zarza
+station broad -4.04384,43.16648 Santa Cruz-Iguña
 station broad -3.50103,38.33121 Santa Elena
 station broad 2.12858,41.36880 Santa Eulalia
 station broad -1.31272,40.57273 Santa Eulalia
-station broad -2.52681,36.97257 Santa Fe de Mondujar
+station broad -2.52681,36.97257 Santa Fe de Mondújar
 station broad -0.95936,41.57962 Santa Fé de Huerva
 station broad -5.63902,42.87437 Santa Lucia
 station broad 0.29382,40.35857 Santa Magdalena de Pulpis
-station broad -2.17794,41.26399 Santa Maria de Huerta
 station broad -4.27545,42.72344 Santa Maria de Mave
 station broad -2.25761,39.22501 Santa Marta
+station broad -2.17794,41.26399 Santa María de Huerta
+station broad -4.26635,40.56897 Santa María de la Alameda-Peguerinos
+station broad -5.94359,42.34362 Santa María de la Isla
+station broad -3.44486,42.44267 Santa María del Invierno
 station broad -3.44646,42.46598 Santa Olalla
-station broad -3.81152,43.45925 Santander-Renfe
+station broad -3.81152,43.45925 Santander
 station broad -5.38647,42.45996 Santas Martas
 station broad -3.74320,42.99914 Santelices
 station broad -8.54347,42.87074 Santiago de Compostela
@@ -4210,13 +4204,12 @@ station broad -5.78458,43.21976 Santullano
 station broad -3.03808,43.33384 Santurce-Puerto
 station broad -4.43033,41.60567 Sardón de Duero
 station broad -0.17253,41.81685 Sariñena
-station broad -7.41889,42.78387 Sarriá
+station broad -7.41889,42.78387 Sarria
 station broad -0.82337,40.14630 Sarrión
 station broad -2.07127,42.37981 Sartaguda
 station broad -1.57105,41.44413 Saviñán
 station broad -0.81297,38.54379 Sax
 station broad -4.03101,40.61785 Sañago
-station broad 1.26099,41.19389 Securita-Perafort
 station broad -0.49115,39.85409 Segorbe-Arrabal
 station broad -0.48243,39.84709 Segorbe-Ciudad
 station broad -4.11332,40.93421 Segovia
@@ -4233,18 +4226,19 @@ station broad -3.62851,40.09592 Seseña
 station broad -2.99395,43.30840 Sestao
 station broad -5.12094,36.86241 Setenil
 station broad -5.97410,37.39283 Sevilla
+station broad -5.98407,37.38299 Sevilla-Estación de Cádiz
 station broad -6.00246,37.39125 Sevilla-Plaza de Armas (MZA)
 station broad -3.72131,37.22804 Sierra Elvira
 station broad -5.57771,40.74290 Siete Iglesias de Tormes
 station broad -2.64631,41.07147 Sigüenza
 station broad -0.41473,39.36196 Silla
-station broad -0.41473,39.36196 Silla-E
+station broad -0.41473,39.36196 Silla
 station broad 2.74406,41.80716 Sils
 station broad 1.80977,41.23914 Sitges
 station broad -6.91206,42.41460 Sobradelo
 station broad -1.04185,41.73390 Sobradiel
 station broad -6.80814,42.51697 Sobrado-Requeja
-station broad -2.78230,39.28268 Socuellamos
+station broad -2.78230,39.28268 Socuéllamos
 station broad 0.53486,40.77623 Soldevila
 station broad -0.37761,39.27848 Sollana
 station broad -0.43088,39.81242 Soneja
@@ -4257,12 +4251,8 @@ station broad -0.41887,39.79802 Sot de Ferrer
 station broad -4.44695,41.95738 Soto de Cerrato
 station broad -5.85561,43.30632 Soto del Rey
 station broad -3.68342,42.43348 Sotopalacios
-station broad -4.04384,43.16648 St. CruzIguña
 station broad 2.19732,41.45007 Sta. Coloma
 station broad -5.81626,43.31644 Sta. Eulalia
-station broad -3.44486,42.44267 Sta. Maria del Invierno
-station broad -4.26635,40.56897 Sta.Maria de la Alameda-Peguerinos
-station broad -5.94359,42.34362 Sta.Maria de la Isla
 station broad -0.30774,39.20559 Sueca
 station broad -4.12501,40.70566 Tablada
 station broad -5.79988,43.47400 Tabladiello
@@ -4274,17 +4264,16 @@ station broad -4.04248,43.32744 Tanos
 station broad -2.99294,43.11054 Tapia
 station broad 2.25600,41.87567 Taradell-Montrodon
 station broad -5.43184,36.21359 Taraguilla
-station broad -3.01070,40.00700 Tarancon
+station broad -3.01070,40.00700 Tarancón
 station broad -2.63922,41.59357 Tardelcuende
 station broad -0.54013,41.97567 Tardienta
 station broad 1.22139,41.11016 Tarragona-Clasificacion
-station broad 1.13886,41.64978 Tarrega
+station broad 2.01433,41.56990 Tarrasa
 station broad -4.92415,36.99411 Teba
 station broad -8.03666,43.14153 Teixeiro
 station broad -5.69039,40.95360 Tejares-Chamberi
 station broad -3.49685,39.72262 Tembleque
 station broad -5.54191,40.83354 Terradillos-Alba de Tormes
-station broad 2.01433,41.56990 Terrasa
 station broad -1.70877,41.32273 Terrer
 station broad 0.01530,41.85126 Terreu
 station broad -1.11011,40.34167 Teruel
@@ -4305,13 +4294,13 @@ station broad -5.79276,39.89475 Toril
 station broad -5.55977,42.51612 Torneros
 station broad -5.38214,41.51179 Toro
 station broad -4.29879,42.01604 Torquemada
-station broad -0.50447,41.93991 Torralba de Aragon
+station broad -0.50447,41.93991 Torralba de Aragón
 station broad -1.69156,41.40828 Torralba de Ribota
 station broad -2.50103,41.13666 Torralba del Moral
 station broad 2.28986,42.25068 Torrallas
 station broad -0.96695,37.74709 Torre Pacheco
 station broad -6.32889,42.59559 Torre del Bierzo
-station broad -3.90274,37.77448 Torre del campo
+station broad -3.90274,37.77448 Torre del Campo
 station broad -1.05332,37.98363 Torreaguera
 station broad 0.19931,40.21233 Torreblanca
 station broad -3.61936,37.99734 Torreblascopedro
@@ -4337,9 +4326,9 @@ station broad 2.01549,42.32084 Toses
 station broad -1.49535,37.76353 Totana
 station broad 2.97997,42.20567 Toña
 station broad -3.02831,43.30145 Trapagaran
-station broad -3.40068,42.80091 Traspaderne
 station broad -4.68201,41.69253 Tres Hermanos
 station broad -2.77519,42.83803 Tres Puentes
+station broad -3.40068,42.80091 Trespaderne
 station broad -5.82651,43.13986 Trinchera Cobertoria
 station broad -5.07112,38.20028 Trinidad
 station broad -5.98219,43.33851 Trubia
@@ -4347,6 +4336,7 @@ station broad -1.59750,42.05933 Tudela
 station broad -4.57706,41.57740 Tudela de Duero
 station broad -0.68105,42.21875 Turuñana
 station broad -8.64236,42.05650 Tuy
+station broad 1.13886,41.64978 Tàrrega
 station broad -3.44471,42.72358 Términon-Castellanos
 station broad -1.97458,42.92046 Uharte Arakil
 station broad -5.79246,43.20588 Ujo
@@ -4356,8 +4346,8 @@ station broad -8.61829,42.35058 Ullo
 station broad -3.81800,39.43272 Urda
 station broad -2.13672,42.89718 Urdián
 station broad -2.90313,43.17912 Urgao-Miraballes
-station broad -1.98848,43.24779 Urieta
 station broad -3.03994,43.30762 Urioste-San Salvador
+station broad -1.98848,43.24779 Urnieta
 station broad -1.25044,41.67199 Urrea de Jalón
 station broad 1.89877,42.37509 Urx-Alp
 station broad -6.18668,38.33430 Usagre-Bienvenida
@@ -4366,17 +4356,16 @@ station broad -0.98403,41.70241 Utebo-Monzalbarba
 station broad -1.20174,39.57121 Utiel
 station broad -5.78983,37.18354 Utrera
 station broad 1.89402,41.60199 Vacarisses
-station broad 1.91705,41.58688 Vacrisses-Torreblanca
+station broad 1.91705,41.58688 Vacarisses-Torreblanca
 station broad -4.03640,37.66761 Vado-Jaen
 station broad -3.57906,41.64315 Vadocondes
 station broad -3.55759,38.13567 Vadollano
 station broad -4.29367,41.62766 Valbuena de Duero
 station broad -6.14105,42.62240 Valbuena de las Encomiendas
+station broad -5.72852,41.54935 Valcabado
 station broad -5.80261,42.19986 Valcavado del Paramo
-station broad -5.72852,41.54935 Valcavados
 station broad -4.83225,37.83678 Valchillón
 station broad -3.82774,43.45400 Valdecilla
-station broad -6.21594,36.58476 Valdelagran
 station broad -6.87378,37.78662 Valdelamusa
 station broad -4.55487,40.61935 Valdelavia
 station broad -3.66481,40.19608 Valdemoro
@@ -4388,9 +4377,9 @@ station broad -6.06827,38.91395 Valdetorres
 station broad -6.38039,39.37710 Valduerna
 station broad -5.67102,41.07390 Valdunciel
 station broad -0.37715,39.46642 Valencia
-station broad -7.23072,39.42691 Valencia de Alcantara
+station broad -7.23072,39.42691 Valencia de Alcántara
 station broad -6.45389,38.25728 Valencia del Ventoso
-station broad -0.33492,39.46901 Valencia-Cabañal (antiga)
+station broad -0.33492,39.46901 Valencia-Cabañal
 station broad -0.69016,38.90891 Vallada
 station broad -4.72570,41.64275 Valladolid
 station broad -4.73143,41.63340 Valladolid-La Esperanza
@@ -4425,8 +4414,8 @@ station broad -8.71013,42.23697 Vigo
 station broad -8.70971,42.24173 Vigo-Puerto
 station broad 1.31775,41.23970 Vilabella
 station broad 1.95728,41.56386 Viladecavalls
-station broad 1.70338,41.34476 Vilafranca del Penedés
-station broad 3.08647,42.32522 Vilajuiga
+station broad 1.70338,41.34476 Vilafranca del Penedès
+station broad 3.08647,42.32522 Vilajuïga
 station broad 2.97788,42.21622 Vilamalla
 station broad -0.60685,39.56500 Vilamarxant
 station broad 0.72635,41.68672 Vilanova de la Barca
@@ -4436,13 +4425,12 @@ station broad 2.39043,41.50097 Vilassar de Mar
 station broad 1.17640,41.33729 Vilavert
 station broad -3.51769,38.21574 Vilches
 station broad -3.21576,39.61265 Villa Don Fadrique
-station broad -4.28249,37.98191 Villa del Rio
+station broad -4.28249,37.98191 Villa del Río
 station broad -5.82607,43.46144 Villabona
 station broad -2.05517,43.18916 Villabona-Elbarrena
-station broad -5.72365,42.05191 Villabrazaro
+station broad -5.72365,42.05191 Villabrázaro
 station broad -4.97024,42.24423 Villada
 station broad -5.74534,42.52187 Villadangos
-station broad -3.96729,42.24354 Villadelmiro
 station broad -6.75400,42.53678 Villadepalos
 station broad -1.27931,41.16611 Villadoz
 station broad -3.40362,42.10242 Villaespasa
@@ -4450,18 +4438,19 @@ station broad -1.51265,41.19174 Villafeliche
 station broad -1.74539,42.28080 Villafranca
 station broad -4.53623,37.94972 Villafranca de Córdoba
 station broad -2.17894,43.05275 Villafranca de Orio
-station broad -6.35177,38.56463 Villafranca de los Barcos
+station broad -6.35177,38.56463 Villafranca de los Barros
 station broad -6.81308,42.60409 Villafranca del Bierzo
 station broad -1.35776,40.68411 Villafranca del Campo
 station broad -3.61532,42.36395 Villafria
 station broad -8.76190,42.60242 Villagarcia de Arousa
-station broad -6.09390,38.28594 Villagarcia de la Torre
+station broad -6.09390,38.28594 Villagarcía de la Torre
 station broad -1.23983,41.10855 Villahermosa del Campo
 station broad -1.39144,41.07581 Villajiloca
 station broad -4.00757,40.62631 Villalba
 station broad -6.48941,37.39899 Villalba de Alacena
 station broad -2.84633,42.61966 Villalba-Buradon
 station broad -3.78053,42.34832 Villalbilla de Burgos-Alamilla
+station broad -3.96729,42.24354 Villaldemiro
 station broad -5.81449,43.18378 Villallana
 station broad -3.90285,40.01083 Villaluenga-Asland
 station broad -3.90208,40.03231 Villaluenga-Yuncler
@@ -4471,18 +4460,18 @@ station broad -5.29673,42.46643 Villamarco
 station broad -7.06004,42.41188 Villamartin de Valdeorras
 station broad -3.78443,39.93760 Villamejor
 station broad -4.12830,39.96474 Villamiel de Toledo
-station broad -4.50687,41.97102 Villamuriel Cerrato-Azucarera
-station broad -0.52325,42.68863 Villanua
+station broad -4.50687,41.97102 Villamuriel de Cerrato-Azucarera
 station broad -5.69271,41.18180 Villanueva Cañado
 station broad -1.89435,42.91482 Villanueva Hiriberri
 station broad -0.82191,41.76606 Villanueva de Gállego
+station broad -4.01470,37.21746 Villanueva de Mesía
 station broad -3.92366,38.00424 Villanueva de la Reina
-station broad -6.14718,37.40702 Villanueva de la Riscal-Olivares
 station broad -5.79335,38.96736 Villanueva de la Serena
+station broad -6.14718,37.40702 Villanueva del Ariscal-Olivares
 station broad -5.12211,38.22948 Villanueva del Rey
 station broad -5.72290,37.66791 Villanueva del Rio
-station broad -4.01470,37.21746 Villanueva-Mesia
-station broad -6.05640,42.50015 Villaobispo Otero
+station broad -0.52325,42.68863 Villanúa
+station broad -6.05640,42.50015 Villaobispo de Otero
 station broad -3.99933,42.21581 Villaquiran de los Infantes
 station broad -1.48982,38.90633 Villar de Chinchilla
 station broad -5.29545,40.95204 Villar de Gallimazo
@@ -4499,8 +4488,8 @@ station broad -6.59844,37.38685 Villarrasa-Las Angustias
 station broad -1.28699,41.19643 Villarreal de Huerva
 station broad -2.61243,39.26193 Villarrobledo
 station broad -1.78466,41.45916 Villarroya de la Sierra
+station broad -4.91374,37.84826 Villarrubia de Córdoba
 station broad -3.36770,39.96624 Villarrubia de Santiago
-station broad -4.91374,37.84826 Villarubia Córdoba
 station broad 0.08847,40.05696 Villas de Benicassim
 station broad -3.87408,39.96635 Villaseca de la Sagra
 station broad -3.85025,39.94544 Villaseca y Mocejón
@@ -4508,7 +4497,7 @@ station broad -3.72833,39.87956 Villasequilla
 station broad -5.65512,42.91555 Villasimpliz
 station broad -4.62678,42.08621 Villaumbrales
 station broad -5.83864,42.46460 Villavante
-station broad -3.71149,40.34155 Villaver de Alto
+station broad -3.71149,40.34155 Villaverde Alto
 station broad -3.68259,40.34835 Villaverde Bajo
 station broad -4.05035,42.17866 Villaverde Mogina-Fabrica
 station broad -5.02133,41.31731 Villaverde de Medina
@@ -4520,26 +4509,26 @@ station broad -4.06672,43.22162 Villayuso
 station broad -4.01769,42.19918 Villazopeque
 station broad -0.86759,38.63115 Villena
 station broad -4.10661,42.14668 Villodrigo
-station broad 1.04620,41.40283 Vimbodi
+station broad 1.04620,41.40283 Vimbodí
 station broad 0.97078,41.42572 Vinaixa
 station broad 0.45613,40.47207 Vinaroz
 station broad -0.32994,39.49325 Vinival
 station broad -3.97026,43.36049 Vioño
 station broad 1.37080,41.16784 Virgili
-station broad -5.71493,37.38253 Viso de Alcor
+station broad -5.71493,37.38253 Viso del Alcor
 station broad -2.67253,42.84140 Vitoria
 station broad -0.52459,38.99226 Xativa
 station broad -0.43530,39.46246 Xirivella
 station broad -4.27093,41.07462 Yanguas de Eresma
 station broad -3.78880,40.12646 Yeles
-station broad -3.16309,40.74743 Yunquera de Enares
+station broad -3.16309,40.74743 Yunquera de Henares
 station broad -3.82197,39.55521 Yébenes
 station broad -6.40476,38.41412 Zafra
 station broad -6.40359,38.43023 Zafra-Feria
 station broad -5.73954,41.51603 Zamora
 station broad -0.86588,41.67403 Zaragoza-Arrabal-Cargadero
+station broad -0.89587,41.65274 Zaragoza-Campo Sepulcro
 station broad -0.89409,41.64870 Zaragoza-E de Cariñena
-station broad -0.89587,41.65274 Zaragoza-El Portillo
 station broad -6.23011,38.83600 Zarza
 station broad -4.74290,41.29961 Zarza-Calabaza
 station broad -4.15786,40.53887 Zarzalejo
@@ -4556,8 +4545,11 @@ station broad -2.31983,43.08710 Zumarraga
 station broad -2.04332,37.35480 Zurgena
 station broad -3.99084,43.34762 Zurita
 station broad -3.47352,41.62636 Zuzones
+station broad 1.33877,41.17558 el Catllar
+station broad -1.57228,37.40997 Águilas
 station broad -4.68295,40.65725 Ávila
 station broad -5.08830,37.54562 Écija
+station broad -1.30094,41.60984 Épila
 # Alcoy-Gandia
 track narrow single -0.44136,38.77902 -0.44032,38.77783 -0.44030,38.77783
 track narrow single -0.21287,38.88710 -0.21213,38.88829 -0.20994,38.89137 -0.20669,38.89724 -0.20551,38.90251 -0.20650,38.90766 -0.20442,38.90992 -0.20216,38.91128 -0.19850,38.91443
@@ -4711,7 +4703,7 @@ track narrow single -5.18549,43.36824 -5.18549,43.36824 -5.18485,43.36846 -5.183
 track narrow single -5.36901,43.35182 -5.37126,43.35228 -5.37638,43.35139 -5.37762,43.35146 -5.38041,43.35383 -5.38308,43.35525 -5.38352,43.35665 -5.38286,43.35902 -5.38328,43.35951 -5.38463,43.36009
 track narrow single -5.80870,43.38618 -5.81070,43.38850 -5.81463,43.38962 -5.82047,43.39225 -5.82298,43.39224 -5.82530,43.39153 -5.82699,43.38976 -5.82898,43.38537 -5.83147,43.38151 -5.83385,43.38027 -5.83794,43.37931 -5.84135,43.37768 -5.85041,43.37020 -5.85928,43.36389 -5.86110,43.36387 -5.86455,43.36519
 track narrow single -5.74907,43.38097 -5.75399,43.38047 -5.75469,43.37991 -5.75783,43.37493 -5.75956,43.37400 -5.76237,43.37332 -5.77036,43.37392 -5.77640,43.37680 -5.77836,43.37736 -5.78014,43.37707 -5.78253,43.37570 -5.78419,43.37562 -5.79189,43.37937
-track narrow single -5.79189,43.37937 -5.79189,43.37937 -5.79420,43.38044 -5.79746,43.37960 -5.80511,43.38007 -5.80756,43.38165 -5.80836,43.38491 -5.80870,43.38618
+track narrow single -5.79189,43.37937 -5.79189,43.37937 -5.79420,43.38044 -5.79746,43.37960 -5.80511,43.38007 -5.80756,43.38165 -5.80870,43.38618
 track narrow single -5.56287,43.37905 -5.56705,43.37934 -5.57017,43.37876 -5.57210,43.37942 -5.57403,43.37906 -5.57648,43.37944 -5.58033,43.37943 -5.58146,43.37974 -5.58247,43.38056
 track narrow single -5.58247,43.38056 -5.58460,43.38153 -5.58633,43.38181 -5.60056,43.37697 -5.60259,43.37715 -5.60260,43.37715
 track narrow single -5.66472,43.38808 -5.66770,43.39192 -5.66894,43.39216 -5.66986,43.39153 -5.67117,43.38974 -5.67195,43.38740 -5.67428,43.38666 -5.67554,43.38669
@@ -4755,13 +4747,13 @@ track narrow single -0.32397,38.47446 -0.32397,38.47446 -0.32478,38.47329 -0.328
 track narrow single -0.09278,38.56781 -0.10352,38.56006 -0.10352,38.56006
 track narrow single -0.23193,38.50959 -0.23193,38.50959 -0.23652,38.50582
 track narrow single -0.04767,38.60233 -0.05201,38.59622
-track narrow single -0.11710,38.55001 -0.11710,38.55001 -0.12681,38.54759 -0.12999,38.54808 -0.13431,38.54830
+track narrow single -0.11710,38.55001 -0.12681,38.54759 -0.12999,38.54808 -0.13431,38.54830
 track narrow single -0.22108,38.51361 -0.22757,38.51327 -0.23193,38.50959
 track narrow single -0.04081,38.61079 -0.04612,38.60602 -0.04767,38.60233 -0.04767,38.60233
 track narrow single -0.10352,38.56006 -0.10352,38.56006 -0.11710,38.55001
 track narrow single -0.35628,38.45284 -0.35649,38.45245 -0.35731,38.45123 -0.35919,38.45016 -0.36019,38.45004 -0.36178,38.45062 -0.36324,38.45058 -0.36530,38.44972
 track narrow single -0.33214,38.47084 -0.33628,38.47017 -0.34630,38.46472 -0.34396,38.46175 -0.34557,38.45785 -0.34726,38.45695 -0.34934,38.45445 -0.35464,38.45379 -0.35628,38.45284
-track narrow single -0.13431,38.54830 -0.13431,38.54830 -0.14534,38.54964 -0.15204,38.54675 -0.15591,38.54562 -0.16102,38.54601 -0.16533,38.54229 -0.18339,38.53837 -0.19014,38.53397 -0.21071,38.52520 -0.21411,38.51473 -0.22108,38.51361 -0.22108,38.51361
+track narrow single -0.13431,38.54830 -0.13431,38.54830 -0.14534,38.54964 -0.15204,38.54675 -0.15591,38.54562 -0.16102,38.54601 -0.16533,38.54229 -0.18339,38.53837 -0.19014,38.53397 -0.21071,38.52520 -0.21411,38.51473 -0.22108,38.51361
 track narrow single -0.05201,38.59622 -0.07362,38.57967 -0.07362,38.57967
 track narrow single -0.46818,38.35170 -0.47000,38.35031 -0.47204,38.34952
 track narrow single -0.43848,38.37030 -0.44097,38.36803 -0.44097,38.36803
@@ -5264,18 +5256,18 @@ track narrow single -2.92184,43.26018 -2.92184,43.26018
 # Madrid-Almorox
 track narrow single -4.11337,40.29493 -4.11279,40.29533 -4.11144,40.29555 -4.10689,40.29532 -4.10332,40.29478 -4.08819,40.29856 -4.08580,40.29988 -4.08234,40.30013 -4.07790,40.30165 -4.06788,40.30377 -4.06595,40.30351 -4.05932,40.30033 -4.05498,40.29987 -4.05407,40.29998 -4.05202,40.30100 -4.04695,40.30213 -4.04274,40.30162 -4.03963,40.30187 -4.03429,40.30148 -4.03226,40.30174 -4.02778,40.30401 -4.02220,40.30562 -4.02077,40.30520 -4.01999,40.30434 -4.02035,40.30038 -4.01983,40.29940 -4.01898,40.29894 -4.01642,40.29855 -4.01549,40.29806 -4.01408,40.29510 -4.01333,40.29439 -4.01211,40.29404 -4.00917,40.29401
 track narrow single -4.00917,40.29401 -4.00830,40.29398 -4.00554,40.29416 -3.99721,40.29788 -3.99389,40.29823 -3.99132,40.29949 -3.98855,40.29993 -3.98669,40.30076 -3.98459,40.30238 -3.98271,40.30335 -3.97652,40.30417 -3.97564,40.30508 -3.97495,40.30707 -3.97440,40.30764 -3.97321,40.30808 -3.96955,40.30736 -3.96674,40.30581 -3.96173,40.30542 -3.95630,40.30247 -3.95023,40.30098 -3.94835,40.30105 -3.94768,40.30142 -3.94715,40.30243 -3.94809,40.30568 -3.94842,40.30935 -3.94715,40.31257
-track narrow single -3.94715,40.31257 -3.94420,40.31188 -3.94089,40.31123 -3.93974,40.31139 -3.92238,40.32123 -3.90642,40.32873 -3.89618,40.32983 -3.89100,40.32891 -3.88753,40.32898 -3.88585,40.32938 -3.88224,40.33098 -3.88224,40.33098
+track narrow single -3.94715,40.31257 -3.94420,40.31188 -3.94089,40.31123 -3.93974,40.31139 -3.92238,40.32123 -3.90642,40.32873 -3.89618,40.32983 -3.89100,40.32891 -3.88753,40.32898 -3.88585,40.32938 -3.88224,40.33098
 track narrow single -3.88224,40.33098 -3.87712,40.33271 -3.87393,40.33225 -3.87165,40.33087 -3.86880,40.32733 -3.86738,40.32677 -3.86611,40.32700 -3.86437,40.32819
 track narrow single -3.86437,40.32819 -3.86437,40.32819
 track narrow single -3.86437,40.32819 -3.85724,40.33382 -3.84838,40.33748 -3.83141,40.35042
 track narrow single -3.81550,40.35657 -3.81273,40.35831 -3.81008,40.36102 -3.80951,40.36181 -3.80899,40.36426 -3.80842,40.36513 -3.79456,40.37592 -3.79094,40.37799 -3.79094,40.37799
 track narrow single -3.79094,40.37799 -3.78848,40.37931
-track narrow single -3.83141,40.35042 -3.83141,40.35042 -3.83139,40.35043 -3.82793,40.35311 -3.82706,40.35339 -3.82298,40.35312 -3.82172,40.35329 -3.82041,40.35392 -3.81550,40.35657
+track narrow single -3.83141,40.35042 -3.83141,40.35042 -3.83139,40.35043 -3.82793,40.35311 -3.82645,40.35345 -3.82298,40.35312 -3.82172,40.35329 -3.81550,40.35657
 track narrow single -3.78848,40.37931 -3.78037,40.38126
 track narrow single -3.77399,40.38745 -3.77114,40.38869 -3.76825,40.38376
 track narrow single -3.78037,40.38126 -3.78037,40.38126 -3.77846,40.38176 -3.77399,40.38745
 track narrow single -3.74400,40.39920 -3.74242,40.40076 -3.73686,40.40145 -3.73406,40.40460 -3.73054,40.40654 -3.72651,40.40737 -3.72537,40.40861 -3.72449,40.41098 -3.72419,40.41181
-track narrow single -3.76825,40.38376 -3.76092,40.38556 -3.76092,40.38556
+track narrow single -3.76825,40.38376 -3.76092,40.38556
 track narrow single -3.76092,40.38556 -3.75939,40.39608 -3.75879,40.39705 -3.75568,40.39899 -3.75512,40.39899 -3.75441,40.39971 -3.75355,40.39935 -3.74400,40.39920 -3.74400,40.39920
 track narrow single -4.30099,40.27396 -4.30059,40.27421 -4.29488,40.27666 -4.28745,40.27912 -4.28263,40.28306 -4.27600,40.28345 -4.25724,40.29082 -4.25519,40.29053 -4.25223,40.28864 -4.24842,40.28700 -4.24560,40.28722 -4.24230,40.28633 -4.24085,40.28626 -4.23932,40.28711 -4.23914,40.28851
 track narrow single -4.11801,40.28577 -4.11695,40.28755 -4.11546,40.28955 -4.11649,40.29102 -4.11638,40.29202 -4.11337,40.29493
@@ -5820,7 +5812,7 @@ track narrow single -1.19032,38.49394 -1.19032,38.49394 -1.17777,38.50142 -1.165
 # Stations, narrow
 station narrow -2.61263,43.15397 Abadiano
 station narrow -2.59461,42.82862 Aberastegui
-station narrow -5.80472,43.26698 Ablana-Feve
+station narrow -5.80472,43.26698 Ablaña
 station narrow -5.72285,43.55721 Aboño
 station narrow 1.90683,41.52261 Abrera
 station narrow -7.10035,43.43733 Abres
@@ -5844,21 +5836,21 @@ station narrow -0.35211,39.50058 Alboraya
 station narrow -4.97883,38.39522 Alcaracejos y Villanueva
 station narrow -1.69072,43.27511 Alcayaga-Vera
 station narrow -0.47181,38.70913 Alcoi
-station narrow -3.83141,40.35042 Alcorcon
+station narrow -3.83141,40.35042 Alcorcón
 station narrow -3.67028,38.19596 Aldea de los Rios
 station narrow -0.56315,38.77571 Alfafara
 station narrow -0.47509,39.26283 Alginet
 station narrow -3.00976,43.35108 Algorta
 station narrow -4.55325,36.67084 Alhaurín de la Torre
 station narrow -4.70154,36.65175 Alhaurín el Grande
-station narrow -3.64268,37.10851 Alhedín
+station narrow -3.64268,37.10851 Alhendín
 station narrow -6.52253,42.73056 Alinós
 station narrow -3.84616,43.45485 Alisal
 station narrow -0.35408,39.51221 Almacera
 station narrow -4.13202,36.72865 Almayate
-station narrow -4.17944,38.71571 Almodovar del Campo
+station narrow -4.17944,38.71571 Almodóvar del Campo
 station narrow -0.17926,38.94260 Almoines
-station narrow -2.88284,40.34510 Almonacidad de Zorita
+station narrow -2.88284,40.34510 Almonacid de Zorita
 station narrow -4.38239,40.23257 Almorox
 station narrow -2.73233,40.56306 Alocén
 station narrow -0.14724,38.94063 Alqueria Condes
@@ -5866,7 +5858,6 @@ station narrow 0.10308,38.83230 Alquerías
 station narrow -4.63035,36.68023 Alquerías
 station narrow -4.07031,43.35648 Altamira
 station narrow -0.05201,38.59622 Altea
-station narrow -3.76092,40.38556 Aluche
 station narrow -1.73982,43.32825 Alunda
 station narrow -2.39928,43.23562 Alzola
 station narrow -1.98167,43.31311 Amara
@@ -5881,7 +5872,7 @@ station narrow -2.94311,43.25449 Ametzola
 station narrow -2.36148,43.09830 Amilleta
 station narrow -2.73396,43.21568 Amorebieta
 station narrow 0.58804,40.72056 Amposta
-station narrow -2.18994,42.66141 Ancin
+station narrow -2.18994,42.66141 Ancín
 station narrow -2.56906,42.82936 Andollo-Estibaliz
 station narrow 2.62712,41.96344 Anglas
 station narrow -2.81480,40.43507 Anguix
@@ -5911,13 +5902,13 @@ station narrow -2.57368,43.09647 Arrazola
 station narrow -2.57025,43.09222 Arrazola-Tope
 station narrow -2.96014,43.30074 Arriaga
 station narrow -5.18839,43.38759 Arriondas
+station narrow -2.26705,43.27892 Arrona
 station narrow -2.27469,43.27605 Arrona
-station narrow -2.26705,43.27892 Arrona-2
 station narrow -4.53641,36.59901 Arroyo de la Miel-Benalmadena
 station narrow -1.34085,42.73522 Artajo
 station narrow -1.76992,43.34177 Arteaga
 station narrow -2.87917,43.31372 Artebacarra
-station narrow -1.32656,42.71430 Artieda-UrraulBajo
+station narrow -1.32656,42.71430 Artieda-Urraúl Bajo
 station narrow -3.07155,43.20098 Artxube
 station narrow -2.74106,43.21360 Astepe
 station narrow -1.95230,43.27854 Astigarraga
@@ -5929,7 +5920,7 @@ station narrow -2.42702,42.72690 Atauri
 station narrow -2.86034,43.34915 Atxuri
 station narrow -2.92167,43.25380 Atxuri-Bilbao
 station narrow -0.49184,39.24978 Ausias March
-station narrow -2.77137,40.49005 Auñon
+station narrow -2.77137,40.49005 Auñón
 station narrow -5.44247,42.85477 Aviados-La Valenciana
 station narrow -2.69303,43.38010 Axpe
 station narrow -2.12528,43.27418 Aya-Orio
@@ -5960,19 +5951,19 @@ station narrow -1.75528,43.33964 Behobia
 station narrow -6.09923,43.46974 Beifar
 station narrow -1.96524,43.15896 Beiñes
 station narrow -0.75081,41.29905 Belchite
-station narrow 0.81112,41.67349 Bellvis
+station narrow 0.81112,41.67349 Bellvís
 station narrow -5.16971,38.29719 Belmez-Ermita
 station narrow -4.98225,43.43987 Belmonte
+station narrow -4.25050,36.71136 Benagalbón
 station narrow -0.57786,39.59290 Benaguasil
-station narrow -4.19546,36.71597 Benajarate
-station narrow -4.25050,36.71136 Benalgabón
-station narrow -4.56452,36.58212 Benalmadena
+station narrow -4.19546,36.71597 Benajarafe
+station narrow -4.56452,36.58212 Benalmádena
 station narrow -0.75191,38.70425 Benejama
-station narrow -0.18507,38.93230 Beniarjo
-station narrow -0.38330,38.81948 Beniarras
+station narrow -0.18507,38.93230 Beniarjó
+station narrow -0.38330,38.81948 Beniarrés
 station narrow -0.13431,38.54830 Benidorm
 station narrow -0.41132,39.50245 Benimamet
-station narrow -0.41868,39.50179 Benimamet-2
+station narrow -0.41868,39.50179 Benimamet
 station narrow 0.07648,38.71506 Benissa
 station narrow -3.57704,43.41374 Beranga
 station narrow -2.99954,43.36636 Berango
@@ -5980,7 +5971,7 @@ station narrow -3.45732,43.08858 Bercedo de Montija
 station narrow -5.78633,38.25364 Berlanga de San Fernando
 station narrow -1.68852,42.85902 Berriosuso
 station narrow -2.57461,43.16891 Berriz-Olacueta
-station narrow 2.74514,41.96883 Bescano
+station narrow 2.74514,41.96883 Bescanó
 station narrow -0.77743,38.64012 Biar
 station narrow -3.01111,43.36066 Bidezabal
 station narrow 1.79984,41.76529 Bif-Suria
@@ -5989,19 +5980,19 @@ station narrow -1.24084,42.23490 Biota
 station narrow -4.96586,42.17807 Boadilla de Rioseco
 station narrow -0.60960,38.76245 Bocairente
 station narrow -2.91462,43.24615 Bolueta
-station narrow -5.32833,42.86280 Bonar
 station narrow 2.67581,41.97243 Bonmati
 station narrow -3.94593,43.43161 Boo
 station narrow -1.52803,41.83278 Borja
 station narrow -7.18785,43.35639 Bouloso
 station narrow -8.75274,42.22838 Bouzas
+station narrow -5.32833,42.86280 Boñar
 station narrow -4.30934,38.56795 Brazatortas-Alcudia
 station narrow -3.21582,43.36914 Brazomar
 station narrow -1.49025,41.82228 Bureta
 station narrow -1.61765,42.82503 Burleda
 station narrow -5.62242,43.15994 Cabanaquinta
 station narrow -3.85834,42.99639 Cabanas de Virtus
-station narrow -4.22043,38.62298 CabezarRubías
+station narrow -4.22043,38.62298 Cabezas Rubias
 station narrow -4.23177,43.30788 Cabezón de la Sal
 station narrow -6.40562,42.95343 Caboalles de Arriba
 station narrow -5.75453,43.17588 Caborana
@@ -6011,8 +6002,8 @@ station narrow -3.34260,43.06716 Cadagua
 station narrow -7.16998,43.38112 Cairo
 station narrow -3.56745,37.13713 Cajar
 station narrow -0.33214,38.47084 Cala D'Or
-station narrow -0.35628,38.45284 CalaPiteres
-station narrow 1.78602,41.78200 Callus
+station narrow -0.35628,38.45284 Cala Piteres
+station narrow 1.78602,41.78200 Callús
 station narrow 0.03309,38.65005 Calpe
 station narrow -5.01890,43.44821 Camango
 station narrow -5.15503,38.32333 Camaras Altas
@@ -6036,7 +6027,7 @@ station narrow -0.40817,38.39058 Carabiners
 station narrow 2.16570,42.35118 Caralps
 station narrow -5.43442,43.35548 Carancos
 station narrow -3.64730,38.23707 Carboneros
-station narrow -0.45471,39.11921 Carcaixent-E
+station narrow -0.45471,39.11921 Carcaixent
 station narrow -3.21668,43.38403 Cargadero-Castro
 station narrow -0.51944,39.21617 Carlet
 station narrow -0.52502,39.22737 Carlete
@@ -6047,12 +6038,11 @@ station narrow -1.67305,41.99398 Cascante
 station narrow -2.92467,42.50830 Castañares
 station narrow -3.93450,43.31070 Castañeda
 station narrow 1.85487,41.64066 Castellbell i el Vilar
-station narrow -4.60178,42.81218 Castrejón de la Pena
+station narrow -4.60178,42.81218 Castrejón de la Peña
 station narrow -3.22226,43.38135 Castro-Urdiales
 station narrow -5.52844,42.20892 Castrofuerte
 station narrow -4.82997,42.03013 Castromocho
 station narrow -5.31942,41.97737 Castroverde de Campos
-station narrow -3.76941,37.20245 Cauchina
 station narrow -3.84131,43.45513 Cazoña
 station narrow -5.45077,43.35618 Ceceda
 station narrow -3.71799,43.37648 Cecenas
@@ -6063,10 +6053,11 @@ station narrow -4.05863,40.74163 Cercedilla-Pueblo
 station narrow -5.00623,42.77969 Cereal de Guzpeña
 station narrow -2.26040,43.24125 Cestona
 station narrow -2.02512,43.27721 Chapnea
+station narrow -3.76941,37.20245 Chauchina
 station narrow -3.26983,40.24617 Chavarri
 station narrow -1.71303,42.86709 Cheiza
 station narrow -4.22960,36.71346 Chilches
-station narrow -3.41408,40.13922 Chinchon
+station narrow -3.41408,40.13922 Chinchón
 station narrow -4.50316,36.67037 Churriana
 station narrow -3.64705,37.14538 Churriana
 station narrow -3.49041,43.41720 Cicero
@@ -6075,7 +6066,6 @@ station narrow -3.80860,37.20015 Cijuela
 station narrow -4.27866,42.85781 Cillamayor
 station narrow -5.13067,42.80321 Cistierna
 station narrow 1.67791,41.55461 Claramunt
-station narrow -4.74364,36.66643 Coin
 station narrow -4.02635,40.76437 Collado Albo
 station narrow -5.56619,43.12436 Collanzo
 station narrow -5.79189,43.37937 Colloto
@@ -6091,19 +6081,19 @@ station narrow -4.53058,36.67182 Cortijo Blanco
 station narrow -8.76677,42.20044 Coruxo
 station narrow -8.74087,42.21471 Coruxo
 station narrow -4.99609,41.82428 Coruñeses
-station narrow -0.22108,38.51361 Costera Pastor
 station narrow -6.47061,42.95775 Coto Cortes
 station narrow -0.36530,38.44972 Coveta Fumada
+station narrow -4.74364,36.66643 Coín
 station narrow 1.84918,41.60991 Cremallera de Montserrat
 station narrow -2.34183,42.67477 Cruz de Campezo
 station narrow 0.49574,40.79612 Cruz del P.
 station narrow -3.79094,40.37799 Cuatro Vientos
-station narrow -5.51613,42.37277 Cubilla de los Oteros
+station narrow -5.51613,42.37277 Cubillas de los Oteros
 station narrow -6.55874,42.61601 Cubillos del Sil
 station narrow -6.53079,42.62784 Cubillos-Congosto
 station narrow -6.23004,37.51458 Cuchichón
 station narrow -6.15017,37.48083 Cuchichón-Minas
-station narrow -5.04830,42.05538 Cuenca de C.
+station narrow -5.04830,42.05538 Cuenca de Campos
 station narrow -5.07337,43.43113 Cuevas
 station narrow -6.39219,42.89243 Cuevas
 station narrow -2.25568,43.20852 Danona-Anardi
@@ -6113,15 +6103,13 @@ station narrow -2.88706,43.29072 Derio
 station narrow -2.94719,43.27306 Deusto
 station narrow -2.35532,43.29351 Deva
 station narrow -4.02631,43.34186 Dierranpando
-station narrow -0.11710,38.55001 Disco Benidorm
 station narrow -8.64363,42.20838 Dornelas
 station narrow -3.75754,43.01255 Dosante/Ciudad
 station narrow -2.64579,42.89323 Durana
 station narrow -2.63492,43.16955 Durango
-station narrow -3.57007,36.99157 Durcal
+station narrow -3.57007,36.99157 Dúrcal
 station narrow -1.56425,42.82690 Egues
 station narrow -1.56590,42.82725 Egues
-station narrow -2.46580,43.18721 Eibar
 station narrow -1.14265,42.12249 Ejea de los Caballeros
 station narrow -3.44926,40.27486 El Alto
 station narrow -3.80372,43.39374 El Astillero
@@ -6148,8 +6136,8 @@ station narrow -0.90180,38.62057 El Salero
 station narrow -5.00108,38.36945 El Soldado
 station narrow -3.93943,43.27433 El Soto Iruz
 station narrow -4.12488,36.80803 El Trapiche
-station narrow -1.51662,43.14346 El izondo
 station narrow -2.41498,43.21381 Elgoibar
+station narrow -1.51662,43.14346 Elizondo
 station narrow -2.54354,43.12785 Elorrio
 station narrow -2.90371,43.29460 Elotxelerri
 station narrow 0.76541,41.71272 Empalme Balaguer
@@ -6172,7 +6160,6 @@ station narrow -2.89173,43.24597 Etxebarri
 station narrow -2.69604,43.19531 Euba
 station narrow -3.00950,42.32680 Ezcaray
 station narrow -0.40275,38.40972 Fabraquer-La Sofra
-station narrow -3.76825,40.38376 Fanjul
 station narrow 0.02700,38.66881 Ferrandet
 station narrow -5.78488,43.21362 Figaredo
 station narrow 1.86064,42.17926 Figols-Las Minas
@@ -6182,8 +6169,8 @@ station narrow 0.56456,40.73120 Font de Q.
 station narrow -3.54966,40.36932 Fortuna
 station narrow -2.67341,43.33187 Forua
 station narrow -0.35378,39.53727 Foyos
-station narrow -1.44766,41.87436 Frescano
 station narrow -5.51853,42.34546 Fresno de la Vega
+station narrow -1.44766,41.87436 Fréscano
 station narrow -4.39444,38.53342 Fuencaliente-Escorial
 station narrow -4.62354,36.54206 Fuengirola
 station narrow -5.47833,43.35555 Fuensanta
@@ -6195,15 +6182,15 @@ station narrow -5.14287,43.40154 Fuentes
 station narrow -5.92328,43.31834 Fuso de la Reina
 station narrow -3.66433,37.13708 Gabia
 station narrow -1.90726,43.31238 Gainchurizta
-station narrow -1.85872,43.32589 Gaintxurizketa (eusko)
+station narrow -1.85872,43.32589 Gaintxurizketa
 station narrow -3.11972,43.27427 Galdames
 station narrow -3.52482,43.42306 Gama
 station narrow -1.16590,38.51143 Gamellejas
-station narrow -0.17998,38.97058 Gandia
 station narrow -0.16103,38.99140 Gandia Puerto
+station narrow -0.17998,38.97058 Gandía
 station narrow -0.39389,39.49209 Garbi
 station narrow -0.04767,38.60233 Garganes
-station narrow -5.52407,42.73445 Garrafe de Torio
+station narrow -5.52407,42.73445 Garrafe de Torío
 station narrow 0.08778,38.77525 Gata de Gorgos
 station narrow -2.49520,42.81604 Gauna
 station narrow -0.40946,38.81089 Gayanes
@@ -6211,14 +6198,15 @@ station narrow -2.73449,43.22213 Geralekua
 station narrow -6.15600,37.53152 Gerena
 station narrow -6.18399,37.50443 Gerena-Empalme
 station narrow -3.43823,43.28223 Gibaja
-station narrow -5.51199,42.38090 Gijosos de los Oteros
+station narrow -5.51199,42.38090 Gigosos de los Oteros
 station narrow 1.88053,42.03442 Gironella
 station narrow -4.15606,43.34049 Golbardo
 station narrow -3.98424,43.41228 Gomazo
 station narrow -8.76146,42.11089 Gondomar
 station narrow -3.72419,40.41181 Goya
 station narrow -6.06385,43.39445 Grado
-station narrow -3.60885,37.18402 Granada-E
+station narrow -3.60885,37.18402 Granada
+station narrow -5.59343,38.30103 Granja de Torrehermosa
 station narrow -0.07062,39.86511 Grao de Burriana
 station narrow -3.94715,40.31257 Guadarrama
 station narrow 1.87842,42.23180 Guardiola-Baga
@@ -6233,15 +6221,15 @@ station narrow -3.76661,43.40103 Heras
 station narrow -8.79027,42.18925 Hermida
 station narrow -1.95999,43.27401 Hernani-Norte
 station narrow -1.98027,43.27020 Hernani-Pueblo
-station narrow -1.93763,43.32003 Herrera (Euskotren)
+station narrow -1.93763,43.32003 Herrera
 station narrow -3.17731,43.30779 Herreros
 station narrow -5.56983,42.61246 Hospitales
 station narrow 2.10090,41.35733 Hospitalet de Llobregat
 station narrow -1.14108,38.54330 Hoya del Pozo
 station narrow -3.66672,43.40511 Hoz de Anero
-station narrow -1.58609,42.83277 Huarta
-station narrow -3.57174,37.14474 Huetor-Vega
+station narrow -1.58609,42.83277 Huarte
 station narrow -1.90545,43.02996 Huici
+station narrow -3.57174,37.14474 Huétor Vega
 station narrow -3.14619,43.20173 Ibarra
 station narrow -1.53709,42.82500 Ibiricu
 station narrow -3.49631,38.02625 Ibro
@@ -6252,7 +6240,7 @@ station narrow -2.26404,43.25527 Iraeta
 station narrow -2.98836,43.24837 Irauregi
 station narrow -1.54308,43.13568 Irurita-Lecaroz
 station narrow -1.82430,42.92082 Irurzun
-station narrow -1.80340,43.33795 Irún-E
+station narrow -1.80340,43.33795 Irún
 station narrow -1.76378,43.34214 Isla de los Faisanes
 station narrow -2.30787,43.29025 Itziar
 station narrow -5.50632,42.41372 Jabares de los Oteros
@@ -6264,7 +6252,6 @@ station narrow 0.71174,40.72882 Jesus-María
 station narrow -1.15076,38.53105 Jumilla
 station narrow -0.44097,38.36803 L'Albufereta
 station narrow -0.50991,39.19293 L'Alcudia
-station narrow -0.09278,38.56781 L'AlfasdelPi
 station narrow -0.53568,39.56171 L'Eliana
 station narrow 1.87407,42.13467 La Baells
 station narrow -5.77760,43.19616 La Barraca
@@ -6283,13 +6270,12 @@ station narrow -5.52107,38.29295 La Coronada
 station narrow -1.45760,38.28589 La Corredera
 station narrow -0.23193,38.50959 La Creueta
 station narrow -2.84687,43.27681 La Cruz-Kurtzea
-station narrow -3.88697,43.31771 La Cueva-PenilLa
+station narrow -3.88697,43.31771 La Cueva-Penilla
 station narrow -5.30215,42.82024 La Devesa
 station narrow -5.21514,42.80856 La Ercina
 station narrow -4.90506,42.78688 La Espina
 station narrow -8.73168,42.21066 La Florida
 station narrow -4.47429,38.47190 La Garganta
-station narrow -5.59343,38.30103 La Granja de Torrehermosa
 station narrow -3.17050,43.20336 La Herrera
 station narrow 0.70551,40.73093 La Iglesia
 station narrow -4.72652,38.33978 La Jara
@@ -6317,7 +6303,6 @@ station narrow -0.18418,39.86128 La Vilavella-Cantera
 station narrow -4.13156,36.84828 La Viñuela
 station narrow 0.06392,38.82309 La Xara
 station narrow -3.44930,38.03286 La Yedra
-station narrow -3.83636,37.19496 Lachar
 station narrow -3.74400,40.39920 Laguna
 station narrow -3.08495,43.20567 Lambarri
 station narrow -3.00108,43.32138 Lamiako
@@ -6341,7 +6326,6 @@ station narrow -2.02032,43.27086 Lasarte
 station narrow -1.82404,42.95582 Latasa
 station narrow -1.67357,43.17645 Latsa
 station narrow -2.85946,43.34016 Laucariz
-station narrow -0.74230,41.22037 Lecera
 station narrow -1.88955,43.00144 Lecumberri
 station narrow -1.64529,43.12842 Legasa
 station narrow -2.99184,43.31802 Leioa
@@ -6354,11 +6338,11 @@ station narrow -5.60033,43.15104 Levinco
 station narrow -2.83607,43.27349 Lezama
 station narrow -3.83511,43.38542 Liaño
 station narrow -1.42805,42.77363 Liberri
-station narrow -1.27828,42.61715 Liedna
-station narrow -1.27831,42.61715 Liedna
-station narrow -3.74240,43.34500 Lierganes
 station narrow -3.43326,43.35887 Limpias
-station narrow -1.47303,42.79748 Lizoain
+station narrow -1.47303,42.79748 Lizoáin
+station narrow -1.27828,42.61715 Liédena
+station narrow -1.27831,42.61715 Liédena
+station narrow -3.74240,43.34500 Liérganes
 station narrow -5.52536,43.36881 Llames
 station narrow -0.40510,38.40280 Llances
 station narrow -4.75881,43.42059 Llanes
@@ -6380,6 +6364,8 @@ station narrow -1.31233,42.65391 Lumbier
 station narrow -2.68038,43.30664 Lurgorri
 station narrow -3.20579,43.35497 Lusa
 station narrow -2.96994,43.29071 Lutxana
+station narrow -3.83636,37.19496 Láchar
+station narrow -0.74230,41.22037 Lécera
 station narrow -2.44414,42.73848 Maestu
 station narrow -1.46464,41.82858 Magallón
 station narrow 2.14234,41.37020 Magoria
@@ -6388,9 +6374,9 @@ station narrow -2.52149,43.17798 Mallavia
 station narrow -1.42197,41.90414 Mallén
 station narrow -2.43705,43.19324 Malzaga
 station narrow -1.67753,41.95257 Malón
-station narrow 1.82177,41.72830 Manresa ""Apeaderu""
 station narrow 1.83286,41.73218 Manresa Alta
 station narrow 1.82709,41.72049 Manresa Rio
+station narrow 1.82177,41.72830 Manresa-Apeadero
 station narrow 1.83411,41.72466 Manresa-Viladordis
 station narrow -4.00814,43.39836 Mar
 station narrow -0.38068,39.48684 Marchenes
@@ -6401,9 +6387,9 @@ station narrow 1.93918,41.47616 Martorell-Vila
 station narrow -1.95614,43.29908 Martutene
 station narrow -0.89940,40.84518 Martín del Río
 station narrow -2.58299,43.00295 Marín
-station narrow -0.51842,39.14379 Masalaves
+station narrow -0.51842,39.14379 Masalavés
 station narrow -0.33264,39.57047 Masamagrell
-station narrow 1.81170,41.50347 Masqueta
+station narrow 1.81170,41.50347 Masquefa
 station narrow -5.52192,42.84112 Matallana
 station narrow -4.16660,36.90417 Matanza
 station narrow -4.16492,42.87109 Mataporquera
@@ -6437,9 +6423,9 @@ station narrow -3.96047,43.42492 Mogro
 station narrow -1.83556,43.33060 Molinao
 station narrow -3.36988,43.24393 Molinar
 station narrow -0.02757,38.87059 Molinell
-station narrow 0.89282,41.63186 Mollerusa-E
-station narrow -3.10727,40.32521 Mondejar
+station narrow 0.89282,41.63186 Mollerussa
 station narrow -2.48143,43.06306 Mondragón
+station narrow -3.10727,40.32521 Mondéjar
 station narrow 1.83691,41.59255 Monestir de Montserrat
 station narrow 1.85052,41.60910 Monistrol Aeri
 station narrow 1.85500,41.61851 Monistrol de Montserrat
@@ -6448,12 +6434,10 @@ station narrow -4.04248,42.93201 Montes Claros
 station narrow -0.27025,38.49845 Montiboli
 station narrow -0.51533,39.17454 Montortal
 station narrow -5.06527,41.98215 Moral de la Reina
-station narrow -3.43772,40.23256 Morata del Tajuña
+station narrow -3.43772,40.23256 Morata de Tajuña
 station narrow -5.74150,43.17049 Moreda
 station narrow -3.91798,43.43517 Mortera
 station narrow -8.62963,42.17515 Mos
-station narrow -3.86437,40.32819 Mostoles
-station narrow -3.88224,40.33098 Mostoles-El Soto
 station narrow -2.68950,43.28673 Mugica
 station narrow -1.87951,42.98753 Muguiro
 station narrow -2.84998,43.35664 Mungia
@@ -6462,11 +6446,12 @@ station narrow -1.64987,42.02119 Murchante
 station narrow -2.15854,42.65801 Murieta
 station narrow -1.36510,42.74757 Murillo Longuida
 station narrow -0.44080,38.78525 Muro
-station narrow -0.44030,38.77783 Muro de Alcoi 2
+station narrow -0.44030,38.77783 Muro de Alcoy
 station narrow -2.68045,43.35827 Murueta
 station narrow -5.70162,43.56614 Musel
 station narrow -0.34079,39.56173 Museros
 station narrow -4.42021,36.71657 Málaga-Puerto
+station narrow -3.86437,40.32819 Móstoles
 station narrow -5.52319,42.83393 Naredo
 station narrow -5.50887,43.36111 Nava
 station narrow -4.00917,40.29401 Navalcarnero
@@ -6474,20 +6459,20 @@ station narrow -1.62413,43.13270 Navarte
 station narrow 1.87940,41.90260 Navas
 station narrow -0.33403,39.45300 Nazaret
 station narrow -3.00511,43.34021 Neguri
-station narrow -8.80579,42.14167 Nigran
-station narrow -3.67604,40.41308 NiñoJesus
+station narrow -8.80579,42.14167 Nigrán
+station narrow -3.67604,40.41308 Niño Jesús
 station narrow -5.60260,43.37715 Novalin-Aramil
 station narrow -0.79975,41.32535 Nuestra Señora del Pueyo
 station narrow -4.93541,43.44061 Nueva
-station narrow -3.84956,43.44000 Nueva Montaña (FEVE)
+station narrow -3.84956,43.44000 Nueva Montaña
 station narrow 2.15478,42.39828 Núria Estación Inferior
 station narrow 2.15966,42.39211 Núria Estación Superior
-station narrow -3.85844,37.24992 Obeilar-E
+station narrow -3.85844,37.24992 Obeilar
 station narrow -3.86091,43.34388 Obregón
 station narrow -1.87983,43.30852 Oiartzun
 station narrow -2.22870,43.28748 Oiquina
+station narrow -2.99500,42.35066 Ojacastro
 station narrow -4.13169,38.66264 Ojailen
-station narrow -2.99500,42.35066 Ojocastro
 station narrow -2.65447,42.83217 Olarizu
 station narrow 1.88881,41.54121 Olesa de Montserrat
 station narrow -0.11618,38.92082 Oliva
@@ -6515,7 +6500,7 @@ station narrow -6.43071,42.87167 Palacios del Sil
 station narrow 0.88288,41.65450 Palau
 station narrow -5.53389,42.70716 Palazuelo
 station narrow -5.13607,41.92896 Palazuelo de Vedija
-station narrow 1.99557,41.42086 Palleja
+station narrow 1.99557,41.42086 Pallejà
 station narrow 0.05061,38.84909 Palmar-Denia
 station narrow -0.40981,38.38198 Palmeral
 station narrow -5.91231,43.30971 Palomar
@@ -6523,14 +6508,12 @@ station narrow -3.49214,40.32878 Palomarejo
 station narrow -1.63002,42.81399 Pamplona-Cocheras
 station narrow -8.81854,42.14457 Panxon
 station narrow -0.25689,38.50015 Paradis
-station narrow -6.51530,42.81146 Paramos de Sil
 station narrow -5.50796,42.80644 Pardave
 station narrow -8.69366,42.22991 Pardavilla
-station narrow -5.80870,43.38618 Parque Principado
 station narrow -5.88123,43.28755 Parte Ayer
 station narrow -1.91889,43.31855 Pasaia
+station narrow -0.44561,39.50064 Paterna
 station narrow -0.46412,39.51098 Paterna
-station narrow -0.44561,39.50064 Paterna-2
 station narrow -8.82013,42.15540 Patos
 station narrow -2.69385,43.39098 Pedernales
 station narrow -3.73867,43.00344 Pedrosa de Valdeporres
@@ -6558,7 +6541,7 @@ station narrow -0.84761,40.99524 Plou
 station narrow 0.85956,41.66504 Poal
 station narrow -0.38297,38.43872 Poble Español
 station narrow -5.66472,43.38808 Pola de Siero
-station narrow -6.60456,42.54796 Ponferrada - via estrecha
+station narrow -6.60456,42.54796 Ponferrada
 station narrow -0.37292,39.48217 Pont de fusta
 station narrow -4.78169,43.42405 Poo
 station narrow -7.07544,43.46763 Porto-Vega
@@ -6566,11 +6549,11 @@ station narrow -1.94844,43.28781 Portuche
 station narrow -4.86505,43.42492 Posada
 station narrow -0.19850,38.91443 Potries
 station narrow -3.48133,40.31703 Poveda
-station narrow -3.03419,40.34603 Pozo Almoguera
+station narrow -3.03419,40.34603 Pozo de Almoguera
 station narrow -4.84701,38.38473 Pozoblanco
 station narrow -6.52364,42.63918 Pradella
 station narrow -8.81609,42.15956 Prado
-station narrow -5.02737,42.78246 Prado de la Guzpena
+station narrow -5.02737,42.78246 Prado de la Guzpeña
 station narrow 1.88499,41.98778 Prat
 station narrow -6.11066,43.49068 Pravia
 station narrow -4.97176,42.78768 Puente Almuhey
@@ -6580,8 +6563,9 @@ station narrow -3.67684,37.18931 Puente de los Vados
 station narrow -0.47878,38.34504 Puerta del Mar
 station narrow -6.01044,37.37263 Puerto Mineral (Sevilla)
 station narrow -4.00466,40.78440 Puerto de Navacerrada
-station narrow 1.87904,41.97520 Puigreig
-station narrow 1.88074,41.98147 Puigreig
+station narrow 1.87904,41.97520 Puig-reig
+station narrow 1.88074,41.98147 Puig-reig
+station narrow -6.51530,42.81146 Páramo del Sil
 station narrow -3.51096,43.07999 Quintana de Prados
 station narrow -5.58247,43.38056 Quintanal-Lieres
 station narrow -3.68750,43.04542 Quintanilla-Sotoscueva
@@ -6599,7 +6583,7 @@ station narrow -2.64244,42.90946 Retana (apeadero)
 station narrow 2.17145,42.33324 Rialp
 station narrow -5.56287,43.37905 Rianes
 station narrow -5.05468,43.45943 Ribadesella
-station narrow 2.17188,42.30844 Ribes de Freser 2
+station narrow 2.17188,42.30844 Ribes de Freser
 station narrow -4.23914,40.28851 Rincón
 station narrow -1.30405,42.68683 Ripadas
 station narrow -3.52055,40.32821 Rivas-Vaciamadrid
@@ -6613,7 +6597,6 @@ station narrow -4.41259,42.85906 Rueda de Pisuerga
 station narrow -3.46942,38.04631 Rus
 station narrow -8.81767,42.11218 Sabaris
 station narrow -2.74212,40.49817 Sacedón
-station narrow -1.26963,42.28035 Sadaba
 station narrow -0.39962,38.41447 Salesians
 station narrow -2.57428,42.98590 Salinas
 station narrow -4.38593,42.85125 Salinas de Pisuerga
@@ -6622,7 +6605,7 @@ station narrow 2.78608,41.97199 Salt-Vehinal
 station narrow -8.75226,42.20971 Samil
 station narrow -2.56196,43.12789 San Agustin
 station narrow -6.60401,42.58788 San Andres Montejos
-station narrow -4.39149,42.88634 San Cebrián de Muda
+station narrow -4.39149,42.88634 San Cebrián de Mudá
 station narrow -2.69035,43.36781 San Cristobal
 station narrow 2.45327,42.11839 San Esteban de Bas
 station narrow -6.08557,43.55393 San Esteban de Pravia
@@ -6630,7 +6613,6 @@ station narrow -2.62524,43.17002 San Fausto
 station narrow -5.53773,42.68222 San Feliz de Torio
 station narrow -2.95836,43.28070 San Inazio
 station narrow 0.72164,40.72562 San Jaime
-station narrow -3.81550,40.35657 San Jose de Valderas
 station narrow -0.40676,38.39706 San Juan
 station narrow -4.48029,36.66202 San Julian
 station narrow -2.49590,43.17942 San Lorenzo
@@ -6648,12 +6630,12 @@ station narrow -5.31074,38.30189 San Rafael
 station narrow -6.08106,43.51553 San Ramon
 station narrow -6.07557,43.45071 San Roman
 station narrow -3.65630,38.13638 San Roque
-station narrow -4.72981,43.39486 San RoquedelAcebal
+station narrow -4.72981,43.39486 San Roque del Acebal
+station narrow -7.14695,43.41352 San Tirso
 station narrow -3.93507,43.22523 San Vicente de T
 station narrow -3.94008,43.21570 San Vicente de Toranzo
 station narrow -4.40440,43.36783 San Vicente de la Barquera
 station narrow -5.82521,43.56901 San Zabornin
-station narrow -7.14695,43.41352 SanTirso
 station narrow -6.05997,43.42560 Sandiche
 station narrow -2.94066,43.30019 Sangroniz
 station narrow -1.28711,42.57809 Sanguesa
@@ -6662,10 +6644,10 @@ station narrow 1.97790,41.44495 Sant Andreu de la Barca
 station narrow 2.04329,41.34841 Sant Boí de Llobregat
 station narrow 2.03472,41.35779 Sant Boí de Llobregat
 station narrow 1.87261,41.49771 Sant Esteve Sesrovires
-station narrow 2.50550,42.07819 Sant Feliu Pallarols
+station narrow 2.50550,42.07819 Sant Feliu de Pallerols
 station narrow -0.40391,39.44974 Sant Isidre
-station narrow 2.01253,41.38817 Sant Vicenc dels Horts
 station narrow 1.85983,41.66798 Sant Vicenç de Castellet
+station narrow 2.01253,41.38817 Sant Vicenç dels Horts
 station narrow 1.85829,41.65316 Sant Vicenç-Castellgali
 station narrow -0.46454,39.28962 Santa Ana
 station narrow -5.64626,43.16447 Santa Ana-Soto
@@ -6681,7 +6663,7 @@ station narrow -2.97244,43.25942 Santaagueda
 station narrow -3.72050,37.18928 Santafé
 station narrow -3.72050,37.18928 Santafé
 station narrow -1.66530,43.13319 Santesteban-Elgorriaga
-station narrow -4.74099,42.80221 SantibanezdelaPena
+station narrow -4.74099,42.80221 Santibáñez de la Peña
 station narrow -2.96969,42.38770 Santiurde
 station narrow -3.94007,43.23729 Santiurde
 station narrow -2.94369,42.44229 Santo Domingo
@@ -6709,13 +6691,13 @@ station narrow -5.22677,43.35821 Soto de Duenas
 station narrow -5.87536,43.30852 Soto de Ribera
 station narrow -5.78489,43.25765 Sueros
 station narrow -1.67105,43.16146 Sumbilla
+station narrow -1.26963,42.28035 Sádaba
 station narrow 1.76253,41.82090 Súria
 station narrow -8.64755,42.20095 Tameiga
 station narrow -1.72127,41.90637 Tarazona
 station narrow -5.78747,43.20040 Taruelo
 station narrow -1.25651,41.92578 Tauste
 station narrow -0.26745,39.06931 Tavernes de la Valldigna
-station narrow 0.76328,41.71696 Termens
 station narrow 0.09825,38.72944 Teulada
 station narrow -8.80644,42.13793 Texera
 station narrow -3.31877,40.24394 Tielmes
@@ -6741,6 +6723,7 @@ station narrow -2.55345,42.82605 Troconiz
 station narrow -1.67220,41.97097 Tulebras
 station narrow -5.74893,43.20992 Turon
 station narrow -4.26984,43.31624 Turujal
+station narrow 0.76328,41.71696 Térmens
 station narrow -3.44482,43.31310 Udalla
 station narrow -2.46961,42.80627 Ullivarri-Jauregui
 station narrow -3.26565,43.15285 Ungo-Nava
@@ -6757,8 +6740,8 @@ station narrow -4.49478,42.83901 Vado-Cervera
 station narrow -4.92891,42.76564 Valcuende
 station narrow -0.90232,41.40119 Valdecaldera
 station narrow -0.82073,41.56087 Valdecavas
-station narrow -3.82852,43.45277 Valdecilla (FEVE)
-station narrow -5.40324,42.86504 Valdepielago
+station narrow -3.82852,43.45277 Valdecilla
+station narrow -5.40324,42.86504 Valdepiélago
 station narrow -5.44364,42.07326 Valderas
 station narrow -6.00558,43.38926 Valduno-Vega
 station narrow -5.51217,42.29774 Valencia de Don Juan
@@ -6775,9 +6758,8 @@ station narrow -0.88070,41.43914 Valmadrid
 station narrow -3.19061,43.19555 Valmaseda
 station narrow -4.11801,40.28577 Valquejidoso
 station narrow -5.03541,41.84219 Valverde
-station narrow -5.82497,38.21826 ValverdedeLlerena
+station narrow -5.82497,38.21826 Valverde de Llerena
 station narrow -2.79993,43.20647 Vedia
-station narrow -4.11161,36.78175 Velez-Málaga
 station narrow -0.31506,38.47961 Venta de Lanuza
 station narrow -1.81578,43.33243 Ventas
 station narrow -0.75610,41.13568 Ventas de Muniesa
@@ -6789,12 +6771,12 @@ station narrow -2.41725,43.12338 Vergara
 station narrow 0.01052,38.84753 Vergell
 station narrow 1.87903,41.94414 Vidal
 station narrow -4.67255,43.39649 Vidiago
-station narrow -8.73114,42.23254 Vigo-E
+station narrow -8.73114,42.23254 Vigo
 station narrow -3.31556,43.06292 Vigo-Siones
 station narrow 1.88419,42.00889 Viladomiu
 station narrow 2.70736,41.97815 Vilanna
-station narrow 1.63918,41.57505 VilanovadelCami
-station narrow 1.12759,41.10291 Vilaseca (estrecha)
+station narrow 1.63918,41.57505 Vilanova del Camí
+station narrow 1.12759,41.10291 Vilaseca
 station narrow -4.30099,40.27396 Villa del Prado
 station narrow -6.31849,42.93512 Villablino
 station narrow -2.00671,43.19355 Villabona-Cizurquil
@@ -6811,25 +6793,26 @@ station narrow -5.20679,41.95180 Villamuriel de Campos
 station narrow -4.82919,41.69744 Villanubla
 station narrow -4.77789,42.78925 Villanueva de Arriba
 station narrow -0.51277,39.08041 Villanueva de Castellón
-station narrow -4.62852,38.33348 Villanueva de Cordoba
+station narrow -4.62852,38.33348 Villanueva de Córdoba
 station narrow -5.40549,41.98961 Villanueva del Campo
 station narrow -7.19015,43.34890 Villaodrid
 station narrow -5.55699,42.63807 Villaquilambre
-station narrow -4.91077,42.04600 Villaramiel
 station narrow -2.61919,42.95831 Villareal
 station narrow -2.31223,43.09497 Villareal de Urreucha
 station narrow -5.56125,42.62905 Villaromana
+station narrow -4.91077,42.04600 Villarramiel
 station narrow -3.26273,43.10570 Villasana de Mena
 station narrow -6.23721,42.94388 Villaseca de Laciana
 station narrow -5.54931,42.65757 Villasinta
 station narrow -1.60761,42.83117 Villava
 station narrow -3.70353,43.41132 Villaverde
-station narrow -3.24979,43.24141 Villaverde(Bilbao)
+station narrow -3.24979,43.24141 Villaverde (Bilbao)
 station narrow -4.68543,42.81834 Villaverde-Tarilonte
 station narrow -4.21958,38.78899 Villazaide
-station narrow -0.86908,38.63382 Villena (estrecha)
+station narrow -0.86908,38.63382 Villena
 station narrow -4.19359,43.32367 Virgen de la Penya
 station narrow -0.93621,40.87166 Vivel del Rio
+station narrow -4.11161,36.78175 Vélez-Málaga
 station narrow -0.21424,39.02566 Xeraco
 station narrow -1.67784,43.22600 Yanci-Aranaz
 station narrow -2.96867,40.35374 Yebra
@@ -6841,7 +6824,7 @@ station narrow -3.13321,43.21275 Zalla
 station narrow -2.86484,43.28446 Zamudio
 station narrow -1.95409,43.29447 Zapiain
 station narrow -3.01659,43.23339 Zaramillo
-station narrow -4.78512,41.66323 Zaratan
+station narrow -4.78512,41.66323 Zaratán
 station narrow -2.17011,43.28431 Zarauz
 station narrow -2.97492,43.27301 Zorrotza
 station narrow -2.85502,43.22784 Zuazo
@@ -6851,7 +6834,9 @@ station narrow -2.44076,43.06228 Zubilliaga
 station narrow -2.10074,42.65818 Zufia
 station narrow -2.69271,43.25216 Zugaztieta
 station narrow -2.25123,43.29216 Zumaya
-station narrow -2.29960,42.68839 Zuñiga
+station narrow -2.29960,42.68839 Zúñiga
+station narrow -0.09278,38.56781 l'Alfàs del Pi
+station narrow -2.46580,43.18721 Éibar
 station narrow -3.37830,38.01246 Úbeda-San Jose
 # Fc. Langreo
 track gauge1440 single -5.68538,43.31092 -5.68237,43.31061 -5.67833,43.31102 -5.67352,43.31273 -5.67103,43.31567
@@ -6961,7 +6946,7 @@ track gauge1435 double 2.09162,41.42735 2.09163,41.42735
 # Stations, gauge1435
 station gauge1435 2.09057,41.50062 Bellaterra
 station gauge1435 2.15206,41.39967 Gracia
-station gauge1435 2.15530,41.39629 Gracia 1
+station gauge1435 2.15530,41.39629 Gracia
 station gauge1435 2.13614,41.39775 La Bonanova
 station gauge1435 2.07369,41.44562 La Floresta
 station gauge1435 2.03357,41.52869 Les Fonts
@@ -6970,12 +6955,12 @@ station gauge1435 2.13117,41.39777 Les Tres Torres
 station gauge1435 2.06147,41.46939 Mira-sol
 station gauge1435 2.14280,41.39866 Muntaner
 station gauge1435 2.11247,41.41085 Peu del Funicular
-station gauge1435 2.16994,41.38561 Plaza de Cataluña (FGC)
+station gauge1435 2.16994,41.38561 Plaza de Cataluña
 station gauge1435 2.15841,41.39243 Provenza
 station gauge1435 2.03001,41.48679 Rubí
 station gauge1435 2.10121,41.54272 Sabadell Centro
 station gauge1435 2.11010,41.54681 Sabadell Rambla
-station gauge1435 2.07834,41.46803 Sant Cugat del Vallés
+station gauge1435 2.07834,41.46803 Sant Cugat del Vallès
 station gauge1435 2.07613,41.48999 Sant Joan
 station gauge1435 2.12647,41.39778 Sarrià
 station gauge1435 2.12636,41.40043 Sarriá
@@ -7011,7 +6996,7 @@ station gauge1220 -7.06309,37.51954 Medio de Millar
 station gauge1220 -6.84337,37.70944 Mina de la Zarza
 station gauge1220 -7.07380,37.45024 S. Bartolomé
 station gauge1220 -7.09826,37.59747 Tharsis
-station gauge1220 -7.02611,37.62807 Villanueva de los Cruces
+station gauge1220 -7.02611,37.62807 Villanueva de las Cruces
 station gauge1220 -6.96055,37.25972 Zafra a Huelva
 # Sestao-Galdames
 track gauge1150 single -3.09539,43.30863 -3.09390,43.30846 -3.09373,43.30788 -3.09491,43.30683 -3.09549,43.30577 -3.09520,43.30451 -3.09427,43.30447 -3.09321,43.30566 -3.09166,43.30588
@@ -7092,7 +7077,7 @@ station gauge1067 -6.55217,37.58997 Berrocal
 station gauge1067 -6.76273,37.63718 Bueyes
 station gauge1067 -6.82697,37.42608 Cabezo Mayas
 station gauge1067 -6.61352,37.69279 Campillo
-station gauge1067 -0.97656,37.60367 Cartagena-FEVE
+station gauge1067 -0.97656,37.60367 Cartagena
 station gauge1067 -6.64941,37.68180 El Buitron
 station gauge1067 -6.72844,37.63793 El Buitron
 station gauge1067 -6.66840,37.73744 El Canonigo
@@ -7105,7 +7090,7 @@ station gauge1067 -6.95028,37.25478 Huelva-La Esperanza
 station gauge1067 -6.54002,37.65079 Jaramar
 station gauge1067 -0.89238,37.61355 La Esperanza
 station gauge1067 -6.65722,37.74505 La Poderosa
-station gauge1067 -0.87737,37.61173 La Unión (Estación vieja)
+station gauge1067 -0.87737,37.61173 La Unión
 station gauge1067 -0.83605,37.62622 La Unión (mercado)
 station gauge1067 -6.57717,37.54566 Las Cañas
 station gauge1067 -0.70812,37.63347 Los Blancos-Descargadero
@@ -7123,8 +7108,8 @@ station gauge1067 -6.84081,37.48638 Pallares
 station gauge1067 -6.67535,37.61578 Pozuelo
 station gauge1067 -6.67144,37.74898 Puente del Rio Odiel
 station gauge1067 -6.65930,37.71974 Rio Tintillo
-station gauge1067 -6.59379,37.69601 Rio Tinto(Estación)
 station gauge1067 -6.56849,37.69415 Rio Tinto-Enlace
+station gauge1067 -6.59379,37.69601 Río Tinto-Estación
 station gauge1067 -6.67287,37.76265 San Platon
 station gauge1067 -6.84833,37.60271 Sotiel Coronada
 station gauge1067 -6.66087,37.69955 Traslasierra
@@ -7178,9 +7163,9 @@ track gauge914 single 2.71580,39.76586 2.71478,39.76796 2.71012,39.77234 2.70433
 # Stations, gauge914
 station gauge914 2.90143,39.56558 Algaida
 station gauge914 2.75617,39.50712 Arenal
-station gauge914 3.35204,39.69064 Artá
+station gauge914 3.35204,39.69064 Artà
 station gauge914 3.03349,39.35265 Baños de S. Juan
-station gauge914 2.84226,39.69298 Benisalem
+station gauge914 2.84226,39.69298 Binissalem
 station gauge914 2.69361,39.69688 Buñola
 station gauge914 3.01729,39.42685 Campos
 station gauge914 3.07809,39.47138 Canteras
@@ -7193,12 +7178,12 @@ station gauge914 2.90491,39.71844 Inca
 station gauge914 3.02833,39.77028 La Puebla
 station gauge914 3.05947,39.34090 Las Salinas
 station gauge914 3.09166,39.34663 Llombars
-station gauge914 2.86911,39.71641 Llosela
+station gauge914 2.86911,39.71641 Lloseta
 station gauge914 2.99471,39.71125 Llubí
 station gauge914 2.88476,39.48640 Lluchmayor
 station gauge914 3.20255,39.56996 Manacor
-station gauge914 2.73626,39.63135 Marratxi
-station gauge914 2.97808,39.56214 Montuiri
+station gauge914 2.73626,39.63135 Marratxí
+station gauge914 2.97808,39.56214 Montuïri
 station gauge914 3.03227,39.73448 Muro
 station gauge914 2.65620,39.57773 Palma
 station gauge914 3.11678,39.61479 Petra
@@ -7208,14 +7193,14 @@ station gauge914 2.63206,39.56843 Puerto Mallorca
 station gauge914 2.75386,39.52682 San Francesch
 station gauge914 3.02494,39.62033 San Juan
 station gauge914 3.28721,39.60643 San Lorenzo
-station gauge914 2.83998,39.62623 Santa Eugenia
+station gauge914 2.83998,39.62623 Santa Eugènia
 station gauge914 2.77450,39.65292 Santa María (Mallorca)
-station gauge914 3.12459,39.35191 Santaña
+station gauge914 3.12459,39.35191 Santanyí
 station gauge914 3.01440,39.64361 Sineu
-station gauge914 2.71580,39.76586 Soller
 station gauge914 2.69670,39.79667 Soller (puerto)
 station gauge914 2.66101,39.61918 Son Sardina
 station gauge914 3.36080,39.62356 Son Servera
+station gauge914 2.71580,39.76586 Sóller
 # Ferrocarril de la Mina El Carpio , San Telmo y Lomero Poyatos, a la Estacion de Valdelamusa
 track gauge762 single -6.85546,37.77763 -6.85430,37.77866 -6.85393,37.77981 -6.85417,37.78013
 track gauge762 single -6.85417,37.78013 -6.85046,37.77997 -6.84839,37.77905 -6.84709,37.77912 -6.84333,37.77788 -6.84119,37.77822 -6.83825,37.77754 -6.83627,37.77756 -6.83562,37.77778 -6.83571,37.77883 -6.83534,37.77946 -6.83293,37.77969 -6.83288,37.78039 -6.83368,37.78141 -6.83322,37.78238 -6.82790,37.78378 -6.82680,37.78381 -6.82518,37.78356 -6.82469,37.78320 -6.82402,37.78044 -6.82161,37.78039 -6.81918,37.78217 -6.81823,37.78165 -6.81741,37.78049 -6.81553,37.78023 -6.81396,37.77955 -6.81320,37.77982 -6.81342,37.78070 -6.81183,37.78116 -6.80992,37.78094 -6.80832,37.78039 -6.80829,37.77973 -6.80969,37.77894 -6.81060,37.77823
@@ -7304,7 +7289,7 @@ station gauge750 -0.10266,39.89744 Burriana-Norte
 station gauge750 -3.77799,38.70908 Calzada de Calatrava
 station gauge750 -6.13326,43.17634 Campiello
 station gauge750 -3.47565,37.15735 Canales
-station gauge750 2.87173,41.88567 Cassa de la Selva
+station gauge750 2.87173,41.88567 Cassà de la Selva
 station gauge750 -5.98288,43.29245 Castañedo
 station gauge750 3.02980,41.81354 Castell d´Aro
 station gauge750 -3.53848,37.15557 Cenes
@@ -7332,13 +7317,13 @@ station gauge750 -3.50359,37.16331 Pinos Genil
 station gauge750 -0.03856,39.98234 Plaza de la Paz
 station gauge750 -6.01869,43.24878 Proaza
 station gauge750 2.83988,41.93680 Quart
-station gauge750 3.03272,41.78534 Sant Feliu de Guixols
 station gauge750 3.03586,41.78003 Sant Feliu de Guixols-Puerto
+station gauge750 3.03272,41.78534 Sant Feliu de Guíxols
 station gauge750 3.00177,41.81274 Santa Cristina
 station gauge750 -6.11854,43.17752 Santianes
 station gauge750 -5.96710,43.34838 Soto de Abajo
 station gauge750 -6.10343,43.15547 Teverga
-station gauge750 -3.39673,38.76367 Valdepeñas-Via estrecha
+station gauge750 -3.39673,38.76367 Valdepeñas
 station gauge750 -6.00139,43.27112 Villanueva-San Roman
 station gauge750 -0.10457,39.94194 Villareal-enlace
 # Girona-Flassa-Palamos
@@ -7370,8 +7355,8 @@ track palamos single 2.82651,42.02082 2.82506,42.01798
 # Stations, palamos
 station palamos 2.76792,42.11443 Banyoles
 station palamos 2.79939,42.09435 Borgoña
-station palamos 3.01585,41.98878 Corca
 station palamos 2.81494,42.08771 Cornellá del Terri
+station palamos 3.01585,41.98878 Corçà
 station palamos 2.82356,41.99173 Gerona-Pont Mayor
 station palamos 2.81566,42.07260 La Bañeta
 station palamos 3.03416,41.96504 La Bisbal de l'Empordà
@@ -7382,13 +7367,13 @@ station palamos 2.78184,42.10623 Mata
 station palamos 3.14819,41.90730 Mont-ras
 station palamos 3.16833,41.92276 Palafrugell
 station palamos 3.15595,41.91725 Palafrugell-Ciudad
-station palamos 3.12715,41.84550 Palamos
-station palamos 2.82514,42.00397 PontMayor
+station palamos 3.12715,41.84550 Palamós
+station palamos 2.82514,42.00397 Pont Mayor
 station palamos 3.09593,41.95130 Sant Climent de Peralta
 station palamos 2.94606,42.04911 Sant Joan de Mollet
 station palamos 3.13007,41.85776 Sant Joan de Palamós
 station palamos 2.82506,42.01798 Sarriá del Ter
-station palamos 3.12365,41.94792 Torrente(Girona)
+station palamos 3.12365,41.94792 Torrente (Girona)
 station palamos 3.13997,41.87674 Vall-llobrega
 station palamos 3.05466,41.95832 Vulpellac
 # Laviana a Rioseco

@@ -14,6 +14,7 @@ Longitude and latitude are degrees (WGS84). Lines that meet must give the same p
 hexmap.py <map> <rails> replaces the railways and stations of a map with those of that file, and
 touches nothing else, so it needs none of the downloads of spain.py. Lines with no course come out
 close to those of spain.py but not identical: the map does not keep how rough each hexagon is.
+It also gives the towns of names.txt, beside <rails>, the name they had in 1936.
 
 The file, all little-endian, grids row by row with one byte a hexagon:
   "HEX2"  i16 w, h  f32 size, west, east, south, north  u16 provinces, each a text (u8 length, UTF-8)
@@ -24,7 +25,7 @@ The file, all little-endian, grids row by row with one byte a hexagon:
   u8 other networks, each text, u8 narrow, u32 hexagons, each u32 index, u8 track, u8 double track
   u16 stations, each i16 column, row, u8 network (0 broad, 1 narrow, 2 the first of the others), text
 "HEX1" had neither the narrow grids, the networks nor the stations."""
-import heapq, math, struct, sys
+import heapq, math, os, struct, sys
 
 # Lambert conformal conic, true at 37.5 N and 42 N; kilometres from 40 N 3 W
 _R = 6371.0
@@ -257,8 +258,25 @@ def towns_of(rest):
         c, r, _, _ = get('hhHB'); n = get('B')[0]; where.setdefault(rest[at:at + n].decode(), (c, r)); at += n
     return where
 
+def names_1936(folder):
+    """today's name -> that of 1936, from names.txt; nothing if the folder has none."""
+    path = os.path.join(folder, 'names.txt')
+    if not os.path.exists(path): return {}
+    return dict(l.rstrip('\n').split('|') for l in open(path, encoding='utf-8') if l[0] != '#' and l.strip())
+
+def rename(rest, names):
+    """The rivers and towns of a map as stored, with other names for some towns."""
+    at = 2
+    for _ in range(struct.unpack_from('<H', rest)[0]): at += 3 + 8 * struct.unpack_from('<H', rest, at + 1)[0]
+    out = [rest[:at + 2]]; count, = struct.unpack_from('<H', rest, at); at += 2
+    for _ in range(count):
+        n = rest[at + 7]; name = rest[at + 8:at + 8 + n].decode()
+        out += rest[at:at + 7], text(names.get(name, name)); at += 8 + n
+    return b''.join(out) + rest[at:]
+
 def relay(map_path, rails_path):
     header, provinces, grids, heights, rest, *_ = read(map_path)
+    rest = rename(rest, names_1936(os.path.dirname(rails_path)))
     w, h, size, west, east, south, north = header; grid = Grid(w, h, size, west, north)
     land = lambda c, r: grids[0][r * w + c] != 0
     river = lambda c, r: grids[3][r * w + c]

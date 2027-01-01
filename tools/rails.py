@@ -11,7 +11,7 @@ closed by then; but what it opens from 1936 to 1945 or closes from 1930 to 1936 
 rail_changes.txt, and this program stops if something is not.
 It also stops if the database does not add up to the control count below. Then lay the map:
   python3 tools/hexmap.py data/spain.map data/spain/rail.txt"""
-import glob, math, os, struct, sys, zipfile
+import glob, math, os, struct, sys, unicodedata, zipfile
 sys.dont_write_bytecode = True
 import hexmap
 
@@ -86,17 +86,32 @@ def doubtful(row):
     return YEAR <= opened <= DOUBT[1] or 0 < opened < YEAR and DOUBT[0] <= closed <= YEAR
 
 def read_changes(path):
-    """The networks, [(what, gauge file, line, section or *, station, #track or '')] and [(line, lon, lat)]; see the file itself."""
-    nets, rules, bends = [], [], []
+    """The networks, [(what, gauge file, line, section or *, station, #track or '')], [(line, lon, lat)] and
+    {(gauge file, line or *, station): its name in 1936}; see the file itself."""
+    nets, rules, bends, names = [], [], [], {}
     for number, text in enumerate(open(path, encoding='utf-8'), 1):
         text = text.strip()
         if not text or text[0] == '#': continue
         cell = [c.strip() for c in text.split('|')]
         if cell[0] == 'net' and len(cell) == 3: nets.append((cell[1], cell[2]))
         elif cell[0] == 'bend' and len(cell) == 3: bends.append((cell[1], tuple(map(float, cell[2].split(',')))))
+        elif cell[0] == 'name' and len(cell) == 5 and cell[1] in FILES and tuple(cell[1:4]) not in names: names[tuple(cell[1:4])] = cell[4]
         elif len(cell) == 5 and cell[1] in FILES and cell[0].removeprefix('open ') in ('shut', 'stay', *hexmap.NETS, *(n for n, _ in nets)): rules.append(tuple(cell))
         else: sys.exit(f'{path}:{number}: cannot read this line')
-    return nets, rules, bends
+    return nets, rules, bends, names
+
+def bare(name): return ''.join(c for c in unicodedata.normalize('NFD', name.lower()) if c.isalnum())
+
+def speller():
+    """A station named like the town in its hexagon or in the next one, but for accents, capitals and spaces,
+    is written as the town is: the game takes the station of a town by its name."""
+    header, *_, rest, _, _ = hexmap.read(f'{HERE}/../spain.map'); w, h, size, west, _, _, north = header
+    grid = hexmap.Grid(w, h, size, west, north); towns = {}
+    for town, hexagon in hexmap.towns_of(hexmap.rename(rest, hexmap.names_1936(HERE))).items(): towns.setdefault(hexagon, []).append(town)
+    def spell(name, lon, lat):
+        c = grid.cell(*hexmap.km(lon, lat))
+        return next((t for n in (c, *grid.around(*c)) for t in towns.get(n, ()) if bare(t) == bare(name)), name)
+    return spell
 
 def length(points): return sum(math.dist(p, q) for p, q in zip(points, points[1:])) / 1000
 
@@ -119,7 +134,7 @@ def bent(course, through):
     return [p for i, p in enumerate(out) if not i or p != out[i - 1]]
 
 def main(folder, target):
-    nets, rules, bends = read_changes(f'{HERE}/rail_changes.txt'); used = [0] * len(rules)
+    nets, rules, bends, renamed = read_changes(f'{HERE}/rail_changes.txt'); used = [0] * len(rules); called = set(); spell = speller()
     def where(row, gauge, station=''):
         """Network of a track or a station, or shut. The first rule that fits: "stay" and "open" are
         for what the database has closed on the date, the others for what it has open."""
@@ -144,9 +159,11 @@ def main(folder, target):
             to = where(row, gauge, row['NAME'])
             if open_then(row) != (to != 'shut'): (away if to == 'shut' else back).append((gauge, row, 0, 1))
             if to == 'shut': continue
-            stations.append([to, gauge, row, parts[0][0]])
+            old = ' '.join(row['NAME'].split()); key = next((k for k in ((gauge, row['LINE'], old), (gauge, '*', old)) if k in renamed), None); called.add(key)
+            stations.append([to, gauge, {**row, 'NAME': spell(renamed.get(key, old), *degrees(parts[0][0]))}, parts[0][0]])
     for rule, n in zip(rules, used):
         if not n: sys.exit(f'rail_changes.txt: nothing in the database fits {MARK.join(rule)}')
+    for key in renamed.keys() - called: sys.exit(f'rail_changes.txt: no open station is called {MARK.join(key)}')
 
     # a station runs on the track it stands on, whatever line the database writes beside it
     cells = {}
@@ -189,7 +206,7 @@ def main(folder, target):
                 if title != row['LINE']: title = row['LINE']; f.write(f'# {title}\n')
                 f.write(f"track {to} {'double' if twice else 'single'} {course(row['LINE'], simplify(p, fixed))}\n")
             f.write(f'# Stations, {name}\n')
-            for to, _, row, p in sorted((s for s in stations if s[0] == name), key=lambda s: s[2]['NAME']): f.write(f"station {to} {spot(degrees(p))} {' '.join(row['NAME'].split())}\n")
+            for to, _, row, p in sorted((s for s in stations if s[0] == name), key=lambda s: s[2]['NAME']): f.write(f"station {to} {spot(degrees(p))} {row['NAME']}\n")
         f.write('# Outside Spain: rail_abroad.txt\n' + open(f'{HERE}/rail_abroad.txt', encoding='utf-8').read())
 
     print('\nkm in the projection of the database, km over the ground, stations')

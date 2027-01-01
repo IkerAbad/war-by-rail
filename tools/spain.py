@@ -99,7 +99,9 @@ def table(f): return [l.rstrip('\n').split('|') for l in open(f'{ROOT}/spain/{f}
 for shown, name, people, flags in table('places.txt'): add(shown, 'ES', name, int(people), flags)
 for shown, name, cc, people, flags in table('abroad.txt'): add(shown, cc, name, int(people), flags)
 taken = {(c, r) for c, r in where.values()}; known = {t[0] for t in towns}
+then = hexmap.names_1936(f'{ROOT}/spain')
 for name, cc, lon, lat, people in sorted(villages, key=lambda v: -v[4]):
+    name = then.get(name, name)
     x, y = km(lon, lat); c, r = cell(float(x), float(y))
     if 0 <= c < W and 0 <= r < H and is_land[r, c] and (c, r) not in taken: taken.add((c, r)); towns.append((name, c, r, 0, 8 if cc != 'ES' else 0))
 

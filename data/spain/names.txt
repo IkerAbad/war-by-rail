@@ -1,0 +1,12 @@
+# Towns that had another name on 20 July 1936. Name in GeoNames|name in 1936
+# Not complete: these are the ones met while checking the stations. The spelling of today in Catalan, Galician or Basque has not been looked at
+# source: INE, Alteraciones de los municipios: Onteniente in every census from 1842 to 1981, Ontinyent since 1991. https://www.ine.es/intercensal/intercensal.do?search=3&codigoProvincia=46&codigoMunicipio=184
+Ontinyent|Onteniente
+# source: renamed in July 1941. El Español, 23 November 2025, https://www.elespanol.com/castilla-y-leon/region/20251123/pueblos-mismo-dilema-herencia-franquista-gobierno-quiere-eliminar-castilla-leon/1003744021002_0.html
+Quintanilla de Onésimo|Quintanilla de Abajo
+# source: the same article: Alcocero until 1937, after the death of Mola
+Alcocero de Mola|Alcocero
+# source: Azaña until 19 October 1936. Asociación Manuel Azaña, https://www.manuelazana.org/numancia-de-la-sagra-debate-cambiar-su-nombre-actual-por-el-que-tuvo-antes-de-la-guerra-civil-azana/
+Numancia de la Sagra|Azaña
+# source: decree of 22 October 1952. El Mirón de Soria, https://elmirondesoria.es/provincia/comarca-de-pinares/pleno-urgente-para-cambiar-el-nombre-de-san-leonardo-de-yaguee
+San Leonardo de Yagüe|San Leonardo

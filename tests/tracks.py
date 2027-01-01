@@ -95,3 +95,9 @@ with tempfile.TemporaryDirectory() as d:                      # a "HEX2" file co
     assert (30, 30) in reach(net(0, 0), (30, 10)) and (30, 30) not in reach(net(4), (2, 10))
     assert net(5) == net(4) and not any(map(any, net(8)))
 print('tracks: all promises hold')
+
+# other names for some towns: nothing else of the map changes, and the rivers before them are stepped over
+word = hexmap.text
+def places(*names): return struct.pack('<HBH', 1, 2, 2) + bytes(16) + struct.pack('<H', len(names)) + b''.join(struct.pack('<hhHB', i, 7, 12, 1) + word(n) for i, n in enumerate(names))
+assert hexmap.rename(places('Ontinyent', 'Albaida'), {'Ontinyent': 'Onteniente'}) == places('Onteniente', 'Albaida')
+assert hexmap.rename(places('Ontinyent', 'Albaida'), {}) == places('Ontinyent', 'Albaida')

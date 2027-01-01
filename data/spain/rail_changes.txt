@@ -6,6 +6,7 @@
 # net | name | how it is drawn
 # <net, or shut> | file of the database, broad or narrow | LINE | SECTION or * | NAME of one station, # and F_ID of one track, or nothing
 # open <net>, or stay | the same, for what the database has closed on the date: it was not, or it was
+# name | file | LINE or * | NAME | name in July 1936
 # bend | LINE | lon,lat   the course is taken through that point, so as not to share a hexagon with a line it never met
 # The first line that fits counts. What fits none stays in the network of its file, or closed if the database closes it;
 # but what the database opens from 1936 to 1945 or closes from 1930 to 1936 must have a line here.
@@ -55,6 +56,7 @@ stay | broad | Santigo-La Coruña | * |
 stay | narrow | Ferrocarril de Sierra Nevada | Guejar Sierra-Maitena |
 stay | narrow | Ferrocarril de Sierra Nevada | Maitena-Barranco de San Juan |
 # Trubia-Quirós, 750 mm: March or October 1884, closed in 1963. The branch of Teverga, Perihuela-Entrago, was finished about 1902.
+# Against it: Peris Torner writes, without more, "La línea fue clausurada en 1910".
 # The database opens both in 1941 under the name Teverga-Santianes-Perihuela. Nobody says that they stopped in the thirties.
 # source: J. M. Fernández Álvarez, El ferrocarril minero de Teverga, Vía Libre, 15 November 2013, https://vialibre-ffe.com/noticias.asp?not=11579; J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-trubia-a-quiros/; https://viasverdes.com/en/itineraries/senda-del-oso/historia-del-ferrocarril.asp; "casi ochenta años de actividad ininterrumpida", https://www.eldiario.es/spin/trazado-20-kilometros-docena-tuneles-tren-minero-primer-ferrocarril-utilizo-ancho-via-750-milimetros-pm_1_13748056.html
 open gauge750 | narrow | Teverga-Santianes-Perihuela | * |
@@ -191,6 +193,229 @@ gauge600 | narrow | Manresa-Olvan | Guardiola-Pobla de Lillet |
 # source: Peñarroya-Puertollano PT/ferrocarril-de-penarroya-a-puertollano-y-fuente-del-arco/; La Carolina PT/3755/; La Loma PT/ferrocarril-de-la-loma-linea-de-baeza-a-ubeda/; Málaga PT/ferrocarriles-suburbanos-de-malaga/; trams of Granada JO/2015/01/los-tranvias-historicos-de-granada.html; Aznalcóllar PT/ferrocarril-de-minas-de-aznalcollar-al-rio-guadalquivir-camas/
 # source: Vigo-Porriño PT/tranvia-de-mondariz-a-vigo-y-porrino/; Vigo-Bayona and Gondomar PT/tranvia-de-la-ramallosa-a-bayona-y-gondomar-vigo-a-bayona-y-gondomar/
 # FEVE, on its creation in 1965, had 87 km of 1,067 (Buitrón 70 and Cartagena 17), 150 of 915 and 61 of 750, and the rest a metre: JO/2013/01/feve-i.html
+
+# === Stations that were not there yet ===
+# The database gives to every station the year of its line, so a halt of the eighties on a line of 1861 passes for one of 1861.
+# Around Madrid: El Casar, 2003; El Barrial, 1994; El Tejar, 1989; Coslada and La Serna, 1983; San Cristóbal Industrial, 1973; Pinar de las Rozas, 1961.
+# source: Consorcio Regional de Transportes de Madrid, El ferrocarril en Madrid 1851-2021, https://www.crtm.es/media/ljvhutqm/plano_historia_ffcc_madrid.pdf
+shut | broad | Madrid-Aranjuez | * | El Casar
+shut | broad | Madrid-Aranjuez | * | San Cristobal Industrial
+shut | broad | Madrid-Irún | * | El Barrial-Centro Comercial
+shut | broad | Madrid-Irún | * | El Tejar
+shut | broad | Madrid-Irún | * | Pinar
+shut | broad | Madrid-Zaragoza | * | Coslada
+shut | broad | Madrid-Malpartida de Plasencia | * | La Serna
+# Aluche, Fanjul, San José de Valderas and El Soto belong to the broad line of 1976; the metre one ran Goya, Campamento, Empalme, Cuatro Vientos, Alcorcón, Colonia Ramírez, Móstoles.
+# source: the same plan; J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-madrid-a-villa-del-prado-y-almorox/
+shut | narrow | Madrid-Almorox | * | Aluche
+shut | narrow | Madrid-Almorox | * | Fanjul
+shut | narrow | Madrid-Almorox | * | San Jose de Valderas
+shut | narrow | Madrid-Almorox | * | Mostoles-El Soto
+# Valdelagrana, 26 November 2008.
+# source: La Voz de Jerez, http://www.lavozdigital.es/jerez/20081126/ciudadanos/alvarez-valdelagrana-20081126.html
+shut | broad | Sevilla-Jerez-Cádiz | * | Valdelagran
+# Disco Benidorm, 1989, and Costera Pastor, 2008.
+# source: Del Trenet al Metro y al Tram, 30 años en movimiento, VII Congreso de Historia Ferroviaria, pp. 13 and 16, https://www.museodelferrocarril.org/literaturaferroviaria/es/CValenciana/Historia/02-VIICongresoHistoria.pdf
+shut | narrow | Estrategicos Alicante | * | Disco Benidorm
+shut | narrow | Estrategicos Alicante | * | Costera Pastor
+# Parque Principado: the halt of a shopping centre that opened on 23 April 2001.
+# source: Revista Aral, https://www.revistaaral.com/texto-diario/mostrar/3204228/parque-principado-abre-sus-puertas
+shut | narrow | Economicos de Asturias | * | Parque Principado
+
+# === Names of stations ===
+# What the database calls by a name later than July 1936. Renfe dates from 1941 and Feve from 1965, FGC and Euskotren are later still.
+# source: Madrid, the plan above: Getafe-Alicante from 1879, Getafe-Badajoz from 1912, El Plantío-Majadahonda until 1989, Príncipe Pío only from 1994
+name | broad | * | GetafeIndustrial | Getafe-Alicante
+name | broad | * | GetafeB. | Getafe-Badajoz
+name | broad | * | Majadahonda | El Plantío-Majadahonda
+name | broad | * | EstacióndeNorte-Principe Pio | Estación del Norte
+# source: Quintanilla, until 1941, https://ferrocarriles.fandom.com/wiki/Denominaci%C3%B3n_de_las_Estaciones_de_Ferrocarril, and for the town, names.txt
+name | broad | * | Quintanilla de Onesimo | Quintanilla de Abajo
+# source: Zaragoza, Campo Sepulcro until 1972-1974, https://treneando.com/2020/07/27/estaciones-singulares-campo-sepulcro/
+name | broad | * | Zaragoza-El Portillo | Zaragoza-Campo Sepulcro
+# source: the town was Azaña until 19 October 1936, see names.txt. pending, that the station followed it
+name | broad | * | Numancia y Yuncos | Azaña y Yuncos
+# source: Ablaña, of both companies, https://www.gijon.es/sites/default/files/inline-files/MFA_SiguiendoLaVia_0.pdf
+name | broad | * | Ablana-Renfe | Ablaña
+name | narrow | * | Ablana-Feve | Ablaña
+# source: pending, how each company wrote these. Only what was added later is taken off
+name | broad | * | Mieres Renfe | Mieres
+name | broad | * | Santander-Renfe | Santander
+name | broad | * | Plaza de Cataluña (RENFE) | Plaza de Cataluña
+name | narrow | * | Plaza de Cataluña (FGC) | Plaza de Cataluña
+name | narrow | * | Cartagena-FEVE | Cartagena
+name | narrow | * | Nueva Montaña (FEVE) | Nueva Montaña
+name | narrow | * | Valdecilla (FEVE) | Valdecilla
+name | narrow | * | Herrera (Euskotren) | Herrera
+name | narrow | * | Gaintxurizketa (eusko) | Gaintxurizketa
+name | broad | * | Antigua Estación Central | Córdoba
+name | broad | * | Antigua Estación de Cádiz (Sevilla) | Sevilla-Estación de Cádiz
+name | broad | * | Antigua estación de Madrid (Linares) | Linares-Estación de Madrid
+name | broad | * | Valencia-Cabañal (antiga) | Valencia-Cabañal
+name | narrow | * | La Unión (Estación vieja) | La Unión
+# source: pending, its name: Guadiana del Caudillo is a town of 1950, https://es.wikipedia.org/wiki/Guadiana_(Badajoz), and nobody says whether there was a station before it
+name | broad | * | Guadiana del Caudillo | Guadiana
+# source: pending, Plasencia-Empalme or Palazuelo-Empalme: both are older than Monfragüe, and nobody gives the years, https://es.wikipedia.org/wiki/Estaci%C3%B3n_de_Monfrag%C3%BCe
+name | broad | * | Monfrague | Plasencia-Empalme
+# Marks that the database adds to tell two stations apart
+name | broad | * | Anoeta2 | Anoeta
+name | broad | * | Loiola2 | Loiola
+name | broad | * | Hernani2 | Hernani
+name | broad | * | Besain 2 | Beasain
+name | broad | * | Reus 2 | Reus
+name | broad | * | Granollers2 | Granollers
+name | broad | * | La Llagosta 2 | La Llagosta
+name | broad | * | Campredó 2 | Campredó
+name | broad | * | Aranda de Duero-2 | Aranda de Duero
+name | narrow | * | Silla-E | Silla
+name | narrow | * | Irún-E | Irún
+name | narrow | * | Granada-E | Granada
+name | narrow | * | Carcaixent-E | Carcaixent
+name | narrow | * | Vigo-E | Vigo
+name | narrow | * | Mollerusa-E | Mollerussa
+name | narrow | * | Obeilar-E | Obeilar
+name | narrow | * | Arrona-2 | Arrona
+name | narrow | * | Gracia 1 | Gracia
+name | narrow | * | Benimamet-2 | Benimamet
+name | narrow | * | Paterna-2 | Paterna
+name | narrow | * | Muro de Alcoi 2 | Muro de Alcoy
+name | narrow | * | Ribes de Freser 2 | Ribes de Freser
+name | narrow | * | Valdepeñas-Via estrecha | Valdepeñas
+name | narrow | * | Villena (estrecha) | Villena
+name | narrow | * | Vilaseca (estrecha) | Vilaseca
+name | narrow | * | Ponferrada - via estrecha | Ponferrada
+name | narrow | * | Manresa ""Apeaderu"" | Manresa-Apeadero
+# Slips of the database, put right by the town beside the station. Accents, capitals and spaces are put right by rails.py
+# source: GeoNames, https://www.geonames.org, CC BY 4.0, by the towns of spain.map
+name | broad | * | Urieta | Urnieta
+name | broad | * | Ontynient | Onteniente
+name | broad | * | Amepugo | Ameyugo
+name | broad | * | Quintapanalla | Quintanapalla
+name | broad | * | Villadelmiro | Villaldemiro
+name | broad | * | Pradeños de Bureba | Prádanos de Bureba
+name | broad | * | Villafranca de los Barcos | Villafranca de los Barros
+name | broad | * | Medina del Palomar | Medina de Pomar
+name | broad | * | Clares de Ripota | Clarés de Ribota
+name | broad | * | Cabreja del Pinar | Cabrejas del Pinar
+name | broad | * | Amuña-Almanzora | Armuña de Almanzora
+name | broad | * | Villaver de Alto | Villaverde Alto
+name | broad | * | Cebrian de Castro | San Cebrián de Castro
+name | broad | * | Traspaderne | Trespaderne
+name | broad | * | Terrasa | Tarrasa
+name | broad | * | Jabugo-Galaorza | Jabugo-Galaroza
+name | broad | * | Rielsi Viabrea-Breda | Riells i Viabrea-Breda
+name | broad | * | Valcavados | Valcabado
+name | broad | * | Villanueva de la Riscal-Olivares | Villanueva del Ariscal-Olivares
+name | broad | * | Yunquera de Enares | Yunquera de Henares
+name | broad | * | Quintanar Orden | Quintanar de la Orden
+name | broad | * | Mairena Alcor | Mairena del Alcor
+name | broad | * | Rincon Soto | Rincón de Soto
+name | broad | * | Huetar-Tajar | Huétor-Tájar
+name | broad | * | AEscravitude | A Escravitude
+name | broad | * | Aarnoia | A Arnoia
+name | broad | * | Castejon Puente | Castejón del Puente
+name | broad | * | Villaobispo Otero | Villaobispo de Otero
+name | broad | * | Barbadillo de lMercado | Barbadillo del Mercado
+name | broad | * | ArenasIguña | Arenas de Iguña
+name | broad | * | Villanueva-Mesia | Villanueva de Mesía
+name | broad | * | Muñoz grande | Muñogrande
+name | broad | * | Sta.Maria de la Isla | Santa María de la Isla
+name | broad | * | Sta. Maria del Invierno | Santa María del Invierno
+name | broad | * | Sta.Maria de la Alameda-Peguerinos | Santa María de la Alameda-Peguerinos
+name | broad | * | HinojosadelDuero | Hinojosa de Duero
+name | broad | * | Fernan Nunez | Fernán-Núñez
+name | broad | * | Fresno de la Rivera | Fresno de la Ribera
+name | broad | * | Villamuriel Cerrato-Azucarera | Villamuriel de Cerrato-Azucarera
+name | broad | * | El Genoves | Genovés
+name | broad | * | Perdigón Morales del Vino | El Perdigón-Morales del Vino
+name | broad | * | Perelada | Peralada
+name | narrow | * | Masqueta | Masquefa
+name | narrow | * | Beniarras | Beniarrés
+name | narrow | * | Ojocastro | Ojacastro
+name | narrow | * | Huarta | Huarte
+name | narrow | * | Liedna | Liédena
+name | narrow | * | Alhedín | Alhendín
+name | narrow | * | Cauchina | Chauchina
+name | narrow | * | Almonacidad de Zorita | Almonacid de Zorita
+name | narrow | * | Paramos de Sil | Páramo del Sil
+name | narrow | * | Llosela | Lloseta
+name | narrow | * | Morata del Tajuña | Morata de Tajuña
+name | narrow | * | La Granja de Torrehermosa | Granja de Torrehermosa
+name | narrow | * | Villanueva de los Cruces | Villanueva de las Cruces
+name | narrow | * | Cubilla de los Oteros | Cubillas de los Oteros
+name | narrow | * | Villaramiel | Villarramiel
+name | narrow | * | Pozo Almoguera | Pozo de Almoguera
+name | narrow | * | Cuenca de C. | Cuenca de Campos
+name | narrow | * | Santaña | Santanyí
+name | narrow | * | Sant Feliu Pallarols | Sant Feliu de Pallerols
+name | narrow | * | Benisalem | Binissalem
+# The same, but the town is not on the map or is called otherwise there
+# source: pending, no source looked for one by one
+name | broad | * | Vacrisses-Torreblanca | Vacarisses-Torreblanca
+name | broad | * | Securita-Perafort | La Secuita-Perafort
+name | broad | * | Ciordi | Ciordia
+name | broad | * | Ceheqin | Cehegín
+name | broad | * | Sant Vincent de Castellet | Sant Vicenç de Castellet
+name | broad | * | Viso de Alcor | Viso del Alcor
+name | broad | * | BarberadelValles | Barberá del Vallés
+name | broad | * | Villarubia Córdoba | Villarrubia de Córdoba
+name | broad | * | San Juan Mozarrifar | San Juan de Mozarrifar
+name | narrow | * | Benalgabón | Benagalbón
+name | narrow | * | Benajarate | Benajarafe
+name | narrow | * | El izondo | Elizondo
+name | narrow | * | Gijosos de los Oteros | Gigosos de los Oteros
+name | narrow | * | CabezarRubías | Cabezas Rubias
+name | broad | * | Riudecarriles-Bofarell | Riudecanyes-Botarell
+# Words run together by the database
+# source: none needed, only spaces, accents and capitals change
+name | broad | * | AblayAbrucena | Abla y Abrucena
+name | broad | * | AcequiadelPalomo | Acequia del Palomo
+name | broad | * | AlcoleadelRio | Alcolea del Río
+name | broad | * | AldeaMoret | Aldea Moret
+name | broad | * | AldeadelCano | Aldea del Cano
+name | broad | * | AlgardePalancia | Algar de Palancia
+name | broad | * | AlgardePalancia-cambiadero | Algar de Palancia-Cambiadero
+name | broad | * | Baleña-ElsHostalets | Baleña-Els Hostalets
+name | broad | * | Barros-SanFelices | Barros-San Felices
+name | broad | * | Cebrones-SanJuan | Cebrones-San Juan
+name | broad | * | EstaciónMinera de la Calahorra | Estación Minera de la Calahorra
+name | broad | * | EtxarriAranatz | Etxarri Aranatz
+name | broad | * | Faio-LaPobladeMassaluca | Faio-La Pobla de Massaluca
+name | broad | * | FonelasApt | Fonelas-Apartadero
+name | broad | * | FresnoelViejo | Fresno el Viejo
+name | broad | * | Gergal-CruzdeMayo | Gérgal-Cruz de Mayo
+name | broad | * | GilMarquez | Gil Márquez
+name | broad | * | GranollersCentre | Granollers Centre
+name | broad | * | HernanValle | Hernán-Valle
+name | broad | * | Isla de Oleo (NuevaMontaña) | Isla de Óleo (Nueva Montaña)
+name | broad | * | L'AlcudiadeCrespins | L'Alcúdia de Crespins
+name | broad | * | La CalzadadeOropesa | La Calzada de Oropesa
+name | broad | * | La Coruña-SanDiego | La Coruña-San Diego
+name | broad | * | La FargadeBebie | La Farga de Bebié
+name | broad | * | La GrajueLa | La Grajuela
+name | broad | * | La NavadePuertolLa no | La Nava de Puertollano
+name | broad | * | La ParrilLa | La Parrilla
+name | broad | * | Las MalLas | Las Mallas
+name | broad | * | LorcaSutullena(principal) | Lorca-Sutullena
+name | broad | * | Los OjueLos -Lentejuelas | Los Ojuelos-Lentejuelas
+name | broad | * | Los SantosdeMaimona | Los Santos de Maimona
+name | broad | * | MontelaReina | Monte la Reina
+name | broad | * | St. CruzIguña | Santa Cruz-Iguña
+name | narrow | * | Artieda-UrraulBajo | Artieda-Urraúl Bajo
+name | narrow | * | CalaPiteres | Cala Piteres
+name | narrow | * | La Cueva-PenilLa | La Cueva-Penilla
+name | narrow | * | NiñoJesus | Niño Jesús
+name | narrow | * | PontMayor | Pont Mayor
+name | narrow | * | Rio Tinto(Estación) | Río Tinto-Estación
+name | narrow | * | San RoquedelAcebal | San Roque del Acebal
+name | narrow | * | SanTirso | San Tirso
+name | narrow | * | Torrente(Girona) | Torrente (Girona)
+name | narrow | * | VilanovadelCami | Vilanova del Camí
+name | narrow | * | Villaverde(Bilbao) | Villaverde (Bilbao)
+# source: pending, whether these halts were there in 1936: they look like ones of today and nobody has been found who dates them. They stay.
+#   broad: Zarzaquemada, Segunda Aguada and Río Arillo (Cádiz), Landaben and Zizur Mayor, Andoain-centro, Anoeta, Loiola and Intxaurrondo, Bilbao-Parkea, Playa de Garbet,
+#   Arenillas-Apd Militar, Granja Escuela Hnas Chabas; narrow: Cala d'Or, Poble Español, Finca Adoc, La Marina, Universidad (León), Basurto-Hospital
+# source: pending, the names in the Catalan, Galician or Basque of today (Ourense, Lleida, Gaintxurizketa): the companies wrote many of them in Spanish
 
 # === Doubts: kept as the database has them ===
 # source: pending, whether La Loma (Linares-Baeza-Úbeda) was running: it stopped on 21 May 1936, its current cut off for not paying, and on the 27th the State was told to work it for the time being; nobody says when it moved again, https://www.spanishrailway.com/ferrocarril-de-la-loma-linea-de-baeza-a-ubeda/

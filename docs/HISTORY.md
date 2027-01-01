@@ -46,17 +46,19 @@ The program stops if the database does not give the control count, or if somethi
 | Broad gauge, opened by 1936 and not closed (control) | 12,135 | 12,352 | 2,012 |
 | Out: not open yet on 20 July | 94 | 95 | 13 |
 | Out: in the wrong file, metre gauge | 10 | 10 | 2 |
+| Out: halts opened long after the war | 0 | 0 | 8 |
 | In: Silla-Cullera, widened in 1935 | 25 | 26 | 5 |
-| **Broad gauge on the map** | **12,056** | **12,272** | **2,002** |
+| **Broad gauge on the map** | **12,056** | **12,272** | **1,994** |
 | Narrow gauge, opened by 1936 and not closed (control) | 5,058 | 5,156 | 1,346 |
 | Out: a cableway, two lines closed in the twenties, one station out of place | 51 | 52 | 12 |
 | Out: the track was there, but no trains ran | 398 | 404 | 67 |
+| Out: halts opened long after the war | 0 | 0 | 7 |
 | In: Trubia-Quirós and Teverga | 43 | 44 | 8 |
 | In: from the broad file | 10 | 10 | 2 |
-| **Narrow gauge on the map, all widths** | **4,662** | **4,755** | **1,277** |
+| **Narrow gauge on the map, all widths** | **4,662** | **4,755** | **1,270** |
 
 - The database measures on a projection that shortens Spain by about 1.8 %; that is why both columns differ. V. García Lozano ([TST 39, 2019](https://asihf.org/wp-content/uploads/2024/03/TST39_2.pdf), p. 66) quotes 12,253 km of broad and 5,159 of narrow gauge in 1936: his narrow figure counts lines that stood idle.
-- The file has 6 narrow stations more than the table, 1,283: where two gauges meet, the station stands on both.
+- The file has 6 narrow stations more than the table, 1,276: where two gauges meet, the station stands on both.
 - Double track, by the database: 1,470 km of broad gauge and 179 of narrow. Its years for double track are in part approximate, as it says itself. About 2 km at La Puebla de Híjar are in the database twice.
 
 ### What the database gets wrong around the war
@@ -71,7 +73,7 @@ Its years near 1936 are not safe. Everything that it closes from 1930 to 1936 or
 | Cuenca-Utiel; Alcañiz-Bot-Tortosa; Toledo-Bargas | No. Opened in stretches from April 1938 on | García Lozano, pp. 67-74; Cronología, pp. 19-20 |
 | Soria-Castejón; Santiago-La Coruña | No. 30 September 1941 and 14 April 1943 | Cronología, p. 20 |
 | Maitena-Barranco de San Juan, Sierra Nevada | No. 1947, or 1944 by the database | [J. Peris Torner](https://www.spanishrailway.com/tranvia-de-granada-a-el-charcon-sierra-nevada/) |
-| **Trubia-Quirós, 750 mm**, and the branch of Teverga, 42.7 km | **Yes.** Since 1884, and the branch since about 1902. The database says 1941 | J. M. Fernández Álvarez, [Vía Libre, 2013](https://vialibre-ffe.com/noticias.asp?not=11579); [Peris Torner](https://www.spanishrailway.com/ferrocarril-de-trubia-a-quiros/) |
+| **Trubia-Quirós, 750 mm**, and the branch of Teverga, 42.7 km | **Yes.** Since 1884, and the branch since about 1902. The database says 1941 | J. M. Fernández Álvarez, [Vía Libre, 2013](https://vialibre-ffe.com/noticias.asp?not=11579); [Peris Torner](https://www.spanishrailway.com/ferrocarril-de-trubia-a-quiros/), who also writes that it was "clausurada en 1910": not followed, against the others, which have it at work until 1963 |
 | **Silla-Cullera**, 25.4 km | **Yes, in the broad gauge**, since 1 March 1935. The database only has the metre line that it replaced | [Peris Torner](https://www.spanishrailway.com/silla-a-cullera-silla-al-puerto-de-cullera/) |
 | Cariñena-Zaragoza, the metre line; Arriondas-Covadonga; Mazarrón-Puerto | No. Closed in 1933, 1933 and 1935. The last has no source but the database | [Peris Torner](https://www.spanishrailway.com/tranvia-a-vapor-de-arriondas-a-covadonga/) for the second |
 | Costa station, Santander, with 300 m of track | Pending: closed in 1936, the month is not known. Out of the map | Database |
@@ -110,11 +112,22 @@ Lines of one gauge that share a hexagon of 4 km are joined on the map, whether t
 - Right as it is: in Bilbao the lines of Plencia, Munguía and Lezama did meet those of Santander and San Sebastián, by Matico-Azbarren since 15 April 1918 and by Luchana and Sondica ([Olaizola](http://historiastren.blogspot.com/2018/11/la-linea-3-de-metro-de-bilbao-mas-de_96.html), [and on Munguía](http://historiastren.blogspot.com/2015/05/el-ferrocarril-de-lutxana-mungia.html)). On the map they also meet across the estuary, which is false but shortens the way by a few kilometres only.
 - Left, where the way by the real track is 20 km or longer: Getafe, Linares, Casetas (west of Zaragoza), Valencia, San Vicente de Calders and, the longest, Granollers and Montmeló, where the lines of France and San Juan de las Abadesas run side by side and the real way is by Barcelona, 43 km.
 
+### Names of stations
+
+The database writes the names of today. `rail_changes.txt` has each change with its source, and `tools/rails.py` applies them:
+
+- Later names out: Renfe, Feve, FGC and Euskotren; Quintanilla de Onésimo was Quintanilla de Abajo until 1941, Getafe Industrial was Getafe-Alicante, Zaragoza-El Portillo was Campo Sepulcro, Príncipe Pío was the Estación del Norte. Where no source gives the old name, only the addition is taken off and the line says pending: Santander, Mieres, Plaza de Cataluña, Guadiana.
+- 15 halts out because they opened between 1961 and 2008, 11 of them around Madrid. The database gives every station the year of its line, so others like them must remain; those suspected are listed there as pending.
+- Some 70 slips put right (Urnieta, Onteniente, Medina de Pomar), and words run together. Accents and capitals are taken from the town beside the station, because the game finds the station of a town by its name.
+- `names.txt` gives five towns their name of 1936: Onteniente, Quintanilla de Abajo, Azaña, San Leonardo and Alcocero. It is not complete.
+
 ### Still pending
+
+- Whether stations and towns should bear the Spanish name that the companies and the State used in 1936 (Orense, Lérida) or today's: many have today's.
+- Stations whose name joins two places (Galapagar-La Navata) are not recognised as that of the town when it loads in the next hexagon.
 
 - The doubts above, the gauge of Ujo-Turón and the 3 km branch to Parla, which looks like one of today: listed in `rail_changes.txt`.
 - Mollet-Caldas de Montbuy, broad, 15 km, is not in the database: closed in 1932, at work again in 1937.
-- Station names are those of the database, some of them of today (Tres Cantos, Cartagena-FEVE).
 - Trubia stood by Gijón, where there is another place of that name; it is now by its station, 25 km away. The other towns of `places.txt` are where their stations are, or in their province if they had none. The roads around it were laid again by hand, as `tools/spain.py` could not be run.
 
 ### Credit inside the game
