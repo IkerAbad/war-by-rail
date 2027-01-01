@@ -17,6 +17,11 @@ enum class Badge : std::uint8_t {
     kSovietUnion, kPortugal, kFrance, kMexico,
     kLegion, kRegulares, kIfni, kRequete, kFalange, kCntFai, kPoum, kPce, kPsoe, kInternational,
     kAsalto, kGuardiaCivil, kCarabineros, kEuzkadi, kCatalonia,
+    // the other countries, and the bodies
+    kMorocco, kMoroccoSpanish, kIreland, kUnitedKingdom, kUnitedStates, kCanada, kPoland, kCzechoslovakia, kBelgium, kNetherlands, kLuxembourg,
+    kNorway, kDenmark, kSweden, kFinland, kSwitzerland, kAustria, kHungary, kYugoslavia, kBulgaria, kRomania, kGreece, kTurkey, kAlbania,
+    kEstonia, kLatvia, kLithuania, kCuba, kArgentina, kChina, kPhilippines, kCostaRica, kAustralia, kNewZealand, kPanama, kJapan,
+    kBolivia, kParaguay, kElSalvador, kVatican, kNonIntervention, kLeague, kRedCross,
     kBadges
 };
 

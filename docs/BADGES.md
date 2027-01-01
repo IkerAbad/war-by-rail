@@ -1,6 +1,6 @@
 # Badges: flags and emblems for the corner of a unit card
 
-The colour of a card says the side and its sign says the arm and size. The badge in the corner says **where it is from**: the flag of a country, or the emblem of a corps with a character of its own. This is the list to draw from. Nothing here is drawn yet.
+The colour of a card says the side and its sign says the arm and size. The badge in the corner says **where it is from**: the flag of a country, or the emblem of a corps with a character of its own. This is the list to draw from. How they are drawn: `docs/BADGE_ART.md`.
 
 Date format is day month year. "End" means the end of the war, 1 April 1939.
 

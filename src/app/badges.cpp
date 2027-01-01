@@ -9,7 +9,7 @@ enum Who : std::uint8_t { kRed, kBlue, kBoth };             // as in Side, and o
 struct Row { std::string_view key; Badge badge; Who who = kBoth; Day first = kAlways, after = kNever; };   // from the first day to the one before `after`
 
 // The dates of docs/BADGES.md. A key that is there and not here has no drawing, because nobody has found what it was like:
-// mehal_la, estat_catala, ugt, jsu, izquierda_republicana, guardia_republicana, nicaragua.
+// mehal_la, estat_catala, ugt, jsu, izquierda_republicana, guardia_republicana, nicaragua, guatemala.
 // The badge of a militia goes when its unit gets a number in the army, a day of each unit: the unit then stops carrying the key.
 constexpr Row kRows[] = {
     {"spain", Badge::kSpainRepublic, kRed},
@@ -27,6 +27,18 @@ constexpr Row kRows[] = {
     {"guardia_civil", Badge::kGuardiaCivil, kRed, kAlways, 1936y / 8 / 30}, {"guardia_civil", Badge::kGuardiaCivil, kBlue},
     {"carabineros", Badge::kCarabineros},
     {"euzkadi", Badge::kEuzkadi, kBoth, 1936y / 10 / 21}, {"catalonia", Badge::kCatalonia},
+    {"morocco", Badge::kMorocco}, {"tangier", Badge::kMorocco}, {"morocco_spanish", Badge::kMoroccoSpanish, kBoth, 1937y / 1 / 7},
+    {"ireland", Badge::kIreland}, {"united_kingdom", Badge::kUnitedKingdom}, {"united_states", Badge::kUnitedStates}, {"canada", Badge::kCanada},
+    {"poland", Badge::kPoland}, {"czechoslovakia", Badge::kCzechoslovakia}, {"belgium", Badge::kBelgium}, {"netherlands", Badge::kNetherlands},
+    {"luxembourg", Badge::kLuxembourg}, {"norway", Badge::kNorway}, {"denmark", Badge::kDenmark}, {"sweden", Badge::kSweden},
+    {"finland", Badge::kFinland}, {"switzerland", Badge::kSwitzerland}, {"austria", Badge::kAustria}, {"hungary", Badge::kHungary},
+    {"yugoslavia", Badge::kYugoslavia}, {"bulgaria", Badge::kBulgaria}, {"romania", Badge::kRomania}, {"greece", Badge::kGreece},
+    {"turkey", Badge::kTurkey}, {"albania", Badge::kAlbania}, {"estonia", Badge::kEstonia}, {"latvia", Badge::kLatvia},
+    {"lithuania", Badge::kLithuania}, {"cuba", Badge::kCuba}, {"argentina", Badge::kArgentina}, {"china", Badge::kChina},
+    {"philippines", Badge::kPhilippines}, {"costa_rica", Badge::kCostaRica}, {"australia", Badge::kAustralia}, {"new_zealand", Badge::kNewZealand},
+    {"panama", Badge::kPanama}, {"japan", Badge::kJapan}, {"bolivia", Badge::kBolivia}, {"paraguay", Badge::kParaguay},
+    {"el_salvador", Badge::kElSalvador}, {"vatican", Badge::kVatican}, {"non_intervention", Badge::kNonIntervention, kBoth, 1937y / 4 / 20},
+    {"league", Badge::kLeague}, {"red_cross", Badge::kRedCross},
 };
 }  // namespace
 

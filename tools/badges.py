@@ -210,7 +210,7 @@ def _(p):                                                   # anvil, and on it t
         for y in (23, 29, 35): p.line([(x - 3 + s * 5, y), (x - 3 + s * 16, y - .5)], 1.5, 'R')
     p.poly(q((21, 44), (23, 36), (26, 34), (26, 31), (33, 31), (33, 34), (36, 36), (38, 44)), 'W'); p.line(q((29, 32), (40, 8)), 2.2, 'W'); p.poly(q((32, 25), (37, 8), (45, 3), (42, 14), (35, 25)), 'W')
 @art('International', 5 / 8, on(rows('iiiiiiiiii'), 3, 0, *ink('R', '..........', '....xx....', '....xx....', '....xx....', '...xxxx...', '...xxxx...', '..xxxxxx..', '.xxx..xxx.', 'xx......xx', '..........')))
-def _(p): p.field('i'); p.star(p.w / 2, 60, 52, 'R', 3, .3)
+def _(p): p.field('i'); p.star(p.w / 2, 62, 54, 'R', 3, .24)
 @art('Asalto', 5 / 8, on(rows('NNNNNNNNNN'), 1, 1, *ink('i', '.xxxx...xxxx..', 'xx..xx.xx..xx.', 'xx.....xx.....', 'xx......xxxx..', 'xx.........xx.', 'xx..xx.xx..xx.', '.xxxx...xxxx..')))
 def _(p):
     p.field('N'); x = p.w / 2; letter_c(p, x - 8, 63, 27, 7, 'i'); letter_s(p, x + 9, 63, 30, 10.5, 'N'); letter_s(p, x + 9, 63, 30, 7, 'i'); p.line(bow(x - 8, 63, 21.6, -75, -48, 27), 7, 'i'); mural(p, x, 27, 50, 'i', 'N')
@@ -233,6 +233,140 @@ def _(p):
 def _(p): p.field('R'); p.line([(-20, -20 / p.w * 100), (p.w + 20, 100 + 20 / p.w * 100)], 15.4, 'G'); p.line([(-20, 100 + 20 / p.w * 100), (p.w + 20, -20 / p.w * 100)], 15.4, 'G'); p.box(0, 42.3, p.w, 57.7, 'W'); p.box(p.w / 2 - 7.7, 0, p.w / 2 + 7.7, 100, 'W')
 @art('Catalonia', 2 / 3, rows('YRYRYYRYRY'))
 def _(p): p.lying(*[('R' if i % 2 else 'Y', 1) for i in range(9)])
+
+# --- the other countries: trade, ships, volunteers, diplomacy ---------------------------------------
+# Where the list has no proportions for a flag (Netherlands, Denmark, Australia, New Zealand) it takes those of the box, 5 to 8.
+WEDGE = 1, 3, 5, 6, 8, 8, 6, 5, 3, 1
+def wedge(base, c): return [c * n + r[n:] for n, r in zip(WEDGE, base)]
+def triangle(p, x, c): p.poly([(0, 0), (x, 50), (0, 100)], c)
+def cross(p, c, x, w, y, h): p.box(x, 0, x + w, 100, c); p.box(0, y, p.w, y + h, c)
+def lines_star(p, x, y, r, w, c): p.line([(x + r * sin(4 * pi * i / 5), y - r * cos(4 * pi * i / 5)) for i in range(7)], w, c, True)
+def union(p, x, y, w, h):                                   # the red saltire turns around the white one
+    q = Paint(round(w / h * 60), 60); W = q.w; l = hypot(W, 100); q.field('N')
+    for s in (-1, 1): a, b = (-W * .1, 50 - s * 60), (W * 1.1, 50 + s * 60); q.line([a, b], 20, 'W')
+    for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        o, e = (W / 2, 50), (W / 2 + sx * W * .6, 50 + sy * 60)
+        m = ((e[1] - o[1]) / l / .6 * 3.4, (o[0] - e[0]) / l / .6 * 3.4)      # towards the arm that follows it, against the clock
+        q.line([(o[0] + m[0], o[1] + m[1]), (e[0] + m[0], e[1] + m[1])], 6.7, 'R')
+    q.box(W / 2 - 16.7, 0, W / 2 + 16.7, 100, 'W'); q.box(0, 33.3, W, 66.7, 'W'); q.box(W / 2 - 10, 0, W / 2 + 10, 100, 'R'); q.box(0, 40, W, 60, 'R')
+    p.im.paste(q.im.resize((round(w * p.k), round(h * p.k)), Image.BOX), (round(x * p.k), round(y * p.k)))
+UNION = 'WWNNNNWRRWNNNNWW', 'NWWNNNWRRWNNNWWN', 'NNNWWNWRRWNWWNNN', 'WWWWWWWRRWWWWWWW', 'R' * 16
+CORNER = 'WNWRWNW', 'NWWRWWN', 'RRRRRRR', 'NWWRWWN', 'WNWRWNW'
+@art('Morocco', 2 / 3, on(rows('RRRRRRRRRR'), 4, 1, *ink('g', '...xx...', '...xx...', 'xxxxxxxx', '.xxxxxx.', '..xxxx..', '.xxxxxx.', '.xx..xx.')))
+def _(p): p.field('R'); lines_star(p, p.w / 2, 53, 27, 5, 'g')
+@art('MoroccoSpanish', 2 / 3, on(rows('RRRRRRRRRR'), 0, 0, 'GGGGGGGG', 'GGGWWGGG', 'GGWWWWGG', 'GGGWWGGG', 'GGGGGGGG'))
+def _(p): p.field('R'); p.box(0, 0, p.w / 2, 50, 'G'); lines_star(p, p.w / 4, 27, 18, 3, 'W')
+@art('Ireland', 1 / 2, posts('GGGGGWWWWWWOOOOO'))
+def _(p): p.upright(('G', 1), ('W', 1), ('O', 1))
+@art('UnitedKingdom', 1 / 2, [*UNION, *UNION[::-1]])
+def _(p): union(p, 0, 0, p.w, 100)
+@art('UnitedStates', 10 / 19, on(rows('RWRWRWRWRW'), 0, 0, 'NWNWNWN', 'NNNNNNN', 'NWNWNWN', 'NNNNNNN', 'NWNWNWN'))
+def _(p):                                                   # 48 stars: six rows of eight
+    p.lying(*[('W' if i % 2 else 'R', 1) for i in range(13)]); w, h = p.w * .4, 700 / 13; p.box(0, 0, w, h, 'N')
+    for i in range(8):
+        for j in range(6): p.star(w * (i + .5) / 8 , h * (j + .5) / 6, 3.5, 'W')
+@art('Canada', 1 / 2, on(on(rows('RRRRRRRRRR'), 0, 0, *CORNER), 10, 2, 'YYBB', 'YYBB', 'WWWW', 'WGGW', '.WW.'))
+def _(p):                                                   # arms of 1921: England, Scotland, Ireland, France, and three green leaves
+    p.field('R'); union(p, 0, 0, p.w / 2, 50); x, y, w, h = p.w * .75, 24, 38, 50; p.poly(shield(x, y - 1.6, w + 3.2, h + 3.4), 'W'); q = h * .3
+    p.box(x - w / 2, y, x, y + q, 'r'); p.box(x, y, x + w / 2, y + q, 'Y'); p.box(x - w / 2, y + q, x, y + 2 * q, 'B'); p.box(x, y + q, x + w / 2, y + 2 * q, 'B')
+    for i in range(3): p.box(x - w * .42, y + 2.4 + i * 4.4, x - w * .1, y + 4.4 + i * 4.4, 'Y')
+    p.line([(x + 6, y + 12), (x + 9, y + 6), (x + 13, y + 3)], 3, 'R', True); p.line([(x + 9, y + 7), (x + 14, y + 12)], 2.4, 'R')
+    p.poly([(x - 14, y + q + 3), (x - 5, y + q + 5), (x - 11, y + 2 * q - 2)], 'Y')
+    for a, b in ((6, 4), (13, 4), (9.5, 10)): p.disc(x + a, y + q + b, 1.9, 'Y', 2.6)
+    for a, b in ((-7, 6), (7, 6), (0, 12)): p.star(x + a, y + 2 * q + b, 5, 'G', 5, .5)
+@art('Poland', 5 / 8, rows('WWWWWRRRRR'))
+def _(p): p.lying(('W', 1), ('R', 1))
+@art('Czechoslovakia', 2 / 3, wedge(rows('WWWWWRRRRR'), 'B'))
+def _(p): p.lying(('W', 1), ('R', 1)); triangle(p, p.w / 2, 'B')
+@art('Belgium', 13 / 15, posts('KKKKKYYYYYYRRRRR'))
+def _(p): p.upright(('K', 1), ('Y', 1), ('R', 1))
+@art('Netherlands', 5 / 8, rows('RRRWWWWNNN'))
+def _(p): p.lying(('R', 1), ('W', 1), ('N', 1))
+@art('Luxembourg', 3 / 5, rows('RRRWWWWbbb'))
+def _(p): p.lying(('R', 1), ('W', 1), ('b', 1))
+@art('Norway', 8 / 11, [r[:4] + 'WNNW' + r[8:] if r[0] == 'R' else 'WWWWWNNWWWWWWWWW' if r[0] == 'W' else r for r in rows('RRRWNNWRRR')])
+def _(p): u = 100 / 16; p.field('R'); cross(p, 'W', 6 * u, 4 * u, 6 * u, 4 * u); cross(p, 'N', 7 * u, 2 * u, 7 * u, 2 * u)
+@art('Denmark', 5 / 8, [r[:5] + 'WW' + r[7:] for r in rows('RRRRWWRRRR')])
+def _(p): p.field('R'); cross(p, 'W', 43, 14, 43, 14)
+@art('Sweden', 5 / 8, [r[:5] + 'YY' + r[7:] for r in rows('BBBBYYBBBB')])
+def _(p): p.field('B'); cross(p, 'Y', 50, 20, 40, 20)
+@art('Finland', 11 / 18, [r[:4] + 'BBB' + r[7:] for r in rows('WWWWBBBWWW')])
+def _(p): u = 100 / 11; p.field('W'); cross(p, 'B', 5 * u, 3 * u, 4 * u, 3 * u)
+@art('Switzerland', 1, [r[:10] for r in on(rows('RRRRRRRRRR'), 2, 2, '..WW..', '..WW..', 'WWWWWW', 'WWWWWW', '..WW..', '..WW..')])
+def _(p): w = 62 / (1 + 2 * 7 / 6); p.field('R'); p.box(50 - w / 2, 19, 50 + w / 2, 81, 'W'); p.box(19, 50 - w / 2, 81, 50 + w / 2, 'W')
+@art('Austria', 2 / 3, rows('RRRWWWWRRR'))
+def _(p): p.lying(('R', 1), ('W', 1), ('R', 1))
+@art('Hungary', 1 / 2, rows('RRRWWWWGGG'))
+def _(p): p.lying(('R', 1), ('W', 1), ('G', 1))
+@art('Yugoslavia', 2 / 3, rows('BBBWWWWRRR'))
+def _(p): p.lying(('B', 1), ('W', 1), ('R', 1))
+@art('Bulgaria', 3 / 5, rows('WWWGGGGRRR'))
+def _(p): p.lying(('W', 1), ('G', 1), ('R', 1))
+@art('Romania', 2 / 3, posts('BBBBBYYYYYYRRRRR'))
+def _(p): p.upright(('B', 1), ('Y', 1), ('R', 1))
+@art('Greece', 2 / 3, on(rows('BWBWBWBWBB'), 0, 0, 'BBBWBBB', 'BBBWBBB', 'WWWWWWW', 'BBBWBBB', 'BBBWBBB'))
+def _(p): u = 100 / 9; p.lying(*[('W' if i % 2 else 'B', 1) for i in range(9)]); p.box(0, 0, 5 * u, 5 * u, 'B'); p.box(2 * u, 0, 3 * u, 5 * u, 'W'); p.box(0, 2 * u, 5 * u, 3 * u, 'W')
+@art('Turkey', 2 / 3, on(rows('RRRRRRRRRR'), 4, 2, '.WWW...', 'WW...W.', 'W...WWW', 'W....W.', 'WW.....', '.WWW...'))
+def _(p): p.field('R'); p.disc(50, 50, 25, 'W'); p.disc(56.2, 50, 20, 'R'); p.star(83, 50, 12.5, 'W', turn=-pi / 2)
+@art('Albania', 5 / 7, on(rows('RRRRRRRRRR'), 3, 1, *ink('K', '..xx..xx..', 'x..xxxx..x', 'xx.xxxx.xx', 'xxxxxxxxxx', 'x.xxxxxx.x', '...xxxx...', '..x.xx.x..', '....xx....')))
+def _(p): p.field('R'); eagle(p, p.w / 2, 50, 38, 2)
+@art('Estonia', 7 / 11, rows('BBBKKKKWWW'))
+def _(p): p.lying(('B', 1), ('K', 1), ('W', 1))
+@art('Latvia', 1 / 2, rows('rrrrWWrrrr'))
+def _(p): p.lying(('r', 2), ('W', 1), ('r', 2))
+@art('Lithuania', 2 / 3, rows('YYYGGGGRRR'))
+def _(p): p.lying(('Y', 1), ('G', 1), ('R', 1))
+@art('Cuba', 1 / 2, on(wedge(rows('BBWWBBWWBB'), 'R'), 2, 4, 'WW', 'WW'))
+def _(p): p.lying(*[('W' if i % 2 else 'B', 1) for i in range(5)]); triangle(p, 86.6, 'R'); p.star(29, 50, 16, 'W')
+@art('Argentina', 1 / 2, rows('bbbWWWWbbb'))
+def _(p): p.lying(('b', 1), ('W', 1), ('b', 1))
+@art('China', 2 / 3, on(rows('RRRRRRRRRR'), 0, 0, 'BBBBBBBB', 'BBBWWBBB', 'BBWWWWBB', 'BBBWWBBB', 'BBBBBBBB'))
+def _(p): p.field('R'); p.box(0, 0, p.w / 2, 50, 'B'); x = p.w / 4; p.star(x, 25, 19, 'W', 12, .58); p.disc(x, 25, 11.4, 'B'); p.disc(x, 25, 9.8, 'W')
+@art('Philippines', 1 / 2, on(wedge(rows('BBBBBRRRRR'), 'W'), 2, 4, 'YY', 'YY'))
+def _(p):
+    p.lying(('B', 1), ('R', 1)); triangle(p, 86.6, 'W'); p.star(29, 50, 17, 'Y', 8, .45); p.disc(29, 50, 9, 'Y')
+    for x, y, t in ((7, 14, .5), (7, 86, 2.6), (72, 50, -pi / 2)): p.star(x, y, 5, 'Y', turn=t)
+@art('CostaRica', 3 / 5, rows('BBWRRRRWBB'))
+def _(p): p.lying(('B', 1), ('W', 1), ('R', 2), ('W', 1), ('B', 1))
+SOUTH = (.75, .17), (.625, .42), (.86, .37), (.75, .83)
+@art('Australia', 5 / 8, on(on(rows('NNNNNNNNNN'), 0, 0, *CORNER), 2, 1, '..........W..', '.............', '.......W....W', '.............', '.............', '.W...........', 'WWW.......W..', '.W...........'))
+def _(p):
+    p.field('N'); union(p, 0, 0, p.w / 2, 50); p.star(p.w / 4, 75, 15, 'W', 7, .45); p.star(p.w * .805, 54, 4.5, 'W')
+    for x, y in SOUTH: p.star(p.w * x, y * 100, 7.5, 'W', 7, .45)
+@art('NewZealand', 5 / 8, on(on(rows('NNNNNNNNNN'), 0, 0, *CORNER), 9, 1, '..S...', '..S...', 'S....S', 'S....S', '......', '......', '..S...', '..S...'))
+def _(p):
+    p.field('N'); union(p, 0, 0, p.w / 2, 50)
+    for x, y in SOUTH: p.star(p.w * x, y * 100, 9, 'W'); p.star(p.w * x, y * 100, 6, 'R')
+@art('Panama', 2 / 3, ['W' * 8 + 'R' * 8] * 5 + ['B' * 8 + 'W' * 8] * 5)
+def _(p): x = p.w / 2; p.field('W'); p.box(x, 0, p.w, 50, 'R'); p.box(0, 50, x, 100, 'B'); p.star(x / 2, 27, 13, 'B'); p.star(x * 1.5, 77, 13, 'R')
+@art('Japan', 7 / 10, on(rows('WWWWWWWWWW'), 5, 2, *ink('R', '.xxxx.', 'xxxxxx', 'xxxxxx', 'xxxxxx', 'xxxxxx', '.xxxx.')))
+def _(p): p.field('W'); p.disc(p.w / 2, 50, 30, 'R')
+@art('Bolivia', 2 / 3, rows('RRRYYYYGGG'))
+def _(p): p.lying(('R', 1), ('Y', 1), ('G', 1))
+def wreath(p, x, y, r, w, c): p.arc(x, y, r, 115, 265, w, c); p.arc(x, y, r, 65, -85, w, c)
+@art('Paraguay', 3 / 5, on(rows('RRRWWWWBBB'), 7, 4, 'gg', 'gg'))
+def _(p): p.lying(('R', 1), ('W', 1), ('B', 1)); x = p.w / 2; p.disc(x, 50, 14, 'K'); p.disc(x, 50, 12.8, 'W'); wreath(p, x, 50, 9, 3, 'g'); p.star(x, 50, 5, 'Y')
+@art('ElSalvador', 189 / 335, rows('BBBWWWWBBB'))
+def _(p):
+    p.lying(('B', 1), ('W', 1), ('B', 1)); x = p.w / 2; wreath(p, x, 50, 12.5, 3.4, 'g'); p.poly([(x, 39.5), (x + 9.5, 56), (x - 9.5, 56)], 'Y'); p.poly([(x, 43.5), (x + 6, 54), (x - 6, 54)], 'b'); p.poly([(x, 48), (x + 4, 54), (x - 4, 54)], 'g')
+@art('Vatican', 1, ['YYYYYWWWWW'] * 10)
+def _(p):                                                   # the keys, one of gold and one of silver, under the tiara
+    p.upright(('Y', 1), ('W', 1)); x = 75
+    for s, c in ((1, '#8b8878'), (-1, '#c8961c')):
+        p.line([(x - s * 9, 70), (x + s * 11, 42)], 3, c); p.arc(x - s * 11, 73.5, 4, 0, 360, 2.4, c); p.line([(x + s * 9, 44), (x + s * 15, 48)], 4.4, c)
+    p.poly([(x - 7, 40), (x - 8, 32), (x - 4, 24), (x, 21), (x + 4, 24), (x + 8, 32), (x + 7, 40)], '#b9b4a0')
+    for y, w in ((38.5, 7.4), (33, 8), (27.6, 5.8)): p.box(x - w, y - 1.1, x + w, y + 1.1, '#c8961c')
+    p.disc(x, 19.6, 1.8, '#c8961c')
+
+# --- patrols and international bodies ---------------------------------------------------------------
+@art('NonIntervention', 5 / 8, on(on(rows('WWWWWWWWWW'), 2, 3, *ink('K', '.xx.', 'xxxx', 'xxxx', '.xx.')), 10, 3, *ink('K', '.xx.', 'xxxx', 'xxxx', '.xx.')))
+def _(p): p.field('W'); p.disc(p.w * .28, 50, 19, 'K'); p.disc(p.w * .72, 50, 19, 'K')
+@art('League', 5 / 8, on(rows('WWWWWWWWWW'), 1, 1, *ink('N', '.xxx....x.x..x', 'x.......x.xx.x', 'x.......x.xx.x', '.xx...xxx.xxxx', '...x.x..x.x.xx', '...x.x..x.x.xx', 'x..x.x..x.x..x', '.xx...xxx.x..x')))
+def _(p):                                                   # it never had a flag: its initials in French, as on the cars of its officers
+    p.field('W'); x = p.w / 2; letter_s(p, x - 47, 50, 26, 8, 'N'); p.arc(x - 7, 60, 12, 0, 360, 7.5, 'N', 14.5); p.line([(x + 7, 20), (x + 7, 78)], 8, 'N')
+    p.line([(x + 28, 79), (x + 28, 21)], 8, 'N'); p.line([(x + 56, 79), (x + 56, 21)], 8, 'N'); p.poly([(x + 24, 21), (x + 33, 21), (x + 60, 79), (x + 51, 79)], 'N')
+@art('RedCross', 5 / 8, on(rows('WWWWWWWWWW'), 4, 1, *ink('R', '..xxxx..', '..xxxx..', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', '..xxxx..', '..xxxx..')))
+def _(p): p.field('W'); x = p.w / 2; p.box(x - 11.5, 15, x + 11.5, 85, 'R'); p.box(x - 35, 38.5, x + 35, 61.5, 'R')
 
 # --- the picture of the game, and the sheets to look at ---------------------------------------------
 def order(): return re.findall(r'\bk([A-Z]\w+)', re.search(r'enum class Badge[^{]*{(.*?)}', open(f'{ROOT}/src/app/badges.hpp').read(), re.S)[1])[1:-1]
