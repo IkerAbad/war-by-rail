@@ -45,9 +45,18 @@ bool HexMap::load(std::span<const std::uint8_t> file) {
         if (town_at[std::size_t(t.hex)] < 0) town_at[std::size_t(t.hex)] = int(towns.size());
         towns.push_back(std::move(t));
     }
+    for (int i = gauges ? in.get<std::uint8_t>() : 0; i > 0 && in.ok; --i) {    // networks set apart: only the hexagons they use
+        Network net; net.name = in.text(); net.narrow = in.get<std::uint8_t>() != 0; net.line.assign(std::size_t(n), 0); net.twin = net.line;
+        for (std::uint32_t j = in.get<std::uint32_t>(); j > 0 && in.ok; --j) {
+            const std::uint32_t at = in.get<std::uint32_t>(); const std::uint8_t line = in.get<std::uint8_t>(), twin = in.get<std::uint8_t>();
+            if (at >= std::uint32_t(n) || line > 63 || (twin & ~line)) { in.ok = false; break; }
+            net.line[at] = line; net.twin[at] = twin;
+        }
+        others.push_back(std::move(net));
+    }
     for (int i = gauges ? in.get<std::uint16_t>() : 0; i > 0 && in.ok; --i) {
-        const int c = in.get<std::int16_t>(), r = in.get<std::int16_t>(), g = in.get<std::uint8_t>(); Station s{in.text(), hex(c, r), Gauge(g)};
-        if (s.hex < 0 || g >= kGauges) { in.ok = false; break; }
+        const int c = in.get<std::int16_t>(), r = in.get<std::int16_t>(), g = in.get<std::uint8_t>(); Station s{in.text(), hex(c, r), std::uint8_t(g)};
+        if (s.hex < 0 || g >= nets()) { in.ok = false; break; }
         stations.push_back(std::move(s));
     }
     if (!in.ok) *this = {};
@@ -79,6 +88,18 @@ int HexMap::near_town(int i) const {
         seen.push_back(m); q.push_back(m);
     }
     return -1;
+}
+int HexMap::yard(int i, int net) const {
+    if (i < 0 || i >= hexes() || net < 0 || net >= nets()) return -1;
+    const auto& track = line(net);
+    if (track[std::size_t(i)]) return i;
+    const int town = town_at[std::size_t(i)]; int best = -1;
+    for (const Station& s : stations) {                    // the one with the town's name, or the first written
+        if (s.net != net || !track[std::size_t(s.hex)] || distance(i, s.hex) != 1) continue;
+        if (town >= 0 && s.name == towns[std::size_t(town)].name) return s.hex;
+        if (best < 0) best = s.hex;
+    }
+    return best;
 }
 std::vector<int> HexMap::route(int a, int b, const std::vector<std::uint8_t>& lines) const {
     if (a < 0 || b < 0 || lines.size() != std::size_t(hexes())) return {};

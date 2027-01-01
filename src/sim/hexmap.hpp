@@ -12,11 +12,12 @@ namespace syl {
 enum class Land : std::uint8_t { kSea, kPlain, kHills, kMountain, kPeaks, kTown, kCity };
 enum class Holder : std::uint8_t { kNobody, kRepublic, kNational, kNeutral };
 
-// Two networks that never join: a train cannot pass from one to the other. kBroad is the Iberian gauge,
-// kNarrow every narrower one.
-enum Gauge : std::uint8_t { kBroad, kNarrow, kGauges };
+// Networks never join: a train cannot pass from one to another. kBroad is the Spanish broad gauge, kNarrow
+// the narrow lines nobody has set apart; the map may bring more (a foreign railway, a mine line of its own width).
+enum : std::uint8_t { kBroad, kNarrow };
 
-struct Station { std::string name; int hex = 0; Gauge gauge = kBroad; };
+struct Network { std::string name; bool narrow = false; std::vector<std::uint8_t> line, twin; };  // narrow: only how it is drawn
+struct Station { std::string name; int hex = 0; std::uint8_t net = kBroad; };
 struct Town { std::string name; int hex = 0, people = 0; bool port = false, works = false, industry = false, abroad = false; };  // people: thousands, 0 for a village
 struct Stream { int rank = 0; std::vector<float> x, y; };
 
@@ -26,12 +27,14 @@ struct HexMap {
     std::vector<std::uint8_t> province, river, rail, twin, road, narrow, narrow_twin;  // from river on: one bit per side, E NE NW W SW SE; twin: double track
     std::vector<std::int16_t> elevation;
     std::vector<std::string> provinces; std::vector<Stream> streams; std::vector<Town> towns; std::vector<int> town_at;  // hexagon -> town or -1
-    std::vector<Station> stations;
+    std::vector<Station> stations; std::vector<Network> others;  // others: networks 2 and up; rail and narrow are 0 and 1
 
     bool load(std::span<const std::uint8_t> file);         // false, and empty, if the file is not a map
     int hexes() const { return w * h; }
-    const std::vector<std::uint8_t>& line(Gauge g) const { return g == kNarrow ? narrow : rail; }
-    const std::vector<std::uint8_t>& double_line(Gauge g) const { return g == kNarrow ? narrow_twin : twin; }
+    int nets() const { return 2 + int(others.size()); }
+    const std::vector<std::uint8_t>& line(int net) const { return net == kBroad ? rail : net == kNarrow ? narrow : others[std::size_t(net - 2)].line; }
+    const std::vector<std::uint8_t>& double_line(int net) const { return net == kBroad ? twin : net == kNarrow ? narrow_twin : others[std::size_t(net - 2)].twin; }
+    int yard(int i, int net) const;                        // where a town loads: its own hexagon, or a station next to it; -1 if neither
     int hex(int c, int r) const { return c >= 0 && c < w && r >= 0 && r < h ? r * w + c : -1; }
     float x(int i) const { return (float(i % w) + .5f + .5f * float(i / w & 1)) * size; }
     float y(int i) const { return (float(i / w) + .667f) * row(); }

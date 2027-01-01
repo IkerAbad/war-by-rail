@@ -629,16 +629,18 @@ static void both_languages() {
     set_language(Language::kSpanish); CHECK(kGoodInfo[kSteel].name == "Acero"); CHECK(nth_division(22) == "22.ª División");
 }
 
-static void a_map_with_two_gauges_and_stations_is_read() {
+static void a_map_with_several_networks_and_stations_is_read() {
     std::string f = "HEX2"; auto put = [&](auto v) { f.append(reinterpret_cast<const char*>(&v), sizeof v); }; auto bytes = [](const std::string& x) { return std::span(reinterpret_cast<const std::uint8_t*>(x.data()), x.size()); };
     put(std::int16_t(2)); put(std::int16_t(1)); put(4.f); for (float v : {0.f, 8.f, 0.f, 4.f}) put(v); put(std::uint16_t(1)); put(std::uint8_t(0));   // 2 x 1, one nameless province
     for (int g = 0; g < 9; ++g) { const int east = g == 7 ? 1 : 0, west = g == 7 ? 8 : 0; put(std::uint8_t(g == 0 ? 1 : east)); put(std::uint8_t(g == 0 ? 1 : west)); }   // a narrow line between them
     put(std::int16_t(0)); put(std::int16_t(0)); put(std::uint16_t(0)); put(std::uint16_t(0));          // heights, no rivers, no towns
-    put(std::uint16_t(1)); put(std::int16_t(1)); put(std::int16_t(0)); put(std::uint8_t(1)); put(std::uint8_t(4)); f += "Irun";
+    put(std::uint8_t(1)); put(std::uint8_t(4)); f += "mina"; put(std::uint8_t(1)); put(std::uint32_t(2)); for (int i : {0, 1}) put(std::uint32_t(i)), put(std::uint8_t(i ? 8 : 1)), put(std::uint8_t(0));   // a network apart
+    put(std::uint16_t(1)); put(std::int16_t(1)); put(std::int16_t(0)); put(std::uint8_t(2)); put(std::uint8_t(4)); f += "Irun";
     HexMap m; CHECK(m.load(bytes(f))); if (!m.w) return;
     CHECK(m.narrow[0] == 1 && m.narrow[1] == 8 && m.rail[0] == 0); CHECK(m.route(0, 1, m.line(kNarrow)).size() == 2 && m.route(0, 1, m.line(kBroad)).empty());
-    CHECK(m.stations.size() == 1 && m.stations[0].name == "Irun" && m.stations[0].hex == 1 && m.stations[0].gauge == kNarrow);
-    HexMap bad; CHECK(!bad.load(bytes(f.substr(0, f.size() - 1)))); std::string g = f; g[g.size() - 6] = 2; CHECK(!bad.load(bytes(g)));   // a third gauge
+    CHECK(m.stations.size() == 1 && m.stations[0].name == "Irun" && m.stations[0].hex == 1 && m.stations[0].net == 2);
+    CHECK(m.nets() == 3 && m.others[0].name == "mina" && m.others[0].narrow && m.route(0, 1, m.line(2)).size() == 2); CHECK(m.yard(0, 2) == 0 && m.yard(0, kBroad) == -1);
+    HexMap bad; CHECK(!bad.load(bytes(f.substr(0, f.size() - 1)))); std::string g = f; g[g.size() - 6] = 3; CHECK(!bad.load(bytes(g)));   // a network the map does not have
 }
 
 static void the_big_map_is_sound() {
@@ -647,6 +649,7 @@ static void the_big_map_is_sound() {
     HexMap m; CHECK(m.load(bytes(b))); if (!m.w) return;
     int spain = 0; for (int i = 0; i < m.hexes(); ++i) spain += m.province[i] > 0;
     CHECK(std::abs(spain * m.size * m.size * .8660254 / 500600. - 1) < .02);  // square kilometres of Spain
+    for (const Network& net : m.others) for (int i = 0; i < m.hexes(); ++i) for (int d = 0; d < 6; ++d) if (net.line[i] >> d & 1) { const int j = m.next(i, d); CHECK(j >= 0 && m.land[j] != Land::kSea && (net.line[j] >> (d + 3) % 6 & 1)); }
     for (int i = 0; i < m.hexes(); ++i) {
         CHECK(m.at(m.x(i), m.y(i)) == i); CHECK((m.land[i] == Land::kSea) == (m.holder[i] == Holder::kNobody)); CHECK((m.twin[i] & ~m.rail[i]) == 0); CHECK((m.narrow_twin[i] & ~m.narrow[i]) == 0);
         for (int d = 0; d < 6; ++d) {
@@ -654,11 +657,12 @@ static void the_big_map_is_sound() {
             for (auto* net : {&m.rail, &m.road, &m.twin, &m.river, &m.narrow, &m.narrow_twin}) if ((*net)[i] >> d & 1) { CHECK(j >= 0 && m.land[j] != Land::kSea); CHECK(j >= 0 && ((*net)[j] >> back & 1)); }
         }
     }
-    for (const Station& s : m.stations) CHECK(m.line(s.gauge)[s.hex] != 0);
+    for (const Station& s : m.stations) CHECK(m.line(s.net)[s.hex] != 0);
     auto town = [&](const char* n) { for (const Town& t : m.towns) if (t.name == n) return t.hex; CHECK(!"town"); return 0; };
     const int mad = town("Madrid");
-    for (const char* n : {"Barcelona", "Valencia", "Sevilla", "Cádiz", "Bilbao", "La Coruña", "Gijón", "Badajoz", "Almería", "Cartagena", "Huelva", "Vigo", "Irún", "Teruel", "Toledo"}) { CHECK(!m.route(mad, town(n), m.rail).empty()); CHECK(!m.route(mad, town(n), m.road).empty()); }
+    for (const char* n : {"Barcelona", "Valencia", "Sevilla", "Cádiz", "Bilbao", "La Coruña", "Gijón", "Badajoz", "Almería", "Cartagena", "Huelva", "Vigo", "Irún", "Teruel", "Toledo"}) { CHECK(!m.route(mad, m.yard(town(n), kBroad), m.rail).empty()); CHECK(!m.route(mad, town(n), m.road).empty()); }
     CHECK(m.route(mad, town("Palma"), m.rail).empty());     // no train crosses the sea
+    CHECK(m.others.empty() || m.route(mad, town("Toulouse"), m.rail).empty());   // France is another network, once the map says so
     const std::size_t km = m.route(mad, town("Barcelona"), m.rail).size() * 4; CHECK(km > 600 && km < 760);
     for (auto [n, who] : {std::pair{"Madrid", Holder::kRepublic}, {"Mahón", Holder::kRepublic}, {"Bilbao", Holder::kRepublic}, {"Sevilla", Holder::kNational}, {"Palma", Holder::kNational}, {"Tetuán", Holder::kNational}, {"Oviedo", Holder::kNational}, {"Tánger", Holder::kNeutral}, {"Lisboa", Holder::kNeutral}}) CHECK(m.holder[town(n)] == who);
     HexMap bad; CHECK(!bad.load(bytes(b.substr(0, b.size() - 3)))); CHECK(bad.w == 0); CHECK(!bad.load(bytes("nonsense"))); CHECK(!bad.load({}));
@@ -734,7 +738,7 @@ int main(int argc, char** argv) {
     standing_orders();
     attack_plans();
     paid_operations();
-    a_map_with_two_gauges_and_stations_is_read(); the_big_map_is_sound(); reviewed_defects(); incidents_say_what_was_lost(); trucks_feed_the_divisions(); both_languages();
+    a_map_with_several_networks_and_stations_is_read(); the_big_map_is_sound(); reviewed_defects(); incidents_say_what_was_lost(); trucks_feed_the_divisions(); both_languages();
     no_support_loses_the_war();
     save_keeps_the_home_front();
     for (int i = 1; i < argc; ++i) old_save_loads(argv[i]);

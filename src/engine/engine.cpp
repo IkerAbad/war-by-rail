@@ -8,7 +8,7 @@ namespace {
 constexpr std::size_t z(std::int64_t i) { return std::size_t(i); }
 constexpr int kOpposite[6] = {3, 4, 5, 0, 1, 2};
 bool fights(Holder s) { return s == Holder::kRepublic || s == Holder::kNational; }
-bool before(const Break& x, const std::pair<int, Gauge>& v) { return std::pair{x.link, x.gauge} < v; }
+bool before(const Break& x, const std::pair<int, int>& v) { return std::pair{int(x.link), int(x.net)} < v; }
 template <class T> std::vector<T*> by_priority(std::vector<T>& v) {
     std::vector<T*> o; for (T& x : v) o.push_back(&x);
     std::sort(o.begin(), o.end(), [](const T* a, const T* b) { return a->priority != b->priority ? a->priority < b->priority : a->id < b->id; });
@@ -16,7 +16,7 @@ template <class T> std::vector<T*> by_priority(std::vector<T>& v) {
 }
 }  // namespace
 
-Engine::Engine(const HexMap& map) : map_(map), cost_(z(map.hexes())), from_(z(map.hexes())), stamp_(z(map.hexes())), used_(z(map.hexes()) * 6 * kGauges) {}
+Engine::Engine(const HexMap& map) : map_(map), cost_(z(map.hexes())), from_(z(map.hexes())), stamp_(z(map.hexes())), used_(z(map.hexes()) * 6 * z(map.nets())) {}
 
 // --- the network ----------------------------------------------------------------------
 int Engine::link(int hex, int side) const {
@@ -29,15 +29,16 @@ int minutes_to(const HexMap& map, int hex) {
     switch (map.land[z(hex)]) { case syl::Land::kHills: return 15; case syl::Land::kMountain: return 20; case syl::Land::kPeaks: return 24; default: return 12; }
 }
 int Engine::minutes(const std::vector<std::int32_t>& path, std::size_t from) const { int t = 0; for (std::size_t i = from; i + 1 < path.size(); ++i) t += minutes(path[i], path[i + 1]); return t; }
-bool Engine::open(const World& w, int a, int b, Holder side, Gauge gauge) const {
+bool Engine::open(const World& w, int a, int b, Holder side, int net) const {
     if (w.holder[z(a)] != side || w.holder[z(b)] != side) return false;
     const int l = link_between(a, b);
-    const auto i = std::lower_bound(w.breaks.begin(), w.breaks.end(), std::pair{l, gauge}, before);
-    return l >= 0 && (i == w.breaks.end() || i->link != l || i->gauge != gauge);
+    const auto i = std::lower_bound(w.breaks.begin(), w.breaks.end(), std::pair{l, net}, before);
+    return l >= 0 && (i == w.breaks.end() || i->link != l || i->net != net);
 }
-std::vector<std::int32_t> Engine::way(const World& w, int a, int b, Holder side, bool mended, Gauge gauge) {
-    if (a < 0 || b < 0 || a >= map_.hexes() || b >= map_.hexes() || w.holder[z(a)] != side || w.holder[z(b)] != side) return {};
-    const auto& line = map_.line(gauge);
+std::vector<std::int32_t> Engine::way(const World& w, int a, int b, Holder side, bool mended, int net) {
+    a = map_.yard(a, net); b = map_.yard(b, net);
+    if (a < 0 || b < 0 || w.holder[z(a)] != side || w.holder[z(b)] != side) return {};
+    const auto& line = map_.line(net);
     ++search_; using Node = std::pair<int, int>;            // minutes so far plus the least still needed, hexagon
     std::priority_queue<Node, std::vector<Node>, std::greater<>> q;
     auto least = [&](int h) { return map_.distance(h, b) * 12; };
@@ -48,7 +49,7 @@ std::vector<std::int32_t> Engine::way(const World& w, int a, int b, Holder side,
         if (f > cost_[z(h)] + least(h)) continue;
         for (int d = 0; d < 6; ++d) {
             if (!(line[z(h)] >> d & 1)) continue;
-            const int n = map_.next(h, d); if (n < 0 || !(mended ? w.holder[z(n)] == side : open(w, h, n, side, gauge))) continue;
+            const int n = map_.next(h, d); if (n < 0 || !(mended ? w.holder[z(n)] == side : open(w, h, n, side, net))) continue;
             const int c = cost_[z(h)] + minutes(h, n);
             if (stamp_[z(n)] == search_ && cost_[z(n)] <= c) continue;
             stamp_[z(n)] = search_; cost_[z(n)] = c; from_[z(n)] = h; q.push({c + least(n), n});
@@ -72,9 +73,9 @@ Refusal Engine::give(World& w, Holder side, const Order& order) {
         if (total(o->load) > kTrainLoad) return Refusal::kTooHeavy;
         if (total(o->load) == 0) return Refusal::kNothing;
         if (o->every < 1 || o->every > 24 * 30 || o->first < w.hour || o->first > w.hour + 24 * 365 || o->priority < 0 || o->priority > 2) return Refusal::kBadTimes;
-        if (o->gauge >= kGauges) return Refusal::kNoWay;
-        const auto usual = way(w, a->hex, b->hex, side, true, o->gauge); if (usual.empty()) return Refusal::kNoWay;
-        Service s; s.id = ++w.last_id; s.from = o->from; s.to = o->to; s.load = o->load; s.every = o->every; s.next = o->first; s.priority = std::uint8_t(o->priority); s.minutes = minutes(usual); s.gauge = o->gauge;
+        if (o->net < 0 || o->net >= map_.nets()) return Refusal::kNoWay;
+        const auto usual = way(w, a->hex, b->hex, side, true, o->net); if (usual.empty()) return Refusal::kNoWay;
+        Service s; s.id = ++w.last_id; s.from = o->from; s.to = o->to; s.load = o->load; s.every = o->every; s.next = o->first; s.priority = std::uint8_t(o->priority); s.minutes = minutes(usual); s.net = std::uint8_t(o->net);
         w.services.push_back(s); return Refusal::kNone;
     }
     Service* s = nullptr;
@@ -103,7 +104,7 @@ World Engine::ahead(const World& w, int hours) { World c = w; c.log.clear(); run
 void Engine::repair(World& w) {
     for (Break& b : w.breaks) {
         const int hex = b.link / 6, other = map_.next(hex, b.link % 6); const Holder side = w.holder[z(hex)];
-        if (fights(side) && w.holder[z(other)] == side && --b.hours <= 0) say(w, What::kLineRepaired, hex, side, b.link, 0, b.gauge);
+        if (fights(side) && w.holder[z(other)] == side && --b.hours <= 0) say(w, What::kLineRepaired, hex, side, b.link, 0, b.net);
     }
     if (std::erase_if(w.breaks, [](const Break& b) { return b.hours <= 0; })) ++w.network;
 }
@@ -114,16 +115,16 @@ void Engine::depart(World& w) {
         if (w.hour >= s->next + s->every) { say(w, What::kSkipped, a->hex, a->side, s->id); s->next += s->every; s->warned = false; if (w.hour < s->next) continue; }
         auto wait = [&](What why, std::int64_t v = 0) { if (!s->warned) say(w, why, a->hex, a->side, s->id, v); s->warned = true; };
         if (a->side != b->side || s->tried == w.network) { wait(What::kNoWay); continue; }
-        if (a->engines_for(s->gauge) < 1) { wait(What::kNoEngine); continue; }
+        if (a->engines_for(s->net) < 1) { wait(What::kNoEngine); continue; }
         Train t; for (int k = 0; k < kCargoes; ++k) t.load[z(k)] = std::min(s->load[z(k)], a->stock[z(k)]);
         if (total(t.load) == 0) { wait(What::kNothingToLoad); continue; }
-        t.gauge = s->gauge; t.path = way(w, a->hex, b->hex, a->side, false, t.gauge); if (t.path.empty()) { s->tried = w.network; wait(What::kNoWay); continue; }
+        t.net = s->net; t.path = way(w, a->hex, b->hex, a->side, false, t.net); if (t.path.empty()) { s->tried = w.network; wait(What::kNoWay); continue; }
         const std::int64_t coal = std::int64_t(t.path.size() - 1) * 2 * kCoalPerHex;      // there and back
         if (a->stock[kCoal] < coal) { wait(What::kNoCoal, coal); continue; }
         t.load[kCoal] = std::min(t.load[kCoal], a->stock[kCoal] - coal);
         if (total(t.load) == 0) { wait(What::kNothingToLoad); continue; }
         a->stock[kCoal] -= coal; for (int k = 0; k < kCargoes; ++k) a->stock[z(k)] -= t.load[z(k)];
-        --a->engines_for(t.gauge); t.id = ++w.last_id; t.service = s->id; t.from = a->id; t.to = b->id; t.side = a->side; t.priority = s->priority;
+        --a->engines_for(t.net); t.id = ++w.last_id; t.service = s->id; t.from = a->id; t.to = b->id; t.side = a->side; t.priority = s->priority;
         t.due = s->next * 60 + s->minutes;                  // leaving late is arriving late, and so is going round
         say(w, What::kDeparted, a->hex, a->side, t.id, total(t.load), b->id);
         if (const int longer = minutes(t.path) - s->minutes; longer > 0) say(w, What::kRerouted, a->hex, a->side, t.id, longer);
@@ -143,12 +144,12 @@ void Engine::move(World& w) {
         }
         while (left > 0 && !t.halted && t.at + 1 < int(t.path.size())) {
             const int a = t.hex(), b = t.path[z(t.at + 1)];
-            if (!open(w, a, b, t.side, t.gauge)) {                   // cut, or the enemy is there
+            if (!open(w, a, b, t.side, t.net)) {                   // cut, or the enemy is there
                 if (plan(w, t) && !t.home) say(w, What::kRerouted, a, t.side, t.id, std::max(0, w.hour * 60 + 60 - left + minutes(t.path) - t.due));
                 continue;
             }
             if (t.done == 0) {
-                const int l = link_between(a, b), most = map_.double_line(t.gauge)[z(l / 6)] >> (l % 6) & 1 ? kDoubleTrack : kSingleTrack, u = l * kGauges + t.gauge;
+                const int l = link_between(a, b), most = map_.double_line(t.net)[z(l / 6)] >> (l % 6) & 1 ? kDoubleTrack : kSingleTrack, u = l * map_.nets() + t.net;
                 if (used_[z(u)] >= most) break;             // the stretch is full this hour
                 if (!used_[z(u)]++) touched_.push_back(u);
             }
@@ -166,7 +167,7 @@ void Engine::move(World& w) {
 bool Engine::plan(World& w, Train& t) {
     const int here = t.hex(); std::vector<std::int32_t> best;
     auto owned = [&](int id) { const Depot* d = find(w.depots, id); return d && d->side == t.side ? d : nullptr; };
-    auto on = [&](int hex, bool mended = false) { return way(w, here, hex, t.side, mended, t.gauge); };
+    auto on = [&](int hex, bool mended = false) { return way(w, here, hex, t.side, mended, t.net); };
     if (!t.home) { if (const Depot* d = owned(t.to)) best = on(d->hex); }
     else {
         const Depot* d = owned(t.from); bool mendable = false;
@@ -184,24 +185,24 @@ bool Engine::plan(World& w, Train& t) {
 void Engine::arrive(World& w, Train& t, int minute) {
     Depot* d = find(w.depots, t.to);
     for (int k = 0; k < kCargoes; ++k) d->stock[z(k)] += t.load[z(k)];
-    if (t.home) { if (total(t.load)) say(w, What::kBroughtBack, d->hex, t.side, t.id, total(t.load)); ++d->engines_for(t.gauge); t.path.clear(); return; }
+    if (t.home) { if (total(t.load)) say(w, What::kBroughtBack, d->hex, t.side, t.id, total(t.load)); ++d->engines_for(t.net); t.path.clear(); return; }
     say(w, What::kArrived, d->hex, t.side, t.id, total(t.load), std::max(0, minute - t.due));
     t.load = {}; t.home = true; plan(w, t);                 // it sets out for home at the next hour
 }
 
 // --- from outside -----------------------------------------------------------------------------
-void Engine::cut(World& w, int l, int hours, Gauge gauge) {
-    if (l < 0 || l >= map_.hexes() * 6 || hours < 1 || gauge >= kGauges || !(map_.line(gauge)[z(l / 6)] >> (l % 6) & 1)) return;
-    const auto i = std::lower_bound(w.breaks.begin(), w.breaks.end(), std::pair{l, gauge}, before);
-    if (i != w.breaks.end() && i->link == l && i->gauge == gauge) i->hours = std::max(i->hours, hours); else w.breaks.insert(i, {l, hours, gauge});
-    say(w, What::kLineCut, l / 6, w.holder[z(l / 6)], l, hours, gauge);
+void Engine::cut(World& w, int l, int hours, int net) {
+    if (l < 0 || l >= map_.hexes() * 6 || hours < 1 || net < 0 || net >= map_.nets() || !(map_.line(net)[z(l / 6)] >> (l % 6) & 1)) return;
+    const auto i = std::lower_bound(w.breaks.begin(), w.breaks.end(), std::pair{l, net}, before);
+    if (i != w.breaks.end() && i->link == l && i->net == net) i->hours = std::max(i->hours, hours); else w.breaks.insert(i, {l, hours, std::uint8_t(net)});
+    say(w, What::kLineCut, l / 6, w.holder[z(l / 6)], l, hours, net);
 }
 void Engine::capture(World& w, int hex, Holder side) {
     if (!fights(side) || hex < 0 || hex >= map_.hexes() || w.holder[z(hex)] == side || map_.land[z(hex)] == syl::Land::kSea) return;
     const Holder old = std::exchange(w.holder[z(hex)], side); ++w.network;
     for (const Train& t : w.trains) if (t.hex() == hex && t.side != side) say(w, What::kTrainLost, hex, t.side, t.id, total(t.load));
     std::erase_if(w.trains, [&](const Train& t) { return t.hex() == hex && t.side != side; });
-    for (Depot& d : w.depots) if (d.hex == hex && d.side != side) { say(w, What::kDepotLost, hex, old, d.id, total(d.stock), d.engines + d.narrow_engines); d.side = side; std::erase_if(w.services, [&](const Service& s) { return s.from == d.id; }); }
+    for (Depot& d : w.depots) if (d.hex == hex && d.side != side) { say(w, What::kDepotLost, hex, old, d.id, total(d.stock), d.all_engines()); d.side = side; std::erase_if(w.services, [&](const Service& s) { return s.from == d.id; }); }
 }
 void Engine::say(World& w, What what, int hex, Holder side, int who, std::int64_t a, std::int64_t b) { w.log.push_back({w.hour, hex, who, what, side, a, b}); }
 }  // namespace war

@@ -1,6 +1,9 @@
 # source: pending, written from memory
 # Railways open in July 1936, station by station. d double track, n narrow gauge. From memory: check against a period map.
-d Madrid, Collado Villalba, El Escorial, Ávila, Arévalo, Medina del Campo, Valladolid, Venta de Baños, Burgos, Miranda de Ebro, Vitoria, Alsasua, Tolosa, San Sebastián, Irún, Hendaya, Bayona
+# France is a network of its own (its gauge: pending): goods change at the depot on the border.
+net francia broad
+d Madrid, Collado Villalba, El Escorial, Ávila, Arévalo, Medina del Campo, Valladolid, Venta de Baños, Burgos, Miranda de Ebro, Vitoria, Alsasua, Tolosa, San Sebastián, Irún
+on francia d Irún, Hendaya, Bayona
 Collado Villalba, Segovia, Medina del Campo
 Venta de Baños, Palencia, Herrera de Pisuerga, Alar del Rey, Reinosa, Torrelavega, Santander
 Palencia, Sahagún, León, Astorga, Ponferrada, Monforte de Lemos, Lugo, Betanzos, La Coruña
@@ -24,7 +27,8 @@ Zaragoza, Caspe, Mora la Nueva, Reus, Villanueva y Geltrú, Barcelona
 Zaragoza, Tardienta, Monzón, Lérida, Manresa, Tarrasa, Sabadell, Barcelona
 Tardienta, Huesca, Jaca, Canfranc
 Lérida, Montblanch, Reus, Tarragona
-d Barcelona, Granollers, Gerona, Figueras, Port Bou, Cerbère, Perpiñán, Narbona, Carcasona, Toulouse
+d Barcelona, Granollers, Gerona, Figueras, Port Bou
+on francia d Port Bou, Cerbère, Perpiñán, Narbona, Carcasona, Toulouse
 Barcelona, Badalona, Mataró, Gerona
 Barcelona, Granollers, Vich, Ripoll, Puigcerdá
 Ariza, Aranda de Duero, Peñafiel, Valladolid
@@ -72,4 +76,4 @@ n Ceuta, Tetuán
 Tánger, Alcazarquivir
 d Lisboa, Santarém, Entroncamento, Coímbra, Aveiro, Oporto
 Lisboa, Setúbal, Évora, Beja, Faro
-Bayona, Pau, Tarbes, Toulouse
+on francia Bayona, Pau, Tarbes, Toulouse

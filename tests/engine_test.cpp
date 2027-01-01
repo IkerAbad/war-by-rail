@@ -112,39 +112,59 @@ int main(int argc, char** argv) {
         CHECK(!load(m, s + "x")); std::printf("damaged files opened after all, and run: %d of 400\n", opened);
         CHECK(!read_scenario(m, "depot Nowhere engines 1", error)); CHECK(!read_scenario(m, "date 1936 7 20\nhello", error) && error.starts_with("line 2"));
     }
-    {   // the two gauges never mix: goods change only through a depot's stock, from one engine's train to another's
+    for (const int other : {1, 2}) {   // networks never mix (narrow, or one of the map's own): goods change only through a depot's stock
         const auto p = e.way(*start, valencia, madrid, Holder::kRepublic); CHECK(p.size() > 40);
         const std::size_t mid = p.size() / 2;
-        HexMap two = m; two.rail.assign(two.rail.size(), 0); two.twin = two.narrow = two.narrow_twin = two.rail;
+        HexMap two = m; two.rail.assign(two.rail.size(), 0); two.twin = two.narrow = two.narrow_twin = two.rail; two.stations.clear();
+        two.others = {{"mina", true, two.rail, two.rail}};
         auto lay = [&](std::vector<std::uint8_t>& net, std::size_t from, std::size_t to) {
             for (std::size_t i = from; i < to; ++i) for (int d = 0; d < 6; ++d) if (two.next(p[i], d) == p[i + 1]) net[std::size_t(p[i])] |= 1 << d, net[std::size_t(p[i + 1])] |= 1 << (d + 3) % 6;
         };
-        lay(two.rail, 0, mid); lay(two.narrow, mid, p.size() - 1);              // broad from Valencia half way, narrow on to Madrid
+        lay(two.rail, 0, mid); lay(other == 1 ? two.narrow : two.others[0].line, mid, p.size() - 1);   // broad from Valencia half way, the other on to Madrid
         const int a = p.front(), b = p[mid], c = p.back(); Engine f(two);
         World w = *start; w.services.clear(); w.depots.clear(); w.last_id = 100;
         w.depots = {Depot{1, a, Holder::kRepublic, {100 * kTonne, 0, 0, 0, 100 * kTonne}, 1}, Depot{2, b, Holder::kRepublic, {0, 0, 0, 0, 100 * kTonne}, 1}, Depot{3, c, Holder::kRepublic}};
-        CHECK(f.way(w, a, c, Holder::kRepublic).empty() && f.way(w, a, c, Holder::kRepublic, false, kNarrow).empty() && f.way(w, a, b, Holder::kRepublic, false, kNarrow).empty());
-        CHECK(!f.way(w, a, b, Holder::kRepublic).empty() && !f.way(w, b, c, Holder::kRepublic, false, kNarrow).empty());
+        CHECK(f.way(w, a, c, Holder::kRepublic).empty() && f.way(w, a, c, Holder::kRepublic, false, other).empty() && f.way(w, a, b, Holder::kRepublic, false, other).empty());
+        CHECK(!f.way(w, a, b, Holder::kRepublic).empty() && !f.way(w, b, c, Holder::kRepublic, false, other).empty());
+        CHECK(f.way(w, b, c, Holder::kRepublic, false, 3 - other).empty());    // nor is one of the other two a way through
         const Load food{40 * kTonne};
         CHECK(f.give(w, Holder::kRepublic, AddService{1, 3, food, 24, 0}) == Refusal::kNoWay);
-        CHECK(f.give(w, Holder::kRepublic, AddService{1, 3, food, 24, 0, 1, kNarrow}) == Refusal::kNoWay);
+        CHECK(f.give(w, Holder::kRepublic, AddService{1, 3, food, 24, 0, 1, other}) == Refusal::kNoWay);
         CHECK(f.give(w, Holder::kRepublic, AddService{2, 3, food, 24, 0}) == Refusal::kNoWay);
+        CHECK(f.give(w, Holder::kRepublic, AddService{2, 3, food, 24, 0, 1, 7}) == Refusal::kNoWay);
         CHECK(f.give(w, Holder::kRepublic, AddService{1, 2, food, 24 * 20, 0}) == Refusal::kNone);
-        CHECK(f.give(w, Holder::kRepublic, AddService{2, 3, food, 6, 0, 1, kNarrow}) == Refusal::kNone);
-        f.run(w, 30); CHECK(depot(w, c).stock[kFood] == 0 && depot(w, b).stock[kFood] == 40 * kTonne);   // no narrow engine: the broad one will not do
+        CHECK(f.give(w, Holder::kRepublic, AddService{2, 3, food, 6, 0, 1, other}) == Refusal::kNone);
+        f.run(w, 30); CHECK(depot(w, c).stock[kFood] == 0 && depot(w, b).stock[kFood] == 40 * kTonne);   // no engine for that line: the broad one will not do
         CHECK(count(w, What::kNoEngine) > 0);
-        depot(w, b).narrow_engines = 1;
-        bool opened = true; int narrow_seen = 0;
+        depot(w, b).engines_for(other) = 1;
+        bool opened = true; int seen = 0;
         for (int i = 0; i < 60; ++i) {
             f.tick(w);
-            for (const Train& x : w.trains) { narrow_seen += x.gauge == kNarrow; for (std::size_t k = 1; k < x.path.size(); ++k) { bool on = false; for (int d = 0; d < 6; ++d) on |= (two.line(x.gauge)[std::size_t(x.path[k - 1])] >> d & 1) && two.next(x.path[k - 1], d) == x.path[k]; CHECK(on); } }
+            for (const Train& x : w.trains) { seen += x.net == other; for (std::size_t k = 1; k < x.path.size(); ++k) { bool on = false; for (int d = 0; d < 6; ++d) on |= (two.line(x.net)[std::size_t(x.path[k - 1])] >> d & 1) && two.next(x.path[k - 1], d) == x.path[k]; CHECK(on); } }
             if (i % 7 == 0) opened &= load(two, save(w)).has_value();
         }
-        CHECK(opened && narrow_seen > 0 && depot(w, c).stock[kFood] == 40 * kTonne);
-        int broad = depot(w, a).engines + depot(w, b).engines + depot(w, c).engines, narrow = depot(w, a).narrow_engines + depot(w, b).narrow_engines + depot(w, c).narrow_engines;
-        for (const Train& x : w.trains) (x.gauge == kNarrow ? narrow : broad) += 1;
-        CHECK(broad == 2 && narrow == 1);
-        if (!w.trains.empty()) { World x = w; x.trains[0].gauge = x.trains[0].gauge == kBroad ? kNarrow : kBroad; CHECK(!load(two, save(x))); }
+        CHECK(opened && seen > 0 && depot(w, c).stock[kFood] == 40 * kTonne);
+        int broad = 0, rest = 0; for (const Depot& d : w.depots) broad += d.engines, rest += d.all_engines() - d.engines;
+        for (const Train& x : w.trains) (x.net == kBroad ? broad : rest) += 1;
+        CHECK(broad == 2 && rest == 1);
+        if (!w.trains.empty()) { World x = w; x.trains[0].net = x.trains[0].net == kBroad ? std::uint8_t(other) : std::uint8_t(kBroad); CHECK(!load(two, save(x))); }
+    }
+    {   // a town whose line runs through the hexagon next door loads at the station there
+        const auto p = e.way(*start, valencia, madrid, Holder::kRepublic); HexMap near = m;
+        int town_hex = -1; for (int d = 0; d < 6; ++d) { const int n = near.next(madrid, d); if (n >= 0 && !near.rail[std::size_t(n)] && !near.narrow[std::size_t(n)] && near.town_at[std::size_t(n)] < 0) town_hex = n; }
+        CHECK(town_hex >= 0); near.town_at[std::size_t(town_hex)] = int(near.towns.size()); near.towns.push_back({"Apeadero", town_hex});
+        near.stations.clear(); CHECK(near.yard(town_hex, kBroad) < 0 && near.yard(madrid, kBroad) == madrid);
+        near.stations = {{"Other", madrid, kBroad}}; CHECK(near.yard(town_hex, kBroad) == madrid && near.yard(town_hex, kNarrow) < 0);
+        int beside = -1; for (int d = 0; d < 6; ++d) { const int n = near.next(town_hex, d); if (n >= 0 && n != madrid && near.rail[std::size_t(n)] == 0) beside = n; }
+        near.rail[std::size_t(beside)] = 1; near.stations.push_back({"Apeadero", beside, kBroad}); CHECK(near.yard(town_hex, kBroad) == beside);   // its own name wins
+        near.rail[std::size_t(beside)] = 0; near.stations.pop_back();
+        Engine f(near); World w = *start; w.services.clear(); w.holder[std::size_t(town_hex)] = w.holder[std::size_t(madrid)];
+        w.depots.push_back(Depot{++w.last_id, town_hex, Holder::kRepublic}); const int to = w.last_id, from = depot(w, valencia).id;
+        CHECK(f.way(w, valencia, town_hex, Holder::kRepublic) == p);
+        CHECK(f.give(w, Holder::kRepublic, AddService{from, to, {10 * kTonne}, 24 * 20, 0}) == Refusal::kNone);
+        f.run(w, 4); CHECK(load(near, save(w)).has_value()); f.run(w, 60); CHECK(depot(w, town_hex).stock[kFood] == 10 * kTonne);
+        const auto s = read_scenario(near, "depot Valencia engines 2 food 50\ndepot Apeadero engines 1\ntrain Valencia Apeadero every 12 at 1 priority 1 food 20", error); CHECK(s.has_value());
+        near.stations.clear(); CHECK(!read_scenario(near, "depot Apeadero engines 1", error));
     }
     {   // two lines along the same side are two lines: a cut or a repair on one leaves the other
         const auto p = e.way(*start, valencia, madrid, Holder::kRepublic); HexMap both = m; both.narrow = both.rail; Engine f(both); World w = *start;
@@ -157,7 +177,11 @@ int main(int argc, char** argv) {
     {   // the scenario can say which gauge
         HexMap both = m; both.narrow = both.rail;
         const auto w = read_scenario(both, "date 1936 7 20\ndepot Valencia engines 2 narrow 3 food 50\ndepot Madrid engines 1\ntrain Valencia Madrid narrow every 12 at 1 priority 1 food 20\ntrain Valencia Madrid every 12 at 2 priority 1 food 20", error);
-        CHECK(w.has_value()); if (w) CHECK(w->depots[0].engines == 2 && w->depots[0].narrow_engines == 3 && w->services[0].gauge == kNarrow && w->services[1].gauge == kBroad);
+        CHECK(w.has_value()); if (w) CHECK(w->depots[0].engines == 2 && w->depots[0].all_engines() == 5 && w->services[0].net == kNarrow && w->services[1].net == kBroad);
+        both.others = {{"mina", true, both.rail, both.twin}};
+        const auto u = read_scenario(both, "depot Valencia engines 2 narrow 3 mina 4 food 50\ndepot Madrid engines 1\ntrain Valencia Madrid mina every 12 at 1 priority 1 food 20", error);
+        CHECK(u.has_value()); if (u) CHECK(u->depots[0].engines_on(2) == 4 && u->services[0].net == 2);
+        CHECK(!read_scenario(both, "depot Valencia engines 2 otra 3", error));
         HexMap none = m; none.narrow.assign(none.narrow.size(), 0);
         CHECK(!read_scenario(none, "depot Valencia engines 2\ndepot Madrid engines 1\ntrain Valencia Madrid narrow every 12 at 1 priority 1 food 20", error));
     }

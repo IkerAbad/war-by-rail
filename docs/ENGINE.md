@@ -28,18 +28,20 @@ player, computer, network  --give(order)-->  World  --tick()-->  World + events 
 
 ## The railways
 
-There are two networks, broad (1668 mm) and narrow (everything narrower, as one), and they never join. Each has its own track on the map, its own locomotives in every depot and its own trains; a service says which one it runs on. Goods change gauge only by way of a depot: one train unloads them into its stock and another, of the other gauge, takes them on from there at its own hour. The transfer itself costs no time or men yet.
+There are several networks and they never join. Two are always there: the Spanish broad gauge (1668 mm, pending) and the narrow lines. The map can bring more, declared in `data/spain/rail.txt`: a foreign railway such as the French one, or a narrow line of its own width that must not run into its neighbour. Each network has its own track on the map, its own locomotives in every depot and its own trains; a service says which one it runs on. Goods change network only by way of a depot: one train unloads them into its stock and another takes them on from there at its own hour. The transfer itself costs no time or men yet.
 
-The map keeps, for each gauge, which sides of each hexagon the track crosses and where it is double, plus the stations. `tools/hexmap.py` lays a real course on it and describes the file. At 4 km two lines of the same gauge that share a hexagon are joined, whether or not they met there. No rule looks at stations yet.
+The map keeps, for each network, which sides of each hexagon the track crosses and where it is double, plus the stations. `tools/hexmap.py` lays a real course on it, says what the file and `rail.txt` look like, and refuses to write a map if most of the file falls outside it. At 4 km two lines of the same network that share a hexagon are joined, whether or not they met there.
+
+A town need not have the track in its own hexagon: if a station of that network stands in the one next to it, trains of the town's depot start and end there (`HexMap::yard`). The depot itself is still the town, so it is lost when the town is.
 
 ## An hour
 
 `tick()` runs the systems in a fixed order: repair lines, send trains, move them, and only then advance the clock. A new system takes its place in that list.
 
 - A goods train needs 12 minutes for 4 km on the plain and up to 24 in high mountains.
-- A single track takes 2 trains an hour on each stretch, a double one 6, counted apart for each gauge. Priority decides who goes first.
+- A single track takes 2 trains an hour on each stretch, a double one 6, counted apart for each network. Priority decides who goes first.
 - A train needs a locomotive and coal for the round trip. Without them it waits, and the delay shows when it arrives.
-- A cut is one side of one hexagon, on one gauge. Trains look for another way; if there is none they stop, and go on once it is mended. Going round counts as being late.
+- A cut is one side of one hexagon, on one network. Trains look for another way; if there is none they stop, and go on once it is mended. Going round counts as being late.
 - A train whose depot is lost turns back with its load. An engine returns to its own depot, and only joins another if its own is lost or the enemy is in between.
 - A captured hexagon takes the trains on it, and the depot with all it holds.
 

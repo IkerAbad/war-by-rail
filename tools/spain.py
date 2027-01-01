@@ -105,9 +105,9 @@ for name, cc, lon, lat, people in sorted(villages, key=lambda v: -v[4]):
 
 # --- railways and roads find the easiest ground between two stations -----------------
 def path(a, b, per_metre, shared): return grid.path(a, b, per_metre, shared, lambda c, r: is_land[r, c], lambda c, r: elevation[r, c], lambda c, r: rough[r, c], lambda c, r: river[r, c])
-rail, double, narrow, narrow_double, road = (np.zeros((H, W), np.uint8) for _ in range(5)); stations = []
-layers = (rail, double), (narrow, narrow_double)              # by gauge, which never join
-length = hexmap.lay_rails(grid, list(hexmap.read_rails(f'{ROOT}/spain/rail.txt')), lambda c, r: is_land[r, c], layers, stations, where, lambda a, b, shared: path(a, b, .03, shared))
+road = np.zeros((H, W), np.uint8)
+networks, layers, stations, length = hexmap.lay_rails(grid, list(hexmap.read_rails(f'{ROOT}/spain/rail.txt')), lambda c, r: is_land[r, c], where, lambda a, b, shared: path(a, b, .03, shared))
+tracks = [[b''.join(g) for g in pair] for pair in layers]      # by network, which never join
 main = [(n, where[n]) for n, c, r, p, f in towns if n in where]
 for i, (n, a) in enumerate(main):                           # roads: each town with its natural neighbours
     A = np.array(centre(*a)); D = sorted((math.dist(A, centre(*b)), j) for j, (_, b) in enumerate(main) if j != i)[:14]
@@ -156,7 +156,7 @@ parts = [(s, np.asarray(p.simplify(.4).coords)) for n, s, g in water for p in ([
 rest = struct.pack('<H', len(parts)) + b''.join(struct.pack('<BH', int(s), len(p)) + p.astype('<f4').tobytes() for s, p in parts)
 rest += struct.pack('<H', len(towns)) + b''.join(struct.pack('<hhHB', c, r, p, fl) + hexmap.text(n) for n, c, r, p, fl in towns)
 hexmap.write(f'{ROOT}/spain.map', (W, H, SIZE, WEST, EAST, SOUTH, NORTH), provinces,
-             [g.tobytes() for g in (terrain, owner, province, river, rail, double, road, narrow, narrow_double)],
-             np.clip(elevation, 0, 4000).astype('<i2').tobytes(), rest, stations)
+             [g.tobytes() for g in (terrain, owner, province, river)] + tracks[0] + [road.tobytes()] + tracks[1],
+             np.clip(elevation, 0, 4000).astype('<i2').tobytes(), rest, stations, [(*n, *g) for n, g in zip(networks[2:], tracks[2:])])
 n = is_land & (province > 0)
 print('land', is_land.sum(), 'Spain', n.sum(), 'terrain', np.bincount(terrain[n], minlength=7), 'owner', np.bincount(owner[n]), 'towns', len(towns), 'rail km', length * SIZE, 'files', [os.path.getsize(f'{ROOT}/{x}') for x in ('spain.map', 'spain.png')])
