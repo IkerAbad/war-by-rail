@@ -4,11 +4,12 @@
 Railways are written one per line, # for comments:
   track <broad|narrow> <single|double> <lon>,<lat> <lon>,<lat> ...   the real course of a line
   station <broad|narrow> <lon>,<lat> <name>
-  [d |n |nd ]Town, Town, ...    course unknown: spain.py takes the easiest ground. d double, n narrow
+  [d |n |nd ]Town, Town, ...    course unknown: the easiest ground is taken. d double, n narrow, nd both
 Longitude and latitude are degrees (WGS84). Lines that meet must give the same point where they meet.
 
-hexmap.py <map> <rails> replaces the railways and stations of a map with the track and station lines
-of that file, and touches nothing else, so it needs none of the downloads of spain.py.
+hexmap.py <map> <rails> replaces the railways and stations of a map with those of that file, and
+touches nothing else, so it needs none of the downloads of spain.py. Lines with no course come out
+close to those of spain.py but not identical: the map does not keep how rough each hexagon is.
 
 The file, all little-endian, grids row by row with one byte a hexagon:
   "HEX2"  i16 w, h  f32 size, west, east, south, north  u16 provinces, each a text (u8 length, UTF-8)
@@ -18,7 +19,7 @@ The file, all little-endian, grids row by row with one byte a hexagon:
   u16 towns, each i16 column, row, u16 thousands of people, u8 flags, text
   u16 stations, each i16 column, row, u8 gauge (0 broad, 1 narrow), text
 "HEX1" had neither the narrow grids nor the stations."""
-import math, struct, sys
+import heapq, math, struct, sys
 
 # Lambert conformal conic, true at 37.5 N and 42 N; kilometres from 40 N 3 W
 _R = 6371.0
@@ -69,6 +70,24 @@ class Grid:
                     if m not in seen and self.inside(*m) and land(*m): seen.add(m); longer.append(p + [m])
             paths = longer
         return None
+
+    def path(self, a, b, per_metre, shared, land, height, rough, river):
+        """The easiest ground from a to b, both included, for a line whose course is not known; [] if none.
+        Following a line already in shared[r][c] costs less. height, rough and river take (column, row)."""
+        goal = self.centre(*b); best, came, heap = {a: 0}, {}, [(0, a)]
+        while heap:
+            f, n = heapq.heappop(heap)
+            if n == b: break
+            if f > best[n] + math.dist(self.centre(*n), goal) * .3 + 1e-6: continue
+            for d, m in enumerate(self.around(*n)):
+                if not self.inside(*m) or not land(*m): continue
+                step = self.size * (.3 if shared[n[1]][n[0]] >> d & 1 else 1) + abs(height(*m) - height(*n)) * per_metre + rough(*m) * per_metre * .25 + (1.5 if river(*n) >> d & 1 else 0)
+                g = best[n] + step
+                if g < best.get(m, 1e18): best[m] = g; came[m] = n; heapq.heappush(heap, (g + math.dist(self.centre(*m), goal) * .3, m))
+        if b not in came: return []
+        out = [b]
+        while out[-1] != a: out.append(came[out[-1]])
+        return out[::-1]
 
     def trace(self, points, land, keep=frozenset()):
         """The real course through the points (kilometres) as runs of neighbouring hexagons. A run ends
@@ -121,17 +140,27 @@ def read_rails(path):
         except (ValueError, IndexError):
             sys.exit(f'{path}:{number}: cannot read this line')
 
-def lay_real(grid, items, land, layers, stations):
-    """Puts the track and station lines on layers = ((rail, twin), (narrow, narrow_twin)) and stations =
-    [(column, row, gauge, name)]. Where a line ends or has a station is never left out: there others join it."""
-    keep = {grid.ashore(*km(*p), land) for kind, _, x, y in items for p in ([y[0], y[-1]] if kind == 'track' else [x])}
-    for kind, gauge, x, y in items:
+def lay_rails(grid, items, land, layers, stations, where, walk):
+    """Puts the lines of read_rails() on layers = ((rail, twin), (narrow, narrow_twin)) and stations =
+    [(column, row, gauge, name)]. where is town -> (column, row) and walk(a, b, shared) the run between two,
+    for lines with no course. Returns how many hexagon sides those took. Real track goes first; where a
+    line of it ends or has a station is never left out, as there others join it."""
+    real = [i for i in items if i[0] != 'towns']
+    keep = {grid.ashore(*km(*p), land) for kind, _, x, y in real for p in ([y[0], y[-1]] if kind == 'track' else [x])}
+    for kind, gauge, x, y in real:
         if kind == 'track':
             for way in grid.trace([km(*p) for p in y], land, keep): lay(way, grid.around, *layers[gauge][:1 + x])
         else:
             c = grid.ashore(*km(*x), land)
             if c is None: print('station off the map:', y)
             else: stations.append((*c, gauge, y))
+    steps = 0
+    for _, gauge, twice, names in (i for i in items if i[0] == 'towns'):
+        for a, b in zip(names, names[1:]):
+            if a not in where or b not in where: print('rail:', a, b); continue
+            if math.dist(grid.centre(*where[a]), grid.centre(*where[b])) > 150: sys.exit(f'{a} and {b} are too far apart to be neighbours on a line: is one of them another town with the same name?')
+            way = walk(where[a], where[b], layers[gauge][0]); steps += max(0, len(way) - 1); lay(way, grid.around, *layers[gauge][:1 + twice])
+    return steps
 
 def write(path, header, provinces, grids, heights, rest, stations):
     """header = (w, h, size, west, east, south, north); grids: bytes in the order of GRIDS; rest: rivers and towns as stored."""
@@ -162,15 +191,27 @@ def read(path):
         for _ in range(get('H')[0]): c, r, gauge = get('hhB'); stations.append((c, r, gauge, word()))
     return header, provinces, grids, heights, rest, stations
 
+def towns_of(rest):
+    """name -> (column, row) from the rivers and towns of a map as stored; the first of that name, as spain.py does."""
+    at = 0
+    def get(f):
+        nonlocal at
+        v = struct.unpack_from('<' + f, rest, at); at += struct.calcsize('<' + f); return v
+    for _ in range(get('H')[0]): _, points = get('BH'); at += 8 * points
+    where = {}
+    for _ in range(get('H')[0]):
+        c, r, _, _ = get('hhHB'); n = get('B')[0]; where.setdefault(rest[at:at + n].decode(), (c, r)); at += n
+    return where
+
 def relay(map_path, rails_path):
     header, provinces, grids, heights, rest, _ = read(map_path)
     w, h, size, west, east, south, north = header; grid = Grid(w, h, size, west, north)
     land = lambda c, r: grids[0][r * w + c] != 0
+    river = lambda c, r: grids[3][r * w + c]
+    height = lambda c, r: struct.unpack_from('<h', heights, 2 * (r * w + c))[0]
     new = [[bytearray(w) for _ in range(h)] for _ in range(4)]; layers = (new[0], new[1]), (new[2], new[3]); stations = []
-    items = list(read_rails(rails_path))
-    for item in items:
-        if item[0] == 'towns': sys.exit(f'{rails_path} has lines with no course ({item[3][0]}, ...): only spain.py can lay those')
-    lay_real(grid, items, land, layers, stations)
+    walk = lambda a, b, shared: grid.path(a, b, .03, shared, land, height, lambda c, r: 0, river)
+    lay_rails(grid, list(read_rails(rails_path)), land, layers, stations, towns_of(rest), walk)
     for i, g in zip((4, 5, 7, 8), new): grids[i] = b''.join(g)
     write(map_path, header, provinces, grids, heights, rest, stations)
     print('hexagons with broad gauge', sum(v != 0 for v in grids[4]), 'narrow', sum(v != 0 for v in grids[7]), 'stations', len(stations))

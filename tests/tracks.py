@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What tools/hexmap.py promises about laying real track."""
-import os, sys, tempfile
+import os, struct, sys, tempfile
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
 import hexmap
@@ -27,7 +27,7 @@ branch = [(0, -40), (2, -20), (0, .5)]                        # points, and a na
 items = [track(0, main), track(0, branch), track(1, branch), ('station', 0, lonlat(0, .5), 'Empalme')]
 layers = [[[bytearray(W) for _ in range(H)] for _ in range(2)] for _ in range(2)]
 stations = []
-hexmap.lay_real(grid, items, land, layers, stations)
+hexmap.lay_rails(grid, items, land, layers, stations, {}, None)
 broad, narrow = layers[0][0], layers[1][0]
 start = grid.cell(*main[0])
 for end in (main[-1], branch[0]): assert grid.cell(*end) in reach(broad, start), end
@@ -50,4 +50,12 @@ with tempfile.TemporaryDirectory() as d:                      # a "HEX2" file co
     stdout, sys.stdout = sys.stdout, open(os.devnull, 'w'); hexmap.relay(path, rails); sys.stdout = stdout
     got = hexmap.read(path)
     assert got[2][4] == b''.join(broad) and got[2][7] == b''.join(narrow) and got[5] == stations
+    open(rails, 'w', encoding='utf-8').write('d West, East\nn West, South\n')   # no course: between the towns of the map
+    towns = [('West', 2, 10), ('East', 30, 10), ('South', 2, 30)]
+    rest = struct.pack('<HH', 0, len(towns)) + b''.join(struct.pack('<hhHB', c, r, 0, 0) + hexmap.text(n) for n, c, r in towns)
+    hexmap.write(path, (W, H, SIZE, -80, 80, -70, 70), [''], blank, bytes(2 * W * H), rest, [])
+    stdout, sys.stdout = sys.stdout, open(os.devnull, 'w'); hexmap.relay(path, rails); sys.stdout = stdout
+    net = lambda i: [bytearray(hexmap.read(path)[2][i][r * W:(r + 1) * W]) for r in range(H)]
+    assert (30, 10) in reach(net(4), (2, 10)) and (2, 30) in reach(net(7), (2, 10)) and (2, 30) not in reach(net(4), (2, 10))
+    assert net(5) == net(4) and not any(map(any, net(8)))
 print('tracks: all promises hold')

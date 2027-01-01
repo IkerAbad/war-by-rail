@@ -6,7 +6,7 @@ Builds the map of the whole war from free data:
   data/spain/*.txt (ours): the towns that mattered, railways of 1936, who held what.
 Writes data/spain.map (hexagons and towns) and data/spain.png (the painted relief).
 Hexagons are pointy-topped; odd rows are shifted half a hexagon to the right."""
-import collections, heapq, json, math, os, struct, sys
+import collections, json, math, os, struct, sys
 import numpy as np
 from PIL import Image
 from scipy.interpolate import LinearNDInterpolator
@@ -104,30 +104,10 @@ for name, cc, lon, lat, people in sorted(villages, key=lambda v: -v[4]):
     if 0 <= c < W and 0 <= r < H and is_land[r, c] and (c, r) not in taken: taken.add((c, r)); towns.append((name, c, r, 0, 8 if cc != 'ES' else 0))
 
 # --- railways and roads find the easiest ground between two stations -----------------
-def path(a, b, per_metre, shared):
-    goal = centre(*b); best, came, heap = {a: 0}, {}, [(0, a)]
-    while heap:
-        f, n = heapq.heappop(heap)
-        if n == b: break
-        if f > best[n] + math.dist(centre(*n), goal) * .3 + 1e-6: continue
-        for d, m in enumerate(around(*n)):
-            if not (0 <= m[0] < W and 0 <= m[1] < H) or not is_land[m[1], m[0]]: continue
-            step = SIZE * (.3 if shared[n[1], n[0]] >> d & 1 else 1) + abs(elevation[m[1], m[0]] - elevation[n[1], n[0]]) * per_metre + rough[m[1], m[0]] * per_metre * .25 + (1.5 if river[n[1], n[0]] >> d & 1 else 0)
-            g = best[n] + step
-            if g < best.get(m, 1e18): best[m] = g; came[m] = n; heapq.heappush(heap, (g + math.dist(centre(*m), goal) * .3, m))
-    if b not in came: return []
-    out = [b]
-    while out[-1] != a: out.append(came[out[-1]])
-    return out[::-1]
-rail, double, narrow, narrow_double, road = (np.zeros((H, W), np.uint8) for _ in range(5)); length = 0; stations = []
+def path(a, b, per_metre, shared): return grid.path(a, b, per_metre, shared, lambda c, r: is_land[r, c], lambda c, r: elevation[r, c], lambda c, r: rough[r, c], lambda c, r: river[r, c])
+rail, double, narrow, narrow_double, road = (np.zeros((H, W), np.uint8) for _ in range(5)); stations = []
 layers = (rail, double), (narrow, narrow_double)              # by gauge, which never join
-lines = list(hexmap.read_rails(f'{ROOT}/spain/rail.txt'))
-hexmap.lay_real(grid, [l for l in lines if l[0] != 'towns'], lambda c, r: is_land[r, c], layers, stations)
-for _, gauge, twice, names_on in (l for l in lines if l[0] == 'towns'):
-    for a, b in zip(names_on, names_on[1:]):
-        if a not in where or b not in where: print('rail:', a, b); continue
-        if math.dist(centre(*where[a]), centre(*where[b])) > 150: sys.exit(f'{a} and {b} are too far apart to be neighbours on a line: is one of them another town with the same name?')
-        w = path(where[a], where[b], .03, layers[gauge][0]); length += len(w) - 1; hexmap.lay(w, around, *layers[gauge][:1 + twice])
+length = hexmap.lay_rails(grid, list(hexmap.read_rails(f'{ROOT}/spain/rail.txt')), lambda c, r: is_land[r, c], layers, stations, where, lambda a, b, shared: path(a, b, .03, shared))
 main = [(n, where[n]) for n, c, r, p, f in towns if n in where]
 for i, (n, a) in enumerate(main):                           # roads: each town with its natural neighbours
     A = np.array(centre(*a)); D = sorted((math.dist(A, centre(*b)), j) for j, (_, b) in enumerate(main) if j != i)[:14]
