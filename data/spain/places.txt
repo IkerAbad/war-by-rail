@@ -119,7 +119,8 @@ Irún|Irun|17|
 Guernica|Gernika-Lumo|6|i
 Durango|Durango|6|i
 Baracaldo|Barakaldo|34|i
-Trubia|Trubia|3|i
+# source: the station of Railways of Spain GIS, https://doi.org/10.34810/data917; GeoNames also has a Trubia by Gijón, where it stood before
+Trubia|@43.33851,-5.98219|3|i
 Mérida|Mérida|20|r
 Cáceres|Cáceres|26|
 Plasencia|Plasencia|12|

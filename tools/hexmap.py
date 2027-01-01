@@ -98,7 +98,8 @@ class Grid:
     def trace(self, points, land, keep=frozenset()):
         """The real course through the points (kilometres) as runs of neighbouring hexagons. A run ends
         where the course leaves the map or crosses open sea. A hexagon the course only clips, between two
-        that already touch, is left out (it would make the line about 15% too long), unless it is in keep."""
+        that already touch or are the same, is left out (it would make the line about 15% too long, or leave
+        a stub beside it), unless it is in keep."""
         runs, run = [], []
         def end():
             nonlocal run
@@ -114,7 +115,7 @@ class Grid:
                     between = self.join(run[-1], c, land)
                     if between is None: end()
                     else: run += between; continue
-                while len(run) > 1 and run[-1] not in keep and c in self.around(*run[-2]): run.pop()
+                while len(run) > 1 and run[-1] not in keep and c in (run[-2], *self.around(*run[-2])): run.pop()
                 if not run or run[-1] != c: run.append(c)
         end()
         return runs

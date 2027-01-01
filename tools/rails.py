@@ -6,8 +6,9 @@ Writes the railways open on 20 July 1936 in the format of hexmap.py. Needs nothi
     Iberian and the narrow gauge) in a folder.
   data/spain/rail_changes.txt (ours): what other sources correct, and the gauge of each narrow line.
   data/spain/rail_abroad.txt (ours): the lines outside Spain, which the database does not cover.
-The database gives only years. Open means opened in 1936 or before and not closed by then; what opened in 1936
-has to be settled in rail_changes.txt, and this program stops if something is not.
+The database gives only years, and those near the war are not safe. Open means opened in 1936 or before and not
+closed by then; but what it opens from 1936 to 1945 or closes from 1930 to 1936 has to be settled one by one in
+rail_changes.txt, and this program stops if something is not.
 It also stops if the database does not add up to the control count below. Then lay the map:
   python3 tools/hexmap.py data/spain.map data/spain/rail.txt"""
 import glob, math, os, struct, sys, zipfile
@@ -16,9 +17,11 @@ import hexmap
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'spain')
 YEAR = 1936
+DOUBT = 1930, 1945                                            # years in which the word of the database is not enough
 CONTROL = {'broad': (12135, 2012), 'narrow': (5058, 1346)}    # km in the projection of the database, and stations
 FILES = {'broad': 'Iberian', 'narrow': 'Narrow'}
 TOUCH = 100                                                   # metres at which a station is on a track; where two gauges meet, on both
+BEND = 1.5                                                    # kilometres around a bend where the course gives way
 LOOSE = 20                                                    # metres a simplified course may leave the real one
 MARK = ' | '
 
@@ -78,18 +81,22 @@ def degrees(point):
 # --- which are open, and where they go ------------------------------------------------
 def year(row, *names): return int(float(next(row[n] for n in names if n in row) or 0))
 def open_then(row): return 0 < year(row, 'OPENING') <= YEAR and not 0 < year(row, 'CLOSURE', 'CLOUSURE') <= YEAR
+def doubtful(row):
+    opened, closed = year(row, 'OPENING'), year(row, 'CLOSURE', 'CLOUSURE')
+    return YEAR <= opened <= DOUBT[1] or 0 < opened < YEAR and DOUBT[0] <= closed <= YEAR
 
 def read_changes(path):
-    """The networks, and [(what, gauge file, line, section or *, name of a station or '')]; see the file itself."""
-    nets, rules = [], []
+    """The networks, [(what, gauge file, line, section or *, station, #track or '')] and [(line, lon, lat)]; see the file itself."""
+    nets, rules, bends = [], [], []
     for number, text in enumerate(open(path, encoding='utf-8'), 1):
         text = text.strip()
         if not text or text[0] == '#': continue
         cell = [c.strip() for c in text.split('|')]
         if cell[0] == 'net' and len(cell) == 3: nets.append((cell[1], cell[2]))
-        elif len(cell) == 5 and cell[1] in FILES and (cell[0] in ('shut', *hexmap.NETS) or cell[0] in (n for n, _ in nets)): rules.append(tuple(cell))
+        elif cell[0] == 'bend' and len(cell) == 3: bends.append((cell[1], tuple(map(float, cell[2].split(',')))))
+        elif len(cell) == 5 and cell[1] in FILES and cell[0].removeprefix('open ') in ('shut', 'stay', *hexmap.NETS, *(n for n, _ in nets)): rules.append(tuple(cell))
         else: sys.exit(f'{path}:{number}: cannot read this line')
-    return nets, rules
+    return nets, rules, bends
 
 def length(points): return sum(math.dist(p, q) for p, q in zip(points, points[1:])) / 1000
 
@@ -105,29 +112,38 @@ def simplify(points, fixed):
         if far > LOOSE: keep.add(worst); todo += [(a, worst), (worst, b)]
     return [points[i] for i in sorted(keep)]
 
+def bent(course, through):
+    """The course, in degrees, taken through that point wherever it comes within BEND kilometres of it."""
+    near = lambda p: math.dist(hexmap.km(*p), hexmap.km(*through)) < BEND
+    out = [through if near(p) else p for p in course]
+    return [p for i, p in enumerate(out) if not i or p != out[i - 1]]
+
 def main(folder, target):
-    nets, rules = read_changes(f'{HERE}/rail_changes.txt'); used = [0] * len(rules)
+    nets, rules, bends = read_changes(f'{HERE}/rail_changes.txt'); used = [0] * len(rules)
     def where(row, gauge, station=''):
-        """Network of a track or a station, or shut. The first rule that fits."""
+        """Network of a track or a station, or shut. The first rule that fits: "stay" and "open" are
+        for what the database has closed on the date, the others for what it has open."""
+        then = open_then(row)
         for i, (what, file, line, section, name) in enumerate(rules):
-            if file == gauge and line in ('*', row['LINE']) and section in ('*', row['SECTION']) and name in ('', station): used[i] += 1; return what
-        return gauge
-    tracks, stations, total, away = [], [], {}, []
+            if (what == 'stay' or what.startswith('open ')) == then: continue
+            if file == gauge and line in ('*', row['LINE']) and section in ('*', row['SECTION']) and name in ('', station or '#' + row['F_ID']): used[i] += 1; return 'shut' if what == 'stay' else what.removeprefix('open ')
+        if doubtful(row): sys.exit(f"{row['LINE']}, {row['SECTION']}, {station or '#' + row['F_ID']}: opened in {row['OPENING']}, and rail_changes.txt does not say whether it was open on 20 July {YEAR}")
+        return gauge if then else 'shut'
+    tracks, stations, total, away, back = [], [], {}, [], []
     for gauge in FILES:
-        lines = [(r, s) for r, s in layer(folder, gauge, 'Lines') if open_then(r)]
-        stops = [(r, s) for r, s in layer(folder, gauge, 'Stations') if open_then(r)]
-        km = sum(float(r['LENGTH']) for r, _ in lines)
-        if (round(km), len(stops)) != CONTROL[gauge]: sys.exit(f'{gauge}: {km:.1f} km and {len(stops)} stations in the database, and it should be {CONTROL[gauge]}')
-        total[gauge] = km, len(stops)
+        lines, stops = layer(folder, gauge, 'Lines'), layer(folder, gauge, 'Stations')
+        km = sum(float(r['LENGTH']) for r, _ in lines if open_then(r)); count = sum(open_then(r) for r, _ in stops)
+        if (round(km), count) != CONTROL[gauge]: sys.exit(f'{gauge}: {km:.1f} km and {count} stations in the database, and it should be {CONTROL[gauge]}')
+        total[gauge] = km, count
         for row, parts in lines:
-            to = where(row, gauge)
-            if to == gauge and year(row, 'OPENING') == YEAR: sys.exit(f"{row['LINE']}, {row['SECTION']}: opened in {YEAR}, and rail_changes.txt does not say whether before 20 July")
-            if to == 'shut': away.append((gauge, row, sum(map(length, parts)), 0)); continue
+            to, km = where(row, gauge), sum(map(length, parts))
+            if open_then(row) != (to != 'shut'): (away if to == 'shut' else back).append((gauge, row, km, 0))
+            if to == 'shut': continue
             for p in parts: tracks.append((to, gauge, row, 0 < year(row, 'D_TRACK') <= YEAR, p))
         for row, parts in stops:
             to = where(row, gauge, row['NAME'])
-            if to == gauge and year(row, 'OPENING') == YEAR: sys.exit(f"{row['NAME']}: opened in {YEAR}, and rail_changes.txt does not say whether before 20 July")
-            if to == 'shut': away.append((gauge, row, 0, 1)); continue
+            if open_then(row) != (to != 'shut'): (away if to == 'shut' else back).append((gauge, row, 0, 1))
+            if to == 'shut': continue
             stations.append([to, gauge, row, parts[0][0]])
     for rule, n in zip(rules, used):
         if not n: sys.exit(f'rail_changes.txt: nothing in the database fits {MARK.join(rule)}')
@@ -155,7 +171,12 @@ def main(folder, target):
         s[0] = here[0]; more += [[n, *s[1:]] for n in here[1:]]
     stations += more
 
-    spot = lambda p: '%.5f,%.5f' % degrees(p)
+    spot = lambda p: '%.5f,%.5f' % p
+    def course(line, points):
+        points = [*map(degrees, points)]
+        for name, through in bends:
+            if name == line: points = bent(points, through)
+        return ' '.join(map(spot, points))
     names = [*hexmap.NETS, *(n for n, _ in nets)]
     with open(target, 'w', encoding='utf-8', newline='\n') as f:
         f.write('# Written by tools/rails.py: do not edit. Railways open on 20 July 1936, by their real course.\n'
@@ -166,19 +187,20 @@ def main(folder, target):
             title = None
             for to, _, row, twice, p in sorted((t for t in tracks if t[0] == name), key=lambda t: (t[2]['LINE'], t[2]['SECTION'])):
                 if title != row['LINE']: title = row['LINE']; f.write(f'# {title}\n')
-                f.write(f"track {to} {'double' if twice else 'single'} {' '.join(map(spot, simplify(p, fixed)))}\n")
+                f.write(f"track {to} {'double' if twice else 'single'} {course(row['LINE'], simplify(p, fixed))}\n")
             f.write(f'# Stations, {name}\n')
-            for to, _, row, p in sorted((s for s in stations if s[0] == name), key=lambda s: s[2]['NAME']): f.write(f"station {to} {spot(p)} {' '.join(row['NAME'].split())}\n")
+            for to, _, row, p in sorted((s for s in stations if s[0] == name), key=lambda s: s[2]['NAME']): f.write(f"station {to} {spot(degrees(p))} {' '.join(row['NAME'].split())}\n")
         f.write('# Outside Spain: rail_abroad.txt\n' + open(f'{HERE}/rail_abroad.txt', encoding='utf-8').read())
 
     print('\nkm in the projection of the database, km over the ground, stations')
     for gauge in FILES:
         lines = [(r, s) for r, s in layer(folder, gauge, 'Lines') if open_then(r)]
         print(f'control {gauge}: {total[gauge][0]:.1f}, {sum(hexmap.ground_km([degrees(p) for p in part]) for _, s in lines for part in s):.1f}, {total[gauge][1]}')
-        lost = {}
-        for g, row, km, n in away:
-            if g == gauge: e = lost.setdefault((row['LINE'], row['SECTION']), [0, 0]); e[0] += km; e[1] += n
-        for (line, section), (km, n) in lost.items(): print(f'  out: {line}, {section}: {km:.1f} km, {n} stations')
+        for what, rows in ('out', away), ('in', back):
+            lost = {}
+            for g, row, km, n in rows:
+                if g == gauge: e = lost.setdefault((row['LINE'], row['SECTION']), [0, 0]); e[0] += km; e[1] += n
+            for (line, section), (km, n) in lost.items(): print(f'  {what}: {line}, {section}: {km:.1f} km, {n} stations')
     for name in names:
         real = [p for t in tracks if t[0] == name for p in [t[4]]]; twin = [t[4] for t in tracks if t[0] == name and t[3]]
         print(f'{name}: {sum(map(length, real)):.1f}, {sum(hexmap.ground_km(list(map(degrees, p))) for p in real):.1f}, {sum(s[0] == name for s in stations)}; double {sum(map(length, twin)):.1f}')
