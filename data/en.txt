@@ -3102,3 +3102,27 @@ A train with {} turns back near {}: its destination is no longer ours.
 
 Un tren devuelve {} a {}: no pudo entregarlas.
 A train brings {} back to {}: it could not deliver them.
+
+Sin munición
+No ammunition
+
+Poca munición
+Low ammunition
+
+Con hambre
+Hungry
+
+A punto de romperse
+About to break
+
+Diezmada
+Depleted
+
+{} hombres
+{} men
+
+Munición: {} días
+Ammunition: {} days
+
+si no combate
+if it does not fight

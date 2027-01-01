@@ -129,6 +129,11 @@ float Canvas::text(std::string_view s, Vec at, float size, int weight, Ink k, Al
     }
     return float(w);
 }
+float Canvas::width(std::string_view s, float size, int weight, const char* family) {
+    auto* fe = Rml::GetFontEngineInterface(); const auto face = fe->GetFontFaceHandle(family, Rml::Style::FontStyle::Normal, Rml::Style::FontWeight(weight), int(std::lround(size)));
+    static const Rml::String language = "es"; const Rml::TextShapingContext shaping{language};
+    return face ? float(fe->GetStringWidth(face, Rml::String(s), shaping)) : 0;
+}
 void Canvas::icon(char which, Vec c, float size, Ink k) { text(std::string_view(&which, 1), {c.x, c.y + size * .38f}, size, 400, k, Align::kCentre, {}, 0, "icons"); }
 
 // Ear clipping: zones have about a hundred points and this runs once at start-up.
