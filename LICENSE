@@ -21,6 +21,13 @@ Third-party material keeps its own licence:
   GeoNames (https://www.geonames.org), Creative Commons Attribution 4.0
   (https://creativecommons.org/licenses/by/4.0/). Modified: resampled to a
   4 km hexagon grid.
+- Railways and stations of Spain in data/spain/rail.txt and data/spain.map are
+  derived from Guillermo Esteban-Oliver and Jordi Martí-Henneberg, "Railways
+  of Spain GIS (1848-2023)", Universitat de Lleida
+  (https://doi.org/10.34810/data917), Creative Commons Attribution 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Modified: only what was open
+  on 20 July 1936, corrected from other sources, courses simplified and laid
+  on a 4 km hexagon grid.
 
 Libraries downloaded by tools/fetch.sh, not included here: SDL3 (zlib licence),
 RmlUi (MIT licence) and FreeType (FreeType licence).
