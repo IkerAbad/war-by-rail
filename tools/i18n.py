@@ -34,10 +34,23 @@ def pieces(x):
             out += [(False, before + 'tip="'), (True, tip), (False, '"' + after)]
         else: out.append((not p.startswith('<'), p))
     return [(t, p) for t, p in out if p]
+def translations():
+    """The pairs of data/es.txt, and what is wrong in the file, for the warning."""
+    spanish, wrong = {}, []
+    if not os.path.exists(os.path.join(ROOT, 'data/es.txt')): return spanish, wrong
+    for block in re.split(r'\n\s*\n', read('data/es.txt').strip('\n')):
+        lines = block.split('\n')
+        if len(lines) == 1:
+            if lines[0]: wrong.append(f'{lines[0]}   [no Spanish line]')
+        elif len(lines) > 2: wrong.append(' / '.join(lines) + '   [not one English line and one Spanish line, all left out]')
+        else:
+            if lines[0] in spanish: wrong.append(f'{lines[0]}   [repeated, the last one counts]')
+            spanish[lines[0]] = lines[1]
+    return spanish, wrong
 def main():
-    spanish = {}
-    for pair in re.split(r'\n\s*\n', read('data/es.txt').strip('\n')) if os.path.exists(os.path.join(ROOT, 'data/es.txt')) else []:
-        en, es = pair.split('\n'); spanish[en] = es
+    spanish, wrong = translations()
+    if wrong:
+        print(f'warning: {len(wrong)} entries of data/es.txt to fix:', file=sys.stderr); print('\n'.join(f'  data/es.txt: {x}' for x in wrong), file=sys.stderr)
     missing, rows, holes = {}, [], lambda t: sorted(re.findall(r'\{[^}]*\}', t))
     for x, f in texts().items():
         en, es = '', ''

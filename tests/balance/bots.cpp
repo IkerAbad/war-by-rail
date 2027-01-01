@@ -226,7 +226,7 @@ template <class H> static Res play(Side s, int d, int i, const Cfg& cfg, H hook)
     }
     R.win = g.over->winner == s; R.weeks = std::min(g.week, kWeeks); R.rep = g.points(kRepublic);
     R.raised = g.sides[s].raised - n0 - int(g.log.raising.size());
-    R.madrid = g.over->text == "Madrid ha caído."; R.collapse = g.points(s) < 12;
+    R.madrid = g.over->winner == kNational && g.owns(kMadrid, kNational); R.collapse = g.points(s) < 12;
     return R;
 }
 static double half(double p, int n) { return 196 * std::sqrt(p * (1 - p) / n); }
@@ -350,7 +350,10 @@ static void trace(int seed) {
             int lv = 0, br = 0, un = 0; for (auto& x : g.log.sites) if (x.kind != kArrivals) (x.broken ? br : lv) += g.owns(x.zone, g.player) ? x.level : 0; for (auto& u : g.units) un += u.side == s;
             std::printf("%s w%2d pts %2d units %2d lv %2d broken %d sup %2.0f->%2.0f funds %2.0f lab %.2f fed %.2f eng %.1f | steel %2.0f (%+.0f) coal %2.0f (%+.0f) food %2.0f (%+.0f) ammo %2.0f (%+.0f) |", s ? "N" : "R", g.week, g.points(Side(s)), un, lv, br, g.home.support, g.support_target(), g.home.funds, g.labour(), g.home.fed, g.log.engines, B[kSteel].have, B[kSteel].in - B[kSteel].out, B[kCoal].have, B[kCoal].in - B[kCoal].out, B[kFood].have, B[kFood].in - B[kFood].out, B[kAmmo].have, B[kAmmo].in - B[kAmmo].out);
             b.turn(g); for (auto& w : g.log.works) std::printf(" %s%s", w.name.c_str(), w.started ? "" : "?"); std::printf("\n");
-            if (!g.over) { g.end_week(); for (auto& n : g.news) if (n.find("ombardeo") != n.npos || n.find("isturbios") != n.npos) std::printf("      %s\n", n.c_str()); }
+            if (!g.over) {
+                const int last = g.incidents.empty() ? 0 : g.incidents.back().id; g.end_week();
+                for (auto& x : g.incidents) if (x.id > last && (x.kind == Kind::kRaidSite || x.kind == Kind::kRaidLine || x.kind == Kind::kRiot)) std::printf("      %s in %s\n", x.kind == Kind::kRiot ? "riot" : "bombing", std::string(map().zones[x.zone].name).c_str());
+            }
         }
         std::printf("%s\n", g.over->text.c_str());
     }
