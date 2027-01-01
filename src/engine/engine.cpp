@@ -16,7 +16,7 @@ template <class T> std::vector<T*> by_priority(std::vector<T>& v) {
 }
 }  // namespace
 
-Engine::Engine(const HexMap& map) : map_(map), cost_(z(map.hexes())), from_(z(map.hexes())), stamp_(z(map.hexes())), used_(z(map.hexes()) * 6 * z(map.nets())) {}
+Engine::Engine(const HexMap& map) : map_(map), cost_(z(map.hexes())), from_(z(map.hexes())), stamp_(z(map.hexes())), used_(z(map.hexes()) * 6 * z(map.nets())), stands_(z(map.hexes()) * 2) {}
 
 // --- the network ----------------------------------------------------------------------
 int Engine::link(int hex, int side) const {
@@ -61,6 +61,51 @@ std::vector<std::int32_t> Engine::way(const World& w, int a, int b, Holder side,
     return p;
 }
 
+// --- marching -------------------------------------------------------------------------
+namespace {
+constexpr int kStep[] = {0, 60, 80, 120, 180, 60, 90};      // by syl::Land, for foot on the next 4 km
+int pace(Arm a, int minutes) { return a == Arm::kArmor || a == Arm::kTransport ? minutes / 2 : a == Arm::kCavalry ? minutes * 2 / 3 : minutes; }
+int camp(Holder s) { return s == Holder::kRepublic ? 0 : 1; }
+}  // namespace
+int march_minutes(const HexMap& map, Arm arm, int from, int to) {
+    int m = kStep[z(int(map.land[z(to)]))];
+    for (int d = 0; d < 6; ++d) if (map.next(from, d) == to) { if ((map.river[z(from)] >> d & 1) && !(map.road[z(from)] >> d & 1)) m += 60; break; }
+    return pace(arm, m);
+}
+void Engine::muster(const World& w) {
+    for (int i : mustered_) stands_[z(i)] = 0;
+    mustered_.clear();
+    for (const Unit& u : w.units) if (u.hex >= 0) { const int i = u.hex * 2 + camp(u.side); if (!stands_[z(i)]++) mustered_.push_back(i); }
+}
+bool Engine::may_enter(const World& w, Holder side, int hex, bool last) const {
+    return map_.land[z(hex)] != syl::Land::kSea && w.holder[z(hex)] != Holder::kNeutral && !stands_[z(hex * 2 + 1 - camp(side))] && (last || w.holder[z(hex)] == side);
+}
+std::vector<std::int32_t> Engine::march_way(const World& w, const Unit& u, int to) { muster(w); return route(w, u, to); }
+std::vector<std::int32_t> Engine::route(const World& w, const Unit& u, int to) {
+    const int a = u.hex;
+    if (a < 0 || to < 0 || to >= map_.hexes() || a == to || !may_enter(w, u.side, to, true)) return {};
+    ++search_; using Node = std::pair<int, int>;            // minutes so far plus the least still needed, hexagon
+    std::priority_queue<Node, std::vector<Node>, std::greater<>> q;
+    const int fastest = pace(u.arm, kStep[int(syl::Land::kPlain)]);
+    auto least = [&](int h) { return map_.distance(h, to) * fastest; };
+    cost_[z(a)] = 0; from_[z(a)] = a; stamp_[z(a)] = search_; q.push({least(a), a});
+    while (!q.empty()) {
+        const auto [f, h] = q.top(); q.pop();
+        if (h == to) break;
+        if (f > cost_[z(h)] + least(h)) continue;
+        for (int d = 0; d < 6; ++d) {
+            const int n = map_.next(h, d); if (n < 0 || !may_enter(w, u.side, n, n == to)) continue;
+            const int c = cost_[z(h)] + march_minutes(map_, u.arm, h, n);
+            if (stamp_[z(n)] == search_ && cost_[z(n)] <= c) continue;
+            stamp_[z(n)] = search_; cost_[z(n)] = c; from_[z(n)] = h; q.push({c + least(n), n});
+        }
+    }
+    if (stamp_[z(to)] != search_) return {};
+    std::vector<std::int32_t> p; for (int h = to; h != a; h = from_[z(h)]) p.push_back(h);
+    std::reverse(p.begin(), p.end());
+    return p;
+}
+
 // --- orders -----------------------------------------------------------------------------
 Refusal Engine::give(World& w, Holder side, const Order& order) {
     if (!fights(side)) return Refusal::kNotYours;
@@ -85,6 +130,20 @@ Refusal Engine::give(World& w, Holder side, const Order& order) {
         if (o->running && !s->running) { while (s->next < w.hour) s->next += s->every; s->warned = false; }
         s->priority = std::uint8_t(o->priority); s->running = o->running; return Refusal::kNone;
     }
+    if (const auto* o = std::get_if<MoveUnit>(&order)) {
+        Unit* u = find(w.units, o->unit);
+        if (!u) return Refusal::kUnknown;
+        if (u->side != side) return Refusal::kNotYours;
+        if (u->hex < 0) return Refusal::kOffMap;
+        if (o->to < 0 || o->to >= map_.hexes()) return Refusal::kNoWay;
+        if (o->to == u->hex) { u->path.clear(); u->done = 0; return Refusal::kNone; }
+        muster(w);
+        if (stands_[z(o->to * 2 + 1 - camp(side))]) return Refusal::kEnemy;
+        auto p = route(w, *u, o->to); if (p.empty()) return Refusal::kNoWay;
+        if (u->path.empty() || u->path.front() != p.front()) u->done = 0;   // the stretch it is on is not lost
+        u->path = std::move(p);
+        say(w, What::kSetOut, u->hex, side, u->id, std::int64_t(u->path.size()), o->to); return Refusal::kNone;
+    }
     const int id = std::get<RemoveService>(order).id;
     if (const Refusal r = mine(id, s); r != Refusal::kNone) return r;
     std::erase_if(w.services, [&](const Service& x) { return x.id == id; });
@@ -96,6 +155,7 @@ void Engine::tick(World& w) {
     repair(w);
     depart(w);
     move(w);
+    march(w);
     ++w.hour;
     if (w.log.size() > kLogLimit) w.log.erase(w.log.begin(), w.log.begin() + std::ptrdiff_t(kLogLimit / 4));
 }
@@ -188,6 +248,34 @@ void Engine::arrive(World& w, Train& t, int minute) {
     if (t.home) { if (total(t.load)) say(w, What::kBroughtBack, d->hex, t.side, t.id, total(t.load)); ++d->engines_for(t.net); t.path.clear(); return; }
     say(w, What::kArrived, d->hex, t.side, t.id, total(t.load), std::max(0, minute - t.due));
     t.load = {}; t.home = true; plan(w, t);                 // it sets out for home at the next hour
+}
+
+// A unit marches its hours of the day and rests. If the way is no longer open it looks for another,
+// and stops where it is if there is none.
+void Engine::march(World& w) {
+    if (w.hour % 24 == 0) for (Unit& u : w.units) u.marched = 0;
+    if (std::all_of(w.units.begin(), w.units.end(), [](const Unit& u) { return u.path.empty(); })) return;
+    muster(w);
+    for (Unit& u : w.units) {
+        int left = std::min(60, kMarchDay - u.marched);
+        while (left > 0 && !u.path.empty()) {
+            const int next = u.path.front();
+            if (!may_enter(w, u.side, next, u.path.size() == 1)) {
+                const int goal = u.path.back(); auto p = route(w, u, goal);
+                if (p.empty()) { say(w, What::kStopped, u.hex, u.side, u.id, 0, goal); u.path.clear(); u.done = 0; break; }
+                if (p.front() != next) u.done = 0;
+                u.path = std::move(p); continue;
+            }
+            const int need = march_minutes(map_, u.arm, u.hex, next), step = std::min(left, need - u.done);
+            left -= step; u.done += step; u.marched += step;
+            if (u.done < need) break;
+            const int was = u.hex * 2 + camp(u.side), now = next * 2 + camp(u.side);
+            --stands_[z(was)]; if (!stands_[z(now)]++) mustered_.push_back(now);
+            u.hex = next; u.done = 0; u.path.erase(u.path.begin());
+            if (w.holder[z(next)] != u.side) { say(w, What::kGroundTaken, next, u.side, u.id); capture(w, next, u.side); }
+            if (u.path.empty()) say(w, What::kReached, next, u.side, u.id);
+        }
+    }
 }
 
 // --- from outside -----------------------------------------------------------------------------

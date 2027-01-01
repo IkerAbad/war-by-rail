@@ -32,7 +32,7 @@ public:
 private:
     struct Place { float at; int first, steps; };
     void draw_war(Canvas& c, Rml::Vector2f size, float dp) const;
-    std::string clock(int hour) const, tell(const war::Event& e) const, town_name(int hex) const, depot_name(int id) const;
+    std::string clock(int hour) const, tell(const war::Event& e) const, town_name(int hex) const, depot_name(int id) const, unit_name(int id) const;
     std::unique_ptr<war::Engine> engine_; war::World war_; std::map<int, Place> before_; int speed_ = 0; double last_ = -1, fraction_ = 0;
 
     struct Strip { int row, first, last; Holder holder; };

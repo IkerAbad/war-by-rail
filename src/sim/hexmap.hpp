@@ -23,6 +23,7 @@ struct Stream { int rank = 0; std::vector<float> x, y; };
 
 struct HexMap {
     int w = 0, h = 0; float size = 4, width = 0, height = 0;   // hexagons; kilometres
+    float west = 0, north = 0;                              // where the map sits in the projection of tools/hexmap.py
     std::vector<Land> land; std::vector<Holder> holder;
     std::vector<std::uint8_t> province, river, rail, twin, road, narrow, narrow_twin;  // from river on: one bit per side, E NE NW W SW SE; twin: double track
     std::vector<std::int16_t> elevation;
@@ -41,6 +42,7 @@ struct HexMap {
     float row() const { return size * .8660254f; }
     int next(int i, int side) const;                       // the neighbour across a side, or -1
     int at(float x, float y) const;                        // the hexagon under a point, or -1
+    int place(double lat, double lon) const;               // the hexagon at a latitude and longitude, or -1
     int distance(int a, int b) const;                      // in hexagons
     int near_town(int i) const;
     std::vector<int> route(int a, int b, const std::vector<std::uint8_t>& lines) const;  // along a network, both ends included; empty if there is none

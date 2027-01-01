@@ -4,6 +4,7 @@
 //
 // To add a system: put its data here, list its fields, and run it from Engine::tick.
 #pragma once
+#include "../sim/formation.hpp"
 #include "../sim/hexmap.hpp"
 #include <array>
 #include <cstdint>
@@ -65,6 +66,26 @@ struct Break {
     template <class A> void fields(A& a) { a(link, hours); if (a.version >= 2) a(net); }
 };
 
+// What a unit mostly is. Saved as a number: only add at the end.
+enum class Arm : std::uint8_t { kPending, kInfantry, kMilitia, kCavalry, kArtillery, kArmor, kEngineers, kMachineGun, kAntiTank, kAntiAir, kTransport, kMedical, kArms };
+
+constexpr std::int32_t kUnknownMen = -1;
+
+// A body of troops, or the command above others. Units keep the order they were raised in, by id.
+struct Unit {
+    std::int32_t id = 0;
+    std::string name;
+    Holder side = Holder::kNobody;
+    Arm arm = Arm::kPending;
+    syl::Formation formation{};                            // size, number, country and corps
+    std::int32_t men = kUnknownMen;                        // its own: never those of the units under it
+    std::int32_t hex = -1;                                 // -1: nobody knows where it was, so it is not on the map
+    std::int32_t parent = 0;                               // the unit above; 0: none
+    std::vector<std::int32_t> path;                        // hexagons still to be entered, the next one first
+    std::int32_t done = 0, marched = 0;                    // minutes spent on the next stretch; minutes marched today
+    template <class A> void fields(A& a) { a(id, name, side, arm, formation, men, hex, parent, path, done, marched); }
+};
+
 // Everything that happens is written here with its place, its hour and what it cost; the
 // screens turn it into words. a and b mean what the comment of each kind says.
 enum class What : std::uint8_t {
@@ -84,6 +105,10 @@ enum class What : std::uint8_t {
     kLineCut,        // who: link, a: hours of work, b: network
     kLineRepaired,   // who: link, b: network
     kDepotLost,      // who: depot, a: kilograms, b: locomotives
+    kSetOut,         // who: unit, a: hexagons to march, b: hexagon it goes to
+    kReached,        // who: unit
+    kStopped,        // who: unit, b: hexagon it can no longer reach
+    kGroundTaken,    // who: unit
     kKinds
 };
 struct Event {
@@ -106,7 +131,8 @@ struct World {
     std::vector<Train> trains;
     std::vector<Break> breaks;                             // in order of link, then network
     std::vector<Event> log;
-    template <class A> void fields(A& a) { a(hour, last_id, network, dice, scenario, year, month, day, holder, depots, services, trains, breaks, log); }
+    std::vector<Unit> units;                               // in order of id
+    template <class A> void fields(A& a) { a(hour, last_id, network, dice, scenario, year, month, day, holder, depots, services, trains, breaks, log); if (a.version >= 3) a(units); }
 };
 
 inline std::int64_t total(const Load& l) { std::int64_t t = 0; for (auto k : l) t += k; return t; }

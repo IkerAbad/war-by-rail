@@ -27,7 +27,7 @@ target_include_directories(sim PRIVATE ${CMAKE_BINARY_DIR}/text)
 target_compile_options(sim PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
 
 # the war on the whole map: see docs/ENGINE.md
-add_library(engine STATIC src/engine/engine.cpp src/engine/files.cpp)
+add_library(engine STATIC src/engine/engine.cpp src/engine/files.cpp src/engine/units.cpp)
 target_link_libraries(engine PUBLIC sim)
 target_compile_options(engine PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
 

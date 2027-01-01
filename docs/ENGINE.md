@@ -9,6 +9,7 @@
 | `world.hpp` | `World`: the whole state, as plain data. No logic and no pointers |
 | `engine.hpp`, `engine.cpp` | `Engine`: the rules. Holds the map and working memory, never game state |
 | `files.cpp` | Saved wars, and scenarios written as text |
+| `units.cpp` | What can be asked about the units: stacks, the front, the view from far away |
 | `src/app/railway.cpp` | How it looks: reads the world, gives orders |
 | `data/scenarios/*.txt` | Where a war starts |
 | `tests/engine_test.cpp` | What the engine promises |
@@ -36,7 +37,7 @@ A town need not have the track in its own hexagon: if a station of that network 
 
 ## An hour
 
-`tick()` runs the systems in a fixed order: repair lines, send trains, move them, and only then advance the clock. A new system takes its place in that list.
+`tick()` runs the systems in a fixed order: repair lines, send trains, move them, march the units, and only then advance the clock. A new system takes its place in that list.
 
 - A goods train needs 12 minutes for 4 km on the plain and up to 24 in high mountains.
 - A single track takes 2 trains an hour on each stretch, a double one 6, counted apart for each network. Priority decides who goes first.
@@ -46,6 +47,16 @@ A town need not have the track in its own hexagon: if a station of that network 
 - A captured hexagon takes the trains on it, and the depot with all it holds.
 
 These figures are first guesses to be balanced.
+
+## Units
+
+A unit has a name, a side, an arm, its size, number, country and corps (`syl::Formation`), its own men, a hexagon and the unit above it. Several share a hexagon. A unit with others under it is a command: its men are only its own, and it fills no front. A unit of unknown whereabouts is off the map.
+
+- **Marching** (`MoveUnit`): 4 km on foot take 60 minutes on the plain, 80 in hills, 120 in mountains, 180 among peaks, 90 in a city, and 60 more across a river with no road. Cavalry takes two thirds of that, armour and transport half. A unit marches 8 hours a day. The foot figures start from "A normal foot march day is 8 hours, for a distance of 32 km at a rate of 4 kph" (US Army, FM 21-18, a later manual); the rest are ours, to be balanced.
+- A march crosses only its own side's ground; the last step may take ground the enemy holds and has no units on. If the enemy gets in the way the unit looks for another, and stops if there is none. There is no fighting yet.
+- **Stacks** (`stack`, `stacks`): by side, the larger unit first.
+- **Front** (`front`): the line is where ground held by one side touches the other's. Each hexagon facing the enemy says how much of it the units fill, in hundredths: a company 10, a battalion 35, a regiment 75, a brigade 100, a division 250, which spills to the hexagons beside it; with the size pending, by its men at 3,500 to a brigade. Guns, anti-aircraft, transport and medical units and commands fill none. All ours.
+- **From far away** (`groups`): the units gathered under the division, corps or army above them, with their men and the hexagon of one of them nearest their middle.
 
 ## Adding a system
 
@@ -69,5 +80,18 @@ depot Bilbao engines 6 narrow 4 coal 2500
 train Valencia Madrid every 12 at 6 priority 1 food 220 fuel 30
 train Bilbao Santander narrow every 24 at 6 priority 1 food 50
 ```
+
+Units, and who holds the ground:
+
+```
+hold republic 40.9 -4.0 40.9 -3.0 40.36 -3.0 40.36 -4.0
+unit 1_Brigada republic infantry brigade 1 men 3000 country pending corps none at 40.41 -3.70 under 5_Division
+unit 5_Division republic infantry division 5 men pending country pending corps none at pending under none
+```
+
+- `hold <republic|nationalist>` and three or more latitude and longitude pairs: the hexagons with their centre inside are that side's. Before any depot or unit: the map has the ground of 20 July.
+- Arm: `infantry militia cavalry artillery armor engineers machine_gun anti_tank anti_air transport medical pending`. Size: `company battalion regiment brigade division corps army pending`. Number: a figure, a roman numeral, `none` or `pending`.
+- `men` are the unit's own, never those of the units under it. `at pending` leaves it off the map. Names are unique.
+- A hexagon with units of one side only is that side's; with both, it stays as it was.
 
 A mistake is reported with its line number.

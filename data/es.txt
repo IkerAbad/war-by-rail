@@ -3189,3 +3189,15 @@ en desbandada
 
 Ammo
 Munición
+
+{} sets out from {}.
+{} sale de {}.
+
+{} reaches {}.
+{} llega a {}.
+
+{} stops near {}: the way is no longer open.
+{} se detiene cerca de {}: el paso ya no está abierto.
+
+{} takes ground near {}.
+{} ocupa terreno cerca de {}.

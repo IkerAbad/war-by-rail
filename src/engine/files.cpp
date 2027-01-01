@@ -8,8 +8,8 @@
 
 namespace war {
 namespace {
-constexpr std::uint32_t kMagic = 0x52425257, kVersion = 2;  // "WRBR". Raise kVersion when a field is added and read the old ones
-// 1: one network. 2: several.
+constexpr std::uint32_t kMagic = 0x52425257, kVersion = 3;  // "WRBR". Raise kVersion when a field is added and read the old ones
+// 1: one network. 2: several. 3: units.
 
 // Writes or reads the same fields in the same order, so the two sides cannot drift apart.
 struct Archive {
@@ -30,6 +30,79 @@ struct Archive {
 };
 
 constexpr int kLongest = 24 * 365 * 20 * 60;                  // twenty years in minutes: nothing counts further
+constexpr std::size_t kName = 80;                             // letters of a unit's name, at most
+constexpr int kMostMen = 2'000'000;
+
+constexpr std::string_view kArmNames[] = {"pending", "infantry", "militia", "cavalry", "artillery", "armor", "engineers", "machine_gun", "anti_tank", "anti_air", "transport", "medical"};
+constexpr std::string_view kSizeNames[] = {"pending", "company", "battalion", "regiment", "brigade", "division", "corps", "army"};
+static_assert(std::size(kArmNames) == std::size_t(Arm::kArms) && std::size(kSizeNames) == std::size_t(syl::Echelon::kEchelons));
+
+template <class T> bool read(const std::string& s, T& v) { const auto r = std::from_chars(s.data(), s.data() + s.size(), v); return r.ec == std::errc{} && r.ptr == s.data() + s.size(); }
+bool point_of(const std::string& lat, const std::string& lon, double& y, double& x) { return read(lat, y) && read(lon, x) && y > -85 && y < 85 && x >= -180 && x <= 180; }
+std::string spaced(std::string s) { std::replace(s.begin(), s.end(), '_', ' '); return s; }
+// "11", "XI" (kept as roman), "none" or "pending"
+bool number_of(const std::string& s, syl::Formation& f) {
+    if (s == "pending") return true;
+    if (s == "none") { f.number = syl::kNoNumber; return true; }
+    if (read(s, f.number)) return f.number > 0;
+    f.number = 0; f.roman = true; int last = 0;
+    for (std::size_t i = s.size(); i--;) {
+        const int v = s[i] == 'I' ? 1 : s[i] == 'V' ? 5 : s[i] == 'X' ? 10 : s[i] == 'L' ? 50 : s[i] == 'C' ? 100 : 0;
+        if (!v || s.size() > 12) return false;
+        f.number += v < last ? -v : v; last = std::max(last, v);
+    }
+    return f.number > 0 && f.number < 4000;
+}
+// unit <name> <republic|nationalist> <arm> <size> <number|none|pending> men <n|pending> country <key> corps <key>
+//      at <latitude> <longitude>|pending under <name|none>
+// Says what is wrong, or nothing. above is the name of the unit over it, to be looked up later.
+std::string read_unit(const HexMap& map, const std::vector<std::string>& p, Unit& u, std::string& above) {
+    static constexpr const char* kUse = "unit <name> <republic|nationalist> <arm> <size> <number> men <n> country <key> corps <key> at <latitude> <longitude> under <name|none>";
+    const bool unplaced = p.size() == 16 && p[12] == "at" && p[13] == "pending";
+    if (!unplaced && p.size() != 17) return kUse;
+    const std::size_t under = unplaced ? 14 : 15;
+    if (p[6] != "men" || p[8] != "country" || p[10] != "corps" || p[12] != "at" || p[under] != "under") return kUse;
+    u.name = spaced(p[1]); if (u.name.size() > kName) return "the name is too long";
+    if (p[2] == "republic") u.side = Holder::kRepublic; else if (p[2] == "nationalist") u.side = Holder::kNational; else return "the side is republic or nationalist";
+    const auto arm = std::find(std::begin(kArmNames), std::end(kArmNames), p[3]); if (arm == std::end(kArmNames)) return "unknown arm " + p[3];
+    u.arm = Arm(arm - std::begin(kArmNames));
+    const auto size = std::find(std::begin(kSizeNames), std::end(kSizeNames), p[4]); if (size == std::end(kSizeNames)) return "unknown size " + p[4];
+    u.formation.size = syl::Echelon(size - std::begin(kSizeNames));
+    if (!number_of(p[5], u.formation)) return "the number is a figure, roman, none or pending";
+    if (p[7] != "pending" && !(read(p[7], u.men) && u.men >= 0 && u.men <= kMostMen)) return "men is a figure or pending";
+    u.formation.country = p[9] == "pending" ? "" : p[9]; u.formation.corps = p[11] == "pending" ? "" : p[11];
+    if (!u.formation.valid()) return "country and corps are keys of a-z 0-9 _ -";
+    if (!unplaced) {
+        double lat = 0, lon = 0; if (!point_of(p[13], p[14], lat, lon)) return "at <latitude> <longitude>, in degrees";
+        u.hex = map.place(lat, lon);
+        if (u.hex < 0 || map.land[std::size_t(u.hex)] == syl::Land::kSea || map.holder[std::size_t(u.hex)] == Holder::kNeutral) return "the unit is at sea or abroad";
+    }
+    if (p[under + 1] != "none") above = spaced(p[under + 1]);
+    return {};
+}
+// hold <side> <latitude> <longitude> three times or more: the ground inside is that side's
+bool read_hold(const HexMap& map, const std::vector<std::string>& p, World& w) {
+    if (p.size() < 8 || p.size() % 2 || (p[1] != "republic" && p[1] != "nationalist")) return false;
+    const Holder side = p[1] == "republic" ? Holder::kRepublic : Holder::kNational;
+    std::vector<std::pair<double, double>> ring;              // latitude, longitude
+    for (std::size_t i = 2; i < p.size(); i += 2) { double y = 0, x = 0; if (!point_of(p[i], p[i + 1], y, x)) return false; ring.push_back({y, x}); }
+    std::vector<std::pair<double, double>> flat;              // on the map, kilometres
+    double left = 1e9, right = -1e9, top = 1e9, bottom = -1e9;
+    for (const auto& [y, x] : ring) {
+        const int h = map.place(y, x); if (h < 0) return false;
+        const double fx = double(map.x(h)), fy = double(map.y(h));
+        flat.push_back({fx, fy}); left = std::min(left, fx); right = std::max(right, fx); top = std::min(top, fy); bottom = std::max(bottom, fy);
+    }
+    for (int h = 0; h < map.hexes(); ++h) {
+        const double x = double(map.x(h)), y = double(map.y(h));
+        if (x < left || x > right || y < top || y > bottom || map.land[std::size_t(h)] == syl::Land::kSea || w.holder[std::size_t(h)] == Holder::kNeutral) continue;
+        bool in = false;
+        for (std::size_t i = 0, j = flat.size() - 1; i < flat.size(); j = i++)
+            if ((flat[i].second > y) != (flat[j].second > y) && x < (flat[j].first - flat[i].first) * (y - flat[i].second) / (flat[j].second - flat[i].second) + flat[i].first) in = !in;
+        if (in) w.holder[std::size_t(h)] = side;
+    }
+    return true;
+}
 bool date_exists(int y, int m, int d) { using namespace std::chrono; return y >= 1900 && y <= 2000 && m >= 1 && d >= 1 && d <= 31 && year_month_day{year{y}, month{unsigned(m)}, day{unsigned(d)}}.ok(); }
 bool valid(const HexMap& m, const World& w) {
     const int n = m.hexes();
@@ -51,11 +124,25 @@ bool valid(const HexMap& m, const World& w) {
         if (w.holder[std::size_t(t.hex())] != t.side) return false;
         ids.push_back(t.id);
     }
-    std::sort(ids.begin(), ids.end()); if (std::adjacent_find(ids.begin(), ids.end()) != ids.end()) return false;
     for (std::size_t i = 0; i < w.breaks.size(); ++i) {
         const Break& b = w.breaks[i]; if (b.link < 0 || b.link >= n * 6 || b.hours < 1 || b.net >= m.nets() || (i && std::pair{w.breaks[i - 1].link, w.breaks[i - 1].net} >= std::pair{b.link, b.net})) return false;
         if (!(m.line(b.net)[std::size_t(b.link / 6)] >> (b.link % 6) & 1)) return false;
     }
+    int last = 0;
+    for (const Unit& u : w.units) {
+        if (!id(u.id) || u.id <= last || u.name.empty() || u.name.size() > kName || !side(u.side) || u.arm >= Arm::kArms || !u.formation.valid() || u.men < kUnknownMen || u.men > kMostMen) return false;
+        last = u.id; ids.push_back(u.id);
+        if (u.hex != -1 && !(hex(u.hex) && m.land[std::size_t(u.hex)] != syl::Land::kSea && w.holder[std::size_t(u.hex)] != Holder::kNeutral)) return false;
+        if (u.done < 0 || u.marched < 0 || u.marched > kMarchDay || (u.path.empty() ? u.done != 0 : u.hex < 0)) return false;
+        int from = u.hex;
+        for (int to : u.path) { if (!hex(to) || m.land[std::size_t(to)] == syl::Land::kSea || m.distance(from, to) != 1) return false; from = to; }
+        if (!u.path.empty() && u.done >= march_minutes(m, u.arm, u.hex, u.path.front())) return false;
+    }
+    for (const Unit& u : w.units) {                          // what is above is a unit of the same side, and no ring
+        const Unit* p = &u;
+        for (std::size_t steps = 0; p->parent; ++steps) { const Unit* up = find(w.units, p->parent); if (!up || up->side != u.side || steps >= w.units.size()) return false; p = up; }
+    }
+    std::sort(ids.begin(), ids.end()); if (std::adjacent_find(ids.begin(), ids.end()) != ids.end()) return false;
     for (const Event& e : w.log) if (!hex(e.hex) || e.what >= What::kKinds || e.side > Holder::kNeutral) return false;
     return w.log.size() <= kLogLimit * 2;
 }
@@ -80,11 +167,14 @@ std::uint64_t fingerprint(const World& w) { std::uint64_t h = 146959810393466560
 //   date 1936 7 20
 //   depot  <town> engines <n> [<network> <n>]... [<cargo> <tonnes>]...   the side is whoever holds the town
 //   train  <town> <town> [<network>] every <hours> at <hour> priority <0-2> <cargo> <tonnes>...
+//   unit   ... (see read_unit)     hold <republic|nationalist> <lat> <lon> ... (before the depots)
+// A hexagon with units of one side only is that side's.
 // Engines and trains are of the broad gauge unless they name another network: narrow, or one of the map's.
 // Goods change network through a depot's stock.
 std::optional<World> read_scenario(const HexMap& map, std::string_view text, std::string& error) {
     static constexpr std::string_view kNames[kCargoes] = {"food", "ammo", "arms", "fuel", "coal", "materials"};
     World w; w.holder = map.holder; Engine rules(map); int line = 0;
+    struct Above { std::size_t unit; std::string name; int line; }; std::vector<Above> above;
     auto fail = [&](std::string why) { error = "line " + std::to_string(line) + ": " + why; return std::nullopt; };
     while (!text.empty()) {
         ++line; const auto end = text.find('\n'); std::string_view l = text.substr(0, end); text.remove_prefix(end == text.npos ? text.size() : end + 1);
@@ -118,8 +208,27 @@ std::optional<World> read_scenario(const HexMap& map, std::string_view text, std
             if (const int n = network(3); n >= 0) s.net = n, p.erase(p.begin() + 3);
             if (p.size() < 9 || p[3] != "every" || !number(4, s.every) || p[5] != "at" || !number(6, s.first) || p[7] != "priority" || !number(8, s.priority) || !cargo(9, s.load)) return fail("train <town> <town> [<network>] every <hours> at <hour> priority <0-2> <cargo> <tonnes>...");
             if (const Refusal r = rules.give(w, from->side, s); r != Refusal::kNone) return fail("the train is refused, reason " + std::to_string(int(r)));
+        } else if (p[0] == "unit") {
+            Unit u; std::string over;
+            if (const std::string why = read_unit(map, p, u, over); !why.empty()) return fail(why);
+            for (const Unit& x : w.units) if (x.name == u.name) return fail("two units are called " + u.name);
+            u.id = ++w.last_id; if (!over.empty()) above.push_back({w.units.size(), over, line});
+            w.units.push_back(std::move(u));
+        } else if (p[0] == "hold") {
+            if (!w.depots.empty() || !w.units.empty()) return fail("hold goes before the depots and units");
+            if (!read_hold(map, p, w)) return fail("hold <republic|nationalist> <latitude> <longitude> three times or more");
         } else return fail("unknown word " + p[0]);
     }
+    for (const Above& a : above) {
+        line = a.line; Unit& u = w.units[a.unit];
+        for (const Unit& x : w.units) if (x.name == a.name) u.parent = x.id;
+        if (!u.parent) return fail("no unit is called " + a.name);
+        const Unit* p = &u;
+        for (std::size_t steps = 0; p->parent; ++steps) { p = find(w.units, p->parent); if (p->side != u.side) return fail("the unit above is of the other side"); if (steps >= w.units.size()) return fail("the units above go round in a ring"); }
+    }
+    std::vector<std::uint8_t> there(std::size_t(map.hexes()));
+    for (const Unit& u : w.units) if (u.hex >= 0) there[std::size_t(u.hex)] |= u.side == Holder::kRepublic ? 1 : 2;
+    for (const Unit& u : w.units) if (u.hex >= 0 && there[std::size_t(u.hex)] != 3) w.holder[std::size_t(u.hex)] = u.side;
     if (!valid(map, w)) return fail("the war is not sound");
     return w;
 }

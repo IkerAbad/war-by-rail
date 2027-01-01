@@ -49,7 +49,7 @@ bool HexMap::load(std::span<const std::uint8_t> file) {
     if (magic != 0x31584548 && magic != 0x32584548) return false;  // "HEX1", or "HEX2": narrow gauge apart, and stations
     const bool gauges = magic == 0x32584548;
     w = in.get<std::int16_t>(); h = in.get<std::int16_t>(); size = in.get<float>();
-    const float west = in.get<float>(), east = in.get<float>(), south = in.get<float>(), north = in.get<float>();
+    west = in.get<float>(); const float east = in.get<float>(), south = in.get<float>(); north = in.get<float>();
     width = east - west; height = north - south;
     const int n = w * h, p = in.get<std::uint16_t>();
     if (!in.ok || w < 1 || h < 1 || n > 4'000'000 || !(size > .1f && size < 100) || p > 255) { *this = {}; return false; }
@@ -98,6 +98,17 @@ int HexMap::at(float px, float py) const {
         const float dx = x(i) - px, dy = y(i) - py, d = dx * dx + dy * dy; if (d < bd) bd = d, best = i;
     }
     return best;
+}
+// The projection of tools/hexmap.py: Lambert conformal conic, true at 37.5 N and 42 N, in kilometres
+// from 40 N 3 W.
+int HexMap::place(double lat, double lon) const {
+    if (!(lat > -85 && lat < 85 && lon >= -180 && lon <= 180)) return -1;
+    constexpr double kEarth = 6371, kDegree = 3.14159265358979323846 / 180;
+    auto tn = [](double d) { return std::tan(45 * kDegree + d * kDegree / 2); };
+    const double cn = std::log(std::cos(37.5 * kDegree) / std::cos(42 * kDegree)) / std::log(tn(42) / tn(37.5));
+    const double cf = std::cos(37.5 * kDegree) * std::pow(tn(37.5), cn) / cn;
+    const double r = kEarth * cf / std::pow(tn(lat), cn), r0 = kEarth * cf / std::pow(tn(40), cn), a = cn * (lon + 3) * kDegree;
+    return at(float(r * std::sin(a) - double(west)), float(double(north) - (r0 - r * std::cos(a))));
 }
 int HexMap::distance(int a, int b) const {
     const int ra = a / w, rb = b / w, qa = a % w - (ra - (ra & 1)) / 2, qb = b % w - (rb - (rb & 1)) / 2;

@@ -15,6 +15,13 @@ static int town(const HexMap& m, const char* n) { for (const auto& t : m.towns) 
 static Depot& depot(World& w, int hex) { for (Depot& d : w.depots) if (d.hex == hex) return d; std::abort(); }
 static int count(const World& w, What k) { int n = 0; for (const Event& e : w.log) n += e.what == k; return n; }
 static std::int64_t cargo(const World& w, Cargo k) { std::int64_t s = 0; for (auto& d : w.depots) s += d.stock[k]; for (auto& t : w.trains) s += t.load[k]; return s; }
+static int raise(World& w, Holder side, syl::Echelon size, int men, int hex, int above = 0, Arm arm = Arm::kInfantry) {
+    Unit u; u.id = ++w.last_id; u.name = "u" + std::to_string(u.id); u.side = side; u.arm = arm; u.formation.size = size; u.men = men; u.hex = hex; u.parent = above;
+    w.units.push_back(u); return u.id;
+}
+static const Unit& unit(const World& w, int id) { for (const Unit& u : w.units) if (u.id == id) return u; std::abort(); }
+static int covered(const Front& f, int hex, Holder side) { for (const Sector& s : f.sectors) if (s.hex == hex && s.side == side) return s.covered; return -1; }
+static double ms(std::chrono::steady_clock::time_point since) { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - since).count(); }
 static int engines(const World& w) { int n = int(w.trains.size()); for (auto& d : w.depots) n += d.engines; return n; }
 
 int main(int argc, char** argv) {
@@ -188,6 +195,172 @@ int main(int argc, char** argv) {
         CHECK(!read_scenario(both, "depot Valencia engines 2 otra 3", error));
         HexMap none = m; none.narrow.assign(none.narrow.size(), 0);
         CHECK(!read_scenario(none, "depot Valencia engines 2\ndepot Madrid engines 1\ntrain Valencia Madrid narrow every 12 at 1 priority 1 food 20", error));
+    }
+    using syl::Echelon;
+    const Holder R = Holder::kRepublic, N = Holder::kNational;
+    {   // a latitude and a longitude find their hexagon
+        CHECK(m.place(40.4168, -3.7038) == madrid); CHECK(m.place(39.4699, -.3763) == valencia);
+        CHECK(m.distance(m.place(41.3874, 2.1686), barcelona) <= 1); CHECK(m.place(89, 0) < 0 && m.place(40, 100) < 0);
+    }
+    const std::string battle =
+        "date 1936 11 7\n"
+        "hold republic 40.9 -4.0 40.9 -3.0 40.36 -3.0 40.36 -4.0\n"
+        "hold nationalist 40.36 -4.0 40.36 -3.0 39.8 -3.0 39.8 -4.0   # source: made up for the test\n"
+        "unit 1a_Brigada republic infantry brigade 1 men 3000 country spain corps none at 40.4168 -3.7038 under 5a_Division\n"
+        "unit 5a_Division republic infantry division 5 men pending country spain corps pending at pending under Cuerpo_de_Madrid\n"
+        "unit Cuerpo_de_Madrid republic infantry corps VI men 200 country spain corps none at 40.45 -3.70 under none\n"
+        "unit Columna_X republic militia pending none men 900 country spain corps cnt at 40.4168 -3.7038 under 5a_Division\n"
+        "unit 1_Tabor nationalist infantry battalion pending men pending country morocco corps africa at 40.25 -3.75 under none\n";
+    {   // the scenario says who is where, what is above it and whose the ground is
+        auto w = read_scenario(m, battle, error); CHECK(w.has_value()); if (!w) std::puts(error.c_str());
+        if (w) {
+            CHECK(w->units.size() == 5); const Unit &brigade = w->units[0], &division = w->units[1], &corps = w->units[2], &column = w->units[3], &tabor = w->units[4];
+            CHECK(brigade.name == "1a Brigada" && brigade.hex == madrid && brigade.men == 3000 && brigade.parent == division.id && brigade.formation.number == 1 && !brigade.formation.roman);
+            CHECK(division.hex == -1 && division.men == kUnknownMen && division.parent == corps.id && division.formation.corps.empty());
+            CHECK(corps.formation.roman && corps.formation.number == 6 && corps.formation.size == Echelon::kCorps && command(*w, corps) && !command(*w, brigade));
+            CHECK(column.arm == Arm::kMilitia && column.formation.number == syl::kNoNumber && column.formation.size == Echelon::kPending && column.parent == division.id);
+            CHECK(tabor.side == N && tabor.formation.number == 0 && tabor.men == kUnknownMen && w->holder[std::size_t(tabor.hex)] == N);
+            CHECK(w->holder[std::size_t(madrid)] == R && start->holder[std::size_t(m.place(40.25, -3.75))] == R);   // the map has July
+            CHECK(load(m, save(*w)).has_value() && fingerprint(*load(m, save(*w))) == fingerprint(*w));
+            CHECK((stack(*w, madrid) == std::vector<std::int32_t>{brigade.id, column.id}));
+        }
+        const std::string one = "unit A republic infantry brigade 1 men 10 country spain corps none at 40.4168 -3.7038 under ";
+        CHECK(read_scenario(m, one + "none", error));
+        CHECK(!read_scenario(m, one + "B", error) && error.starts_with("line 1"));
+        CHECK(!read_scenario(m, one + "A", error));                                    // itself
+        CHECK(!read_scenario(m, one + "none\n" + one + "none", error));                // twice the same name
+        CHECK(!read_scenario(m, one + "none\nhold republic 40 -4 41 -4 41 -3", error)); // too late
+        CHECK(!read_scenario(m, "hold republic 40 -4 41 -4", error));
+        CHECK(!read_scenario(m, "unit A republic tanks brigade 1 men 10 country spain corps none at 40.4 -3.7 under none", error));
+        CHECK(!read_scenario(m, "unit A republic armor brigade 1 men 10 country Spain corps none at 40.4 -3.7 under none", error));
+        CHECK(!read_scenario(m, "unit A republic armor brigade 1 men -3 country spain corps none at 40.4 -3.7 under none", error));
+        CHECK(!read_scenario(m, "unit A republic armor brigade 1 men 10 country spain corps none at 38 1 under none", error));   // at sea
+        CHECK(!read_scenario(m, "unit A republic armor brigade 1 men 10 country spain corps none at 40.4 -3.7 under B\nunit B nationalist armor brigade 1 men 10 country spain corps none at 40.2 -3.7 under none", error));
+        const auto both = read_scenario(m, one + "none\nunit B nationalist infantry battalion 2 men 5 country spain corps none at 40.4168 -3.7038 under none", error);
+        CHECK(both && both->holder[std::size_t(madrid)] == R && stack(*both, madrid).size() == 2);   // shared ground stays as it was
+    }
+    // a plain all round, to march and hold fronts on: every land hexagon alike and no rivers
+    HexMap flat = m; for (auto& l : flat.land) if (l != syl::Land::kSea) l = syl::Land::kPlain; flat.river.assign(flat.river.size(), 0);
+    const int mc = madrid % flat.w, mr = madrid / flat.w; auto at = [&](int c, int r) { return flat.hex(mc + c, mr + r); };
+    World field = *start; field.services.clear(); field.depots.clear(); field.last_id = 0;
+    for (int h = 0; h < flat.hexes(); ++h) if (field.holder[std::size_t(h)] != Holder::kNeutral && flat.land[std::size_t(h)] != syl::Land::kSea) field.holder[std::size_t(h)] = h / flat.w <= mr ? R : N;
+    Engine g(flat);
+    {   // stacks in a fixed order, the front from who holds what, and how much of it the units fill
+        World w = field;
+        const int battalion = raise(w, R, Echelon::kBattalion, 600, at(-8, 0)), brigade = raise(w, R, Echelon::kBrigade, 3000, at(-4, 0));
+        const int division = raise(w, R, Echelon::kDivision, 9000, at(2, 0)), guns = raise(w, R, Echelon::kBrigade, 500, at(-8, 0), 0, Arm::kArtillery);
+        raise(w, R, Echelon::kPending, 1750, at(8, 0)); raise(w, N, Echelon::kBrigade, 3000, at(-4, 1)); const int rear = raise(w, R, Echelon::kBrigade, 3000, at(0, -3));
+        CHECK((stack(w, at(-8, 0)) == std::vector<std::int32_t>{guns, battalion}));
+        const auto all = stacks(w); CHECK(all.size() == 6); for (std::size_t i = 1; i < all.size(); ++i) CHECK(all[i - 1].hex < all[i].hex);
+        const Front f = front(flat, w);
+        CHECK(!f.line.empty()); for (const Edge& e : f.line) CHECK(w.holder[std::size_t(e.republic)] == R && w.holder[std::size_t(e.national)] == N && flat.distance(e.republic, e.national) == 1);
+        CHECK(covered(f, at(-8, 0), R) == 35 && covered(f, at(-4, 0), R) == 100 && covered(f, at(-4, 1), N) == 100 && covered(f, at(-6, 0), R) == 0);
+        CHECK(covered(f, at(2, 0), R) == 100 && covered(f, at(3, 0), R) == 100 && covered(f, at(1, 0), R) == 50);   // a division spreads to two or three
+        CHECK(covered(f, at(8, 0), R) == 50 && covered(f, at(0, -3), R) == -1 && unit(w, rear).hex == at(0, -3) && unit(w, brigade).hex == at(-4, 0) && unit(w, division).hex == at(2, 0));
+        CHECK(cover(unit(w, division), true) == 0);
+        // the enemy in the same hexagon, or a unit left on his ground: face to face all the same
+        const int in = raise(w, N, Echelon::kBrigade, 3000, at(0, -8)); const Front g2 = front(flat, w);
+        CHECK(covered(g2, at(0, -8), N) == 100 && covered(g2, at(0, -8), R) == 0 && covered(g2, at(1, -8), R) == 0 && in > 0);
+    }
+    {   // from far away the units are gathered under what is above them
+        World w = field;
+        const int corps = raise(w, R, Echelon::kCorps, 200, at(0, -4)), one = raise(w, R, Echelon::kDivision, kUnknownMen, at(0, -2), corps);
+        const int a = raise(w, R, Echelon::kBrigade, 3000, at(-2, 0), one), b = raise(w, R, Echelon::kBrigade, 1000, at(4, 0), one), company = raise(w, R, Echelon::kCompany, 100, at(-2, 0), a);
+        const int alone = raise(w, N, Echelon::kPending, 700, at(0, 2)); raise(w, R, Echelon::kBrigade, 900, -1, one);
+        const auto of = [](const std::vector<Group>& gs, int head) { for (const Group& x : gs) if (x.head == head) return x; return Group{}; };
+        const auto brigades = groups(flat, w, Echelon::kBrigade); CHECK(brigades.size() == 5 && of(brigades, a).men == 3100 && of(brigades, a).units == 2 && of(brigades, a).hex == at(-2, 0));
+        CHECK(of(brigades, company).units == 0 && of(brigades, alone).men == 700 && of(brigades, alone).side == N);
+        const auto divisions = groups(flat, w, Echelon::kDivision); CHECK(divisions.size() == 3 && of(divisions, one).units == 5 && of(divisions, one).men == 5000 && of(divisions, one).unknown == 1);
+        CHECK(of(divisions, one).hex == at(-2, 0));          // on a hexagon of one of them, the nearest to their middle
+        const auto corpses = groups(flat, w, Echelon::kCorps); CHECK(corpses.size() == 2 && of(corpses, corps).men == 5200 && of(corpses, corps).units == 6);
+        CHECK(b > 0);
+    }
+    {   // orders to march are checked, take their time and say what happens
+        World w = field;
+        const int a = raise(w, R, Echelon::kBrigade, 3000, at(0, -12)), lost = raise(w, R, Echelon::kBrigade, 3000, -1), foe = raise(w, N, Echelon::kBrigade, 3000, at(3, 1));
+        CHECK(g.give(w, N, MoveUnit{a, at(1, -12)}) == Refusal::kNotYours); CHECK(g.give(w, R, MoveUnit{999, at(1, -12)}) == Refusal::kUnknown);
+        CHECK(g.give(w, R, MoveUnit{lost, at(1, -12)}) == Refusal::kOffMap); CHECK(g.give(w, R, MoveUnit{a, -1}) == Refusal::kNoWay);
+        CHECK(g.give(w, R, MoveUnit{a, at(3, 1)}) == Refusal::kEnemy); CHECK(g.give(w, R, MoveUnit{a, at(0, 2)}) == Refusal::kNoWay);   // only one step into enemy ground
+        CHECK(g.march_way(w, unit(w, a), at(10, -12)).size() == 10 && g.march_way(w, unit(w, a), at(3, 1)).empty());
+        CHECK(g.give(w, R, MoveUnit{a, at(10, -12)}) == Refusal::kNone && unit(w, a).path.size() == 10 && count(w, What::kSetOut) == 1);
+        g.run(w, 3); CHECK(unit(w, a).hex == at(3, -12)); g.run(w, 5); CHECK(unit(w, a).hex == at(8, -12));
+        g.run(w, 16); CHECK(unit(w, a).hex == at(8, -12));       // eight hours a day and no more
+        g.run(w, 2); CHECK(unit(w, a).hex == at(10, -12) && unit(w, a).path.empty() && count(w, What::kReached) == 1);
+        g.run(w, 24);
+        CHECK(g.give(w, R, MoveUnit{a, at(0, -12)}) == Refusal::kNone); g.run(w, 2); CHECK(g.give(w, R, MoveUnit{a, unit(w, a).hex}) == Refusal::kNone && unit(w, a).path.empty());
+        const int b = raise(w, R, Echelon::kBrigade, 3000, at(-5, 0)); g.run(w, 24);
+        CHECK(g.give(w, R, MoveUnit{b, at(-5, 1)}) == Refusal::kNone); g.run(w, 1);
+        CHECK(unit(w, b).hex == at(-5, 1) && w.holder[std::size_t(at(-5, 1))] == R && count(w, What::kGroundTaken) == 1);
+        // the enemy in the way: it goes round; the enemy at the end of the way: it stops where it is
+        World x = field; const int c = raise(x, R, Echelon::kBrigade, 3000, at(0, -6));
+        CHECK(g.give(x, R, MoveUnit{c, at(6, -6)}) == Refusal::kNone); raise(x, N, Echelon::kBattalion, 500, at(3, -6)); g.run(x, 8);
+        CHECK(unit(x, c).hex == at(6, -6) && count(x, What::kStopped) == 0);
+        g.run(x, 24); CHECK(g.give(x, R, MoveUnit{c, at(12, -6)}) == Refusal::kNone); raise(x, N, Echelon::kBattalion, 500, at(12, -6)); g.run(x, 12);
+        CHECK(count(x, What::kStopped) == 1 && unit(x, c).path.empty() && unit(x, c).hex != at(12, -6));
+        CHECK(foe > 0);
+    }
+    {   // mountains and rivers slow a march; horses and engines are quicker
+        CHECK(march_minutes(flat, Arm::kInfantry, at(0, 0), at(1, 0)) == 60 && march_minutes(flat, Arm::kCavalry, at(0, 0), at(1, 0)) == 40 && march_minutes(flat, Arm::kArmor, at(0, 0), at(1, 0)) == 30);
+        HexMap rough = flat; rough.land[std::size_t(at(1, 0))] = syl::Land::kMountain; rough.river[std::size_t(at(0, 0))] = 1; rough.road[std::size_t(at(0, 0))] = 0;
+        CHECK(march_minutes(rough, Arm::kInfantry, at(0, 0), at(1, 0)) == 180); rough.road[std::size_t(at(0, 0))] = 1; CHECK(march_minutes(rough, Arm::kInfantry, at(0, 0), at(1, 0)) == 120);
+    }
+    {   // the same orders give the same war with units marching, saved halfway through a stretch
+        const auto base = read_scenario(m, battle, error); CHECK(base.has_value());
+        if (base) {
+            World a = *base; const int far = m.place(40.75, -3.6);
+            CHECK(e.give(a, R, MoveUnit{a.units[0].id, far}) == Refusal::kNone && e.give(a, R, MoveUnit{a.units[3].id, far}) == Refusal::kNone);
+            World b = a; e.run(a, 80); e.run(b, 3); CHECK(!b.units[0].path.empty());
+            auto c = load(m, save(b)); CHECK(c.has_value()); if (c) { Engine fresh(m); fresh.run(*c, 77); CHECK(fingerprint(a) == fingerprint(*c)); }
+            CHECK(a.units[0].hex == far && a.units[3].hex == far);
+        }
+    }
+    {   // a save with no units, written before there were any, still opens
+        World w = *start; e.run(w, 30); std::string s = save(w); s[4] = 2; s.resize(s.size() - 4);
+        const auto old = load(m, s); CHECK(old && old->units.empty() && fingerprint(*old) == fingerprint(w));
+    }
+    {   // a file cannot put units where they cannot be
+        World w = field; const int a = raise(w, R, Echelon::kDivision, 9000, at(0, -3)), b = raise(w, R, Echelon::kBrigade, 3000, at(0, -3), a);
+        CHECK(g.give(w, R, MoveUnit{b, at(5, -3)}) == Refusal::kNone); CHECK(load(flat, save(w)).has_value());
+        auto bad = [&](auto&& spoil) { World x = w; spoil(x.units[0], x.units[1]); return !load(flat, save(x)).has_value(); };
+        CHECK(bad([&](Unit& x, Unit& y) { x.parent = y.id; }));                        // a ring
+        CHECK(bad([&](Unit&, Unit& y) { y.parent = 77; }));
+        CHECK(bad([&](Unit& x, Unit&) { x.side = N; }));
+        CHECK(bad([&](Unit&, Unit& y) { y.path[1] = at(9, 9); }));
+        CHECK(bad([&](Unit&, Unit& y) { y.done = 60; }));
+        CHECK(bad([&](Unit&, Unit& y) { y.marched = kMarchDay + 1; }));
+        CHECK(bad([&](Unit&, Unit& y) { y.hex = -2; }));
+        CHECK(bad([&](Unit&, Unit& y) { y.men = -7; }));
+        CHECK(bad([&](Unit& x, Unit& y) { y.id = x.id; }));
+        CHECK(bad([&](Unit&, Unit& y) { y.name.clear(); }));
+        const std::string s = save(w); std::mt19937 r(11);
+        for (int i = 0; i < 2000; ++i) { std::string t = s; for (int k = 0; k < 3; ++k) t[t.size() - 1 - r() % 220] ^= char(1 << r() % 8); if (auto x = load(flat, t)) { g.run(*x, 30); front(flat, *x); groups(flat, *x, Echelon::kDivision); stacks(*x); } }
+    }
+    {   // cost with 2,000 units on the map, half of them marching
+        World w = *start; std::mt19937 r(5); std::vector<int> ground[2];
+        for (int h = 0; h < m.hexes(); ++h) if (m.land[std::size_t(h)] != syl::Land::kSea && (w.holder[std::size_t(h)] == R || w.holder[std::size_t(h)] == N)) ground[w.holder[std::size_t(h)] == N].push_back(h);
+        int army = 0, above = 0;
+        for (int i = 0; i < 2000; ++i) {
+            const int s = i / 1000, n = i % 1000; const Holder side = s ? N : R;
+            if (n % 100 == 0) above = army = raise(w, side, Echelon::kCorps, 300, ground[s][r() % ground[s].size()]);
+            else if (n % 10 == 0) above = raise(w, side, Echelon::kDivision, 500, ground[s][r() % ground[s].size()], army);
+            else raise(w, side, Echelon::kBrigade, 3000, ground[s][r() % ground[s].size()], above);
+        }
+        CHECK(w.units.size() == 2000);
+        auto t0 = std::chrono::steady_clock::now(); const auto all = stacks(w); const double st = ms(t0);
+        t0 = std::chrono::steady_clock::now(); std::size_t seen = 0; for (const auto& s : all) seen += stack(w, s.hex).size(); const double each = ms(t0) / double(all.size()); CHECK(seen == 2000);
+        t0 = std::chrono::steady_clock::now(); const Front f = front(m, w); const double fr = ms(t0);
+        t0 = std::chrono::steady_clock::now(); const auto gs = groups(m, w, Echelon::kDivision); const double gr = ms(t0); CHECK(!gs.empty() && !f.line.empty());
+        int ordered = 0, asked = 0; t0 = std::chrono::steady_clock::now();
+        for (std::size_t i = 0; i < w.units.size(); i += 2) { const Unit& u = w.units[i]; const int to = m.hex(u.hex % m.w + int(r() % 21) - 10, u.hex / m.w + int(r() % 21) - 10); ++asked; ordered += e.give(w, u.side, MoveUnit{u.id, to}) == Refusal::kNone; }
+        const double order = ms(t0) / asked;
+        double hour = 0, worst = 0;
+        for (int i = 0; i < 240; ++i) { t0 = std::chrono::steady_clock::now(); e.tick(w); const double one = ms(t0); hour += one / 240; worst = std::max(worst, one); }
+        CHECK(ordered > 300 && load(m, save(w)).has_value());
+        const int from = raise(w, R, Echelon::kBrigade, 3000, valencia);   // a march right across a side's ground, and one with no way
+        t0 = std::chrono::steady_clock::now(); CHECK(e.give(w, R, MoveUnit{from, m.place(40.65, -3.6)}) == Refusal::kNone); const double across = ms(t0);
+        t0 = std::chrono::steady_clock::now(); CHECK(e.give(w, R, MoveUnit{from, town(m, "Bilbao")}) == Refusal::kNoWay); const double none = ms(t0);
+        std::printf("a march order from Valencia to the Sierra %.2f ms, one with no way %.2f ms, the worst hour %.3f ms\n", across, none, worst);
+        std::printf("2,000 units: stacks %.2f ms, one stack %.3f ms, front %.2f ms, groups %.2f ms, a march order %.3f ms, an hour with %d marching %.3f ms\n", st, each, fr, gr, order, ordered, hour);
     }
     {   // speed: the whole war, 20 July 1936 to 1 April 1939, with many more trains
         World w = *start; for (Depot& d : w.depots) { d.engines = 60; for (auto& k : d.stock) k = 2'000'000 * kTonne; }

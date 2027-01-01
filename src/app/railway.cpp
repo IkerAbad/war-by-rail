@@ -44,6 +44,7 @@ void Atlas::set_priority(int service, int priority) {
     const war::Depot* d = war::find(war_.depots, s->from); if (d) engine_->give(war_, d->side, war::SetService{service, priority, s->running});
 }
 std::string Atlas::town_name(int hex) const { const int t = map_.near_town(hex); return t < 0 ? "–" : esc(map_.towns[std::size_t(t)].name); }
+std::string Atlas::unit_name(int id) const { const war::Unit* u = war::find(war_.units, id); return u ? esc(u->name) : "–"; }
 std::string Atlas::depot_name(int id) const { const war::Depot* d = war::find(war_.depots, id); return d ? town_name(d->hex) : "–"; }
 
 // --- picture --------------------------------------------------------------------------
@@ -96,6 +97,10 @@ std::string Atlas::tell(const war::Event& e) const {
         case war::What::kTrainLost: return put_in("The enemy captures a train near {} with {}."_t, where, tonnes(e.a));
         case war::What::kLineCut: return put_in("Line cut near {}: {} hours of work."_t, where, e.a);
         case war::What::kLineRepaired: return put_in("Line repaired near {}."_t, where);
+        case war::What::kSetOut: return put_in("{} sets out from {}."_t, unit_name(e.who), where);
+        case war::What::kReached: return put_in("{} reaches {}."_t, unit_name(e.who), where);
+        case war::What::kStopped: return put_in("{} stops near {}: the way is no longer open."_t, unit_name(e.who), where);
+        case war::What::kGroundTaken: return put_in("{} takes ground near {}."_t, unit_name(e.who), where);
         default: return put_in("The depot of {} is lost, with {} and {} locomotives."_t, where, tonnes(e.a), e.b);
     }
 }

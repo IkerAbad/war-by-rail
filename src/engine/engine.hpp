@@ -20,9 +20,16 @@ constexpr std::size_t kLogLimit = 20000;
 struct AddService { int from, to; Load load; int every, first, priority = 1, net = kBroad; };
 struct SetService { int id, priority; bool running; };
 struct RemoveService { int id; };                           // trains already out finish their trip
-using Order = std::variant<AddService, SetService, RemoveService>;
+struct MoveUnit { int unit, to; };                          // march there; to where it stands: halt
+using Order = std::variant<AddService, SetService, RemoveService, MoveUnit>;
 
-enum class Refusal { kNone, kNotYours, kUnknown, kTooHeavy, kNothing, kBadTimes, kNoWay };
+enum class Refusal { kNone, kNotYours, kUnknown, kTooHeavy, kNothing, kBadTimes, kNoWay,
+                     kOffMap,    // nobody knows where the unit is
+                     kEnemy };   // enemy units stand there
+
+constexpr int kMarchDay = 8 * 60;                            // minutes a unit marches in a day
+// Time to march from a hexagon to the one next to it. Our own figures: 4 km an hour on foot on the plain.
+int march_minutes(const HexMap& map, Arm arm, int from, int to);
 
 int minutes_to(const HexMap& map, int hex);                 // time a goods train needs for the stretch that ends there
 
@@ -40,6 +47,10 @@ public:
     void cut(World& w, int link, int hours, int net = kBroad);
     void capture(World& w, int hex, Holder side);
 
+    // the quickest march for a unit, without the hexagon it stands on; empty if there is none. It crosses
+    // only its own side's ground: the last step may take ground nobody of the enemy stands on
+    std::vector<std::int32_t> march_way(const World& w, const Unit& u, int to);
+
     // --- asking
     int link(int hex, int side) const;                      // one number for a stretch of line, from either end; -1 outside
     int link_between(int a, int b) const;
@@ -51,13 +62,46 @@ public:
 
 private:
     void repair(World& w); void depart(World& w); void move(World& w); void arrive(World& w, Train& t, int minute);
+    void march(World& w);
+    void muster(const World& w);                            // counts who stands where, into stands_
+    bool may_enter(const World& w, Holder side, int hex, bool last) const;
+    std::vector<std::int32_t> route(const World& w, const Unit& u, int to);  // march_way, with stands_ already counted
     bool plan(World& w, Train& t);
     void say(World& w, What what, int hex, Holder side, int who, std::int64_t a = 0, std::int64_t b = 0);
 
     const HexMap& map_;
     std::vector<std::int32_t> cost_, from_, stamp_; std::int32_t search_ = 0;  // for way()
     std::vector<std::uint8_t> used_; std::vector<std::int32_t> touched_;       // trains on each stretch this hour
+    std::vector<std::int32_t> stands_, mustered_;          // units of each side on each hexagon
 };
+
+// --- the units on the map ----------------------------------------------------------------
+// All of these only read. Their answers come in a fixed order, the same on every machine.
+struct Stack { std::int32_t hex = 0; std::vector<std::int32_t> units; };   // ids: by side, the larger first
+std::vector<std::int32_t> stack(const World& w, int hex);
+std::vector<Stack> stacks(const World& w);                  // every hexagon with units, in order
+
+bool command(const World& w, const Unit& u);                // has units under it
+// How much front it fills, in hundredths of a hexagon. Our own figures: a brigade 100, a division
+// 250, a battalion 35; with the size pending, by its men. Commands, guns and services fill none.
+int cover(const Unit& u, bool is_command);
+
+struct Edge { std::int32_t republic = 0, national = 0; };   // two neighbours, one held by each side
+struct Sector {                                             // a hexagon of one side next to the enemy
+    std::int32_t hex = 0; Holder side = Holder::kNobody;
+    std::int32_t covered = 0;                               // hundredths filled; under 100 there are gaps
+};
+struct Front { std::vector<Edge> line; std::vector<Sector> sectors; };
+Front front(const HexMap& map, const World& w);
+
+// From far away: the units gathered under the one of that size above them, or the highest they have.
+struct Group {
+    std::int32_t head = 0; Holder side = Holder::kNobody;
+    std::int32_t hex = 0;                                   // the hexagon of one of them nearest their middle
+    std::int64_t men = 0;                                   // those that are known
+    std::int32_t units = 0, unknown = 0;                    // how many units; how many of unknown men
+};
+std::vector<Group> groups(const HexMap& map, const World& w, syl::Echelon level);
 
 // --- files ------------------------------------------------------------------------------
 std::string save(const World& w);
