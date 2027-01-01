@@ -1,0 +1,104 @@
+# source: Nationalists: Orden General de Operaciones no. 15 of 6 Nov 1936, AGMAV, in R. Cancio Fernandez, Del Manzanares al Clinico, Ediciones Complutense 2025, pp. 421-425 and 115-136
+# source: Nationalists, what each column had: orders of 28 Oct and 5 Nov 1936 (no. 14), as given by batallasguerracivil.es
+# source: Republic: list of the Comandancia Militar de Madrid, 7 Nov 1936, AGMAV arm. 97, leg. 953, carp. 9, doc. 2, as given by bruneteenlamemoria.blogspot.com
+# source: pending, the men of every Nationalist unit but one, of Bueno, Enciso and Fernandez Cavada, and the size of the columns
+# The front of Madrid on 7 November 1936 at six in the morning, when the assault was to begin.
+# Every unit, its source, its doubts and what is left out: docs/ORBAT_MADRID.md
+# unit <name> <side> <arm> <size> <number> men <n> country <key> corps <key> at <latitude> <longitude> under <name>
+# The men of a unit are its own, without those of the units under it.
+name madrid_1936_11
+date 1936 11 7
+
+# The ground taken since July between Extremadura, Avila and Madrid. Towns dated in Cancio, pp. 124-130.
+# The line between those towns is an estimate. The rest of Spain is still as on 20 July: pending.
+hold nationalist 40.60 -4.42 40.52 -4.22 40.46 -4.10 40.44 -4.00 40.385 -3.94 40.385 -3.88 40.41 -3.84 40.395 -3.76 40.372 -3.735 40.355 -3.70 40.32 -3.66 40.28 -3.66 40.19 -3.645 40.10 -3.665 39.97 -3.72 39.85 -4.00 39.86 -4.40 39.93 -4.83 39.78 -5.20 39.85 -5.60 40.20 -5.60 40.45 -5.00
+
+# Republic, from west to east
+unit Defensa_de_Madrid republic pending pending none men pending country spain corps none at 40.4169 -3.7033 under none
+unit Columna_Barceló republic infantry pending none men 4000 country spain corps none at 40.4756 -3.8755 under Defensa_de_Madrid
+unit 3.ª_Brigada_Mixta republic infantry brigade 3 men 2500 country spain corps carabineros at 40.4450 -3.8041 under Defensa_de_Madrid
+unit Columna_Fernández_Cavada republic infantry pending none men pending country spain corps none at 40.4474 -3.8000 under Defensa_de_Madrid
+unit Columna_Clairac republic infantry pending none men 1050 country spain corps none at 40.4229 -3.7560 under Defensa_de_Madrid
+unit Columna_Escobar republic infantry pending none men 2470 country spain corps none at 40.4008 -3.7467 under Defensa_de_Madrid
+unit Columna_Mena republic infantry pending none men 2000 country spain corps none at 40.3996 -3.7150 under Defensa_de_Madrid
+unit Columna_Prada republic infantry pending none men 1684 country spain corps none at 40.3699 -3.7208 under Defensa_de_Madrid
+unit Columna_Enciso republic infantry pending none men pending country spain corps none at 40.4067 -3.7116 under Defensa_de_Madrid
+unit 1.ª_Brigada_Mixta republic infantry brigade 1 men 2000 country spain corps none at 40.3035 -3.4483 under Defensa_de_Madrid
+unit Columna_Bueno republic infantry pending none men pending country spain corps none at 40.3035 -3.4483 under Defensa_de_Madrid
+# About 2,000 men in the three battalions together. The share of each is an estimate: a third.
+unit XI_Brigada_Internacional republic infantry brigade XI men pending country spain corps international at 40.4012 -3.5958 under Defensa_de_Madrid
+unit Bataillon_Edgar_André republic infantry battalion pending men 667 country germany corps international at 40.3820 -3.6244 under XI_Brigada_Internacional
+unit Bataillon_Commune_de_Paris republic infantry battalion pending men 667 country france corps international at 40.3820 -3.6244 under XI_Brigada_Internacional
+unit Batalion_Dombrowski republic infantry battalion pending men 667 country poland corps international at 40.4012 -3.5958 under XI_Brigada_Internacional
+
+# Nationalists
+unit Grupo_de_Columnas_del_General_Varela nationalist pending pending none men pending country spain corps none at 40.3288 -3.7709 under none
+unit Ala_Izquierda_(Coronel_Yagüe) nationalist pending pending none men pending country spain corps none at pending under Grupo_de_Columnas_del_General_Varela
+
+# Column 4, Castejón
+unit Columna_número_4 nationalist infantry pending 4 men pending country spain corps none at 40.3938 -3.8357 under Ala_Izquierda_(Coronel_Yagüe)
+unit V_Bandera_del_Tercio nationalist infantry battalion V men pending country spain corps legion at 40.3938 -3.8357 under Columna_número_4
+unit II_Tabor_de_Tetuán nationalist infantry battalion II men pending country spain corps regulares at 40.3938 -3.8357 under Columna_número_4
+unit II_Tabor_de_Ceuta nationalist infantry battalion II men pending country spain corps regulares at 40.3938 -3.8357 under Columna_número_4
+unit Batería_ligera_de_la_Columna_4 nationalist artillery company pending men pending country spain corps none at 40.3938 -3.8357 under Columna_número_4
+
+# Column 1, Asensio
+unit Columna_número_1 nationalist infantry pending 1 men pending country spain corps none at 40.3875 -3.7740 under Ala_Izquierda_(Coronel_Yagüe)
+unit VI_Bandera_del_Tercio nationalist infantry battalion VI men pending country spain corps legion at 40.3875 -3.7740 under Columna_número_1
+unit I_Tabor_de_Tetuán nationalist infantry battalion I men pending country spain corps regulares at 40.3875 -3.7740 under Columna_número_1
+unit III_Tabor_de_Tetuán nationalist infantry battalion III men pending country spain corps regulares at 40.3875 -3.7740 under Columna_número_1
+unit Batería_ligera_de_la_Columna_1 nationalist artillery company pending men pending country spain corps none at 40.3875 -3.7740 under Columna_número_1
+unit 2.ª_Compañía_de_Carros_Pesados nationalist armor company 2 men pending country pending corps none at 40.3875 -3.7740 under Columna_número_1
+
+# Column 3, Delgado Serrano
+unit Columna_número_3 nationalist infantry pending 3 men pending country spain corps none at 40.3780 -3.7909 under Ala_Izquierda_(Coronel_Yagüe)
+unit IV_Bandera_del_Tercio nationalist infantry battalion IV men pending country spain corps legion at 40.3780 -3.7909 under Columna_número_3
+unit II_Tabor_de_Alhucemas nationalist infantry battalion II men pending country spain corps regulares at 40.3780 -3.7909 under Columna_número_3
+unit III_Tabor_de_Alhucemas nationalist infantry battalion III men pending country spain corps regulares at 40.3780 -3.7909 under Columna_número_3
+unit Batería_ligera_de_la_Columna_3 nationalist artillery company pending men pending country spain corps none at 40.3780 -3.7909 under Columna_número_3
+
+# Column 2, Barrón
+unit Columna_número_2 nationalist infantry pending 2 men pending country spain corps none at 40.3720 -3.7518 under Grupo_de_Columnas_del_General_Varela
+unit I_Bandera_del_Tercio nationalist infantry battalion I men pending country spain corps legion at 40.3720 -3.7518 under Columna_número_2
+unit I_Tabor_de_Melilla nationalist infantry battalion I men pending country spain corps regulares at 40.3720 -3.7518 under Columna_número_2
+unit II_Tabor_de_Melilla nationalist infantry battalion II men pending country spain corps regulares at 40.3720 -3.7518 under Columna_número_2
+unit Batería_ligera_de_la_Columna_2 nationalist artillery company pending men pending country spain corps none at 40.3720 -3.7518 under Columna_número_2
+unit 1.ª_Compañía_de_Carros_Pesados nationalist armor company 1 men pending country pending corps none at 40.3720 -3.7518 under Columna_número_2
+
+# Column 5, Tella. His own reports put him at Getafe until the 7th: see the document.
+unit Columna_número_5 nationalist infantry pending 5 men pending country spain corps none at 40.3416 -3.7115 under Grupo_de_Columnas_del_General_Varela
+unit VIII_Bandera_del_Tercio nationalist infantry battalion VIII men pending country spain corps legion at 40.3416 -3.7115 under Columna_número_5
+unit I_Tabor_de_Alhucemas nationalist infantry battalion I men pending country spain corps regulares at 40.3416 -3.7115 under Columna_número_5
+unit Batallón_de_Argel nationalist infantry battalion pending men pending country spain corps none at 40.3416 -3.7115 under Columna_número_5
+unit Batería_ligera_de_la_Columna_5 nationalist artillery company pending men pending country spain corps none at 40.3416 -3.7115 under Columna_número_5
+unit Compañía_de_Carros_Ligeros nationalist armor company none men pending country pending corps none at 40.3416 -3.7115 under Columna_número_5
+
+# Column 6, reserve
+unit Columna_número_6 nationalist infantry pending 6 men pending country spain corps none at pending under Grupo_de_Columnas_del_General_Varela
+unit Batallón_de_Voluntarios_de_Sevilla nationalist infantry battalion none men pending country spain corps none at 40.3416 -3.7115 under Columna_número_6
+unit Tabor_de_la_Mehal-la_de_Larache nationalist infantry battalion pending men pending country spain corps mehal_la at 40.3123 -3.7323 under Columna_número_6
+unit Batallón_de_Voluntarios_de_Canarias nationalist infantry battalion none men pending country spain corps none at 40.3288 -3.7709 under Columna_número_6
+unit Batería_de_75_de_la_Columna_6 nationalist artillery company pending men pending country spain corps none at 40.3416 -3.7115 under Columna_número_6
+
+# Column 7, left flank
+unit Columna_número_7 nationalist infantry pending 7 men pending country spain corps none at 40.4122 -4.0165 under Grupo_de_Columnas_del_General_Varela
+unit VII_Bandera_del_Tercio nationalist infantry battalion VII men pending country spain corps legion at 40.4122 -4.0165 under Columna_número_7
+unit V_Batallón_de_San_Quintín nationalist infantry battalion V men pending country spain corps none at 40.4122 -4.0165 under Columna_número_7
+unit III_Batallón_de_Toledo nationalist infantry battalion III men pending country spain corps none at 40.3506 -3.9211 under Columna_número_7
+
+# Column 8, Bartomeu. Where each of its units stood is not known.
+unit Columna_número_8 nationalist infantry pending 8 men pending country spain corps none at 40.1912 -3.7492 under Grupo_de_Columnas_del_General_Varela
+unit Tabor_de_la_Mehal-la_del_Rif nationalist infantry battalion pending men pending country spain corps mehal_la at pending under Columna_número_8
+unit I_Batallón_de_San_Quintín nationalist infantry battalion I men pending country spain corps none at pending under Columna_número_8
+unit III_Batallón_de_Marruecos nationalist infantry battalion III men pending country spain corps pending at pending under Columna_número_8
+
+# Column 9, reserve
+unit Columna_número_9 nationalist infantry pending 9 men pending country spain corps none at 40.3504 -3.8314 under Grupo_de_Columnas_del_General_Varela
+unit III_Tabor_de_Tiradores_de_Ifni nationalist infantry battalion III men 315 country spain corps ifni at 40.3875 -3.7740 under Columna_número_9
+
+# Cavalry, Monasterio: seven squadrons at Pinto and two at Valdemoro
+unit Columna_de_Caballería nationalist cavalry pending none men pending country spain corps none at 40.2429 -3.7036 under Grupo_de_Columnas_del_General_Varela
+unit Escuadrones_de_Valdemoro nationalist cavalry pending none men pending country spain corps none at 40.1961 -3.6648 under Columna_de_Caballería
+
+# Artillery of the whole group
+unit 2.º_Grupo_de_155 nationalist artillery battalion 2 men pending country spain corps none at 40.3780 -3.7909 under Grupo_de_Columnas_del_General_Varela
