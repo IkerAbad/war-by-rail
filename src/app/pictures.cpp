@@ -18,59 +18,124 @@ struct Dice {                                               // decoration only: 
 };
 std::string rounded(double v) { return std::to_string(long(std::floor(v + .5))); }
 
-// --- division counters, as on a staff map
-constexpr float kCounterW = 40, kCounterH = 30;            // in units of u
-constexpr double kDry = 15;                                // Game::strength: below this a division fights at less than half
-Battalion arm(const Mix& m) {                              // what the division mostly is; a few tanks are enough to make it armoured
+struct Rect { float x0, y0, x1, y1; };
+float overlap(const Rect& a, const Rect& b) { return std::max(0.f, std::min(a.x1, b.x1) - std::max(a.x0, b.x0)) * std::max(0.f, std::min(a.y1, b.y1) - std::max(a.y0, b.y0)); }
+
+// --- unit cards: NATO signs, and figures instead of bars. Lengths are in units of u.
+constexpr double kDry = 15;                                // Game::strength: with less ammunition a division fights at less than half
+Battalion arm(const Mix& m) {                              // what the unit mostly is; a few tanks are enough to make it armoured
     int size = 0; for (auto [b, c] : m) size += c;
     if (m.count(kTankBn) * 5 >= size) return kTankBn;
     for (Battalion b : {kArtillery, kCavalry, kAntiTank, kSappers, kMgBn, kTrucks, kMedics, kMilitia}) if (m.count(b) * 2 >= size) return b;
     return m.count(kMilitia) > m.count(kInfantry) ? kMilitia : kInfantry;
 }
-void arm_symbol(Canvas& c, Battalion b, Vec p, float w, float h, float u) {  // inside the box with its corner at p
-    const float t = 1.9f * u; const Ink k{kInk}; auto at = [&](float x, float y) { return Vec{p.x + x * w, p.y + y * h}; };
+// The rules keep neither size nor number: both are read from the name, and left out when it does not say.
+int size_marks(const Unit& n) { return n.name.find("Brigad") != std::string::npos ? 1 : n.name.find("Divisi") != std::string::npos ? 2 : 0; }  // X, XX
+std::string number_of(const Unit& n) {
+    std::size_t i = n.name.find_first_not_of("0123456789"); if (i && i != std::string::npos) return n.name.substr(0, i);
+    i = n.name.find_first_not_of("IVXLC"); return i && i != std::string::npos && n.name[i] == ' ' ? n.name.substr(0, i) : "";
+}
+std::string men_of(const Unit& n) { return number(std::round(stats(n.mix).men * n.men / 1000) * 10); }
+// Days until it drops to kDry with what the rules spend each week when nobody fights (Game::supply); a battle takes much more.
+int quiet_days(const Unit& n, bool front) { return int(std::max(0., n.ammo - kDry) / ((front ? 9 : 2) * (n.care == kSaving ? .6 : 1)) * 7 + 1e-6); }
+std::string days_of(int d) { return d > 99 ? "+99" : std::to_string(d); }
+
+enum Detail { kSign, kNarrow, kFigures, kWarned, kNamed };   // how much a card says: the frame alone, figures below it, number, words, name
+struct Card {
+    const Unit* n; bool own, marked; int days; Detail detail = kSign; float head = 0, w = 0, h = 0;  // head: room above the frame for the size
+    std::string why{}, icons{};                            // what puts it in trouble: words, and an icon for each reason
+    std::string state() const { return own ? "" : n->men > 75 ? "" : n->men > 45 ? "con bajas"_t : "muy castigada"_t; }  // all that is known of the enemy
+};
+Card make_card(const Unit& n, bool own, bool marked, bool front) {
+    Card k{&n, own, marked, own ? quiet_days(n, front) : 0}; if (!own) return k;
+    auto reason = [&](bool bad, std::string why, char icon) { if (bad) { if (k.why.empty()) k.why = std::move(why); k.icons += icon; } };
+    reason(n.ammo < 25, n.ammo < kDry ? "Sin munición"_t : "Poca munición"_t, 'e'); reason(n.food < 20, "Con hambre"_t, 'f'); reason(n.morale < 35, "A punto de romperse"_t, 'H'); reason(n.men < 35, "Diezmada"_t, 'g');
+    return k;
+}
+constexpr float kFrameW = 25, kFrameH = 15.5f, kTab = 12;
+float tab_width(const Card& k, float u) { return k.icons.empty() ? 0 : float(k.icons.size()) * 11 + 2 + (k.detail >= kWarned ? Canvas::width(k.why, 11.5f * u, 700) / u + 4 : 0); }
+void fit(Card& k, Detail d, float head, float u) {
+    auto wide = [&](const std::string& s, float size) { return Canvas::width(s, size * u, 700) / u; };
+    k.detail = d; k.head = head; k.w = kFrameW + 6; k.h = head + kFrameH + 3.5f;
+    if (d == kNarrow && k.own) k.h += 23.5f, k.w = std::max(k.w, std::max(wide(men_of(*k.n), 12.5f), wide(days_of(k.days) + " d", 12.5f)) + 6);
+    if (d < kFigures) return;
+    const std::string no = number_of(*k.n); if (!no.empty()) k.w += wide(no, 15) + 3;
+    if (k.own) k.h += 12.5f, k.w = std::max(k.w, wide(men_of(*k.n), 12.5f) + wide(days_of(k.days) + " d", 12.5f) + 21);
+    else if (const auto s = k.state(); !s.empty()) k.h += 12.5f, k.w = std::max(k.w, wide(s, 11.5f) + 7);
+    if (d == kNamed) {
+        k.h += k.own ? 23 : 12.5f; k.w = std::max(k.w, wide(tr(k.n->name), 12.5f) + 7);
+        if (k.own) k.w = std::max({k.w, kFrameW + 11 + (no.empty() ? 0 : wide(no, 15) + 5) + wide(put_in("{} hombres"_t, men_of(*k.n)), 12.5f), wide(put_in("Munición: {} días"_t, days_of(k.days)), 12.5f) + 8, wide("si no combate"_t, 11.5f) + 8});
+    }
+    if (d >= kWarned) k.w = std::max(k.w, tab_width(k, u));
+}
+void arm_sign(Canvas& c, Battalion b, Vec p, float u) {    // inside the frame with its corner at p
+    const float w = kFrameW * u, h = kFrameH * u, t = 1.7f * u; const Ink k{kInk}; auto at = [&](float x, float y) { return Vec{p.x + x * w, p.y + y * h}; };
     switch (b) {
-        case kMilitia: { const Vec m[] = {at(.27f, .84f), at(.27f, .18f), at(.5f, .6f), at(.73f, .18f), at(.73f, .84f)}; c.line(m, t, k); break; }  // an M in both languages
         case kCavalry: c.line(at(0, 1), at(1, 0), t, k); break;
-        case kArtillery: c.circle(at(.5f, .5f), h * .3f, k); break;
-        case kTankBn: c.frame(p.x + w * .16f, p.y + h * .2f, w * .68f, h * .6f, h * .3f, t, k); break;
-        case kMgBn: c.line(at(.5f, .12f), at(.5f, .9f), t, k); c.line(at(.3f, .9f), at(.7f, .9f), t, k); c.line(at(.36f, .4f), at(.5f, .1f), t, k); c.line(at(.64f, .4f), at(.5f, .1f), t, k); break;
-        case kSappers: c.line(at(.22f, .3f), at(.78f, .3f), t, k); for (float x : {.22f, .5f, .78f}) c.line(at(x, .3f), at(x, .78f), t, k); break;
+        case kArtillery: c.circle(at(.5f, .5f), h * .24f, k); break;
+        case kTankBn: c.frame(p.x + w * .16f, p.y + h * .22f, w * .68f, h * .56f, h * .28f, t, k); break;
+        case kMgBn: c.line(at(.5f, .14f), at(.5f, .86f), t, k); c.line(at(.34f, .86f), at(.66f, .86f), t, k); c.line(at(.38f, .4f), at(.5f, .12f), t, k); c.line(at(.62f, .4f), at(.5f, .12f), t, k); break;
+        case kSappers: c.line(at(.22f, .3f), at(.78f, .3f), t, k); for (float x : {.25f, .5f, .75f}) c.line(at(x, .3f), at(x, .76f), t, k); break;
         case kAntiTank: c.line(at(0, 1), at(.5f, 0), t, k); c.line(at(1, 1), at(.5f, 0), t, k); break;
-        case kTrucks: c.line(at(.15f, .4f), at(.85f, .4f), t, k); c.circle(at(.28f, .68f), h * .17f, k); c.circle(at(.72f, .68f), h * .17f, k); break;
-        case kMedics: c.line(at(.5f, .15f), at(.5f, .85f), t * 1.5f, k); c.line(at(.25f, .5f), at(.75f, .5f), t * 1.5f, k); break;
-        default: c.line(at(0, 0), at(1, 1), t, k); c.line(at(0, 1), at(1, 0), t, k);
+        case kTrucks: c.ring(at(.5f, .5f), h * .34f, t, k); for (float a : {0.f, .785f, 1.571f, 2.356f}) { const Vec d{std::cos(a) * h * .34f, std::sin(a) * h * .34f}; c.line(at(.5f, .5f) - d, at(.5f, .5f) + d, t * .6f, k); } break;
+        case kMedics: c.line(at(.5f, 0), at(.5f, 1), t, k); c.line(at(0, .5f), at(1, .5f), t, k); break;
+        default: c.line(at(0, 0), at(1, 1), t, k); c.line(at(0, 1), at(1, 0), t, k);   // infantry, and militia too
     }
 }
-// Side in the colour of the card, arm in the box, men in the bar below and, for your own, a clip with the
-// rounds left. What is running out hangs from the top edge. The enemy's supply is not known, so it has no clip.
-void counter(Canvas& c, Vec p, float u, const Unit& n, bool own, bool marked) {
-    const float w = kCounterW * u, h = kCounterH * u, in = (own ? 23.f : 33.f) * u; const bool spent = own && !n.ready, dry = own && n.ammo < kDry;
-    if (marked) c.box(p.x - 3.5f * u, p.y - 3.5f * u, w + 7 * u, h + 7 * u, 0, {kInk}), c.box(p.x - 2.5f * u, p.y - 2.5f * u, w + 5 * u, h + 5 * u, 0, {0xf0c04a});
-    else if (!spent) c.box(p.x + 2 * u, p.y + 2 * u, w, h, 0, {kInk, .4f});
+void draw_card(Canvas& c, const Card& k, Vec p, float u) {
+    const Unit& n = *k.n; const float w = k.w * u, h = k.h * u; const bool spent = k.own && !n.ready, bad = !k.icons.empty(); const Battalion b = arm(n.mix);
+    if (k.marked) c.box(p.x - 3 * u, p.y - 3 * u, w + 6 * u, h + 6 * u, 0, {kInk}), c.box(p.x - 2 * u, p.y - 2 * u, w + 4 * u, h + 4 * u, 0, {0xf0c04a});
+    else if (!spent) c.box(p.x + 1.6f * u, p.y + 1.6f * u, w, h, 0, {kInk, .4f});
     c.box(p.x, p.y, w, h, 0, {kInk}); c.box(p.x + u, p.y + u, w - 2 * u, h - 2 * u, 0, {kSideColor[n.side]});
     c.box(p.x + u, p.y + u, w - 2 * u, u, 0, {0xffffff, .3f}); c.box(p.x + u, p.y + u, u, h - 2 * u, 0, {0xffffff, .2f}); c.box(p.x + u, p.y + h - 2 * u, w - 2 * u, u, 0, {0x000000, .3f});
-    const Vec b{p.x + 3.5f * u, p.y + 4 * u}; const float bh = 15 * u;
-    c.box(b.x, b.y, in, bh, 0, {dry ? 0xe8998au : kPaper}); arm_symbol(c, arm(n.mix), b, in, bh, u); c.frame(b.x, b.y, in, bh, 0, 1.3f * u, {kInk});
-    const float y = p.y + 21.5f * u, men = float(std::clamp(n.men / 100, 0., 1.));
-    c.box(b.x - .6f * u, y, in + 1.2f * u, 5.5f * u, 0, {kInk}); c.box(b.x + .4f * u, y + u, (in - .8f * u) * men, 3.5f * u, 0, {own ? health_color(health(n)) : 0xd8cfae});
-    if (own) {
-        const float x = p.x + 29 * u; c.box(x, p.y + 3.4f * u, 8 * u, 23.6f * u, 0, {kInk});
-        const int rounds = dry ? 0 : std::clamp(int(std::lround(n.ammo / 20)), 1, 5);
-        for (int i = 0; i < 5; ++i) {
-            const float q = p.y + (4.6f + float(4 - i) * 4.5f) * u; const Ink k = i < rounds ? Ink{0xe0b64a} : Ink{0x5b6347, .55f};
-            c.box(x + 1.2f * u, q, 3.8f * u, 3.3f * u, 0, k); c.triangle({x + 5 * u, q}, {x + 7.2f * u, q + 1.65f * u}, {x + 5 * u, q + 3.3f * u}, k);
-        }
-        if (dry) for (float s : {-1.f, 1.f}) c.line(Vec{x + 4 * u - s * 3 * u, p.y + 5 * u}, Vec{x + 4 * u + s * 3 * u, p.y + 25.5f * u}, 2.2f * u, {0xff5a43});
+    if (spent) c.box(p.x, p.y, w, h, 0, {0x3a3d30, .45f});
+    const float soft = spent ? .6f : 1; const Ink pale{0xfbf5e2, soft}, amber{0xffd873, soft};
+    auto put = [&](const std::string& s, float x, float y, float size, Ink ink, Align a = Align::kLeft) { return c.text(s, {p.x + x * u, p.y + y * u}, size * u, 700, ink, a) / u; };
+    auto figure = [&](const std::string& s, float x, float y, bool wrong, bool low, Align a = Align::kLeft) {   // a wrong one is written in red on paper
+        if (wrong) { const float l = Canvas::width(s, 12.5f * u, 700) / u, left = a == Align::kLeft ? x : x - l; c.box(p.x + (left - 1.5f) * u, p.y + (y - 10) * u, (l + 3) * u, 11.5f * u, 0, {0xf0e8cd, soft}); }
+        return put(s, x, y, 12.5f, wrong ? Ink{0xa81a0c, soft} : low ? amber : pale, a);
+    };
+    float y = k.head; if (k.detail == kNamed) { put(tr(n.name), 3.5f, 11.5f, 12.5f, pale); y += 12.5f; }
+    const float middle = k.detail < kFigures ? k.w / 2 : 3 + kFrameW / 2; const Vec f{p.x + (middle - kFrameW / 2) * u, p.y + y * u};
+    if (k.head > 4) for (int i = 0, m = size_marks(n); i < m; ++i) {   // X brigade, XX division
+        const Vec q{p.x + (middle + (float(i) - float(m - 1) / 2) * 6.5f) * u, p.y + (y - 4.2f) * u}; const float r = 2.7f * u;
+        c.line(q + Vec{-r, -r}, q + Vec{r, r}, 1.5f * u, pale); c.line(q + Vec{-r, r}, q + Vec{r, -r}, 1.5f * u, pale);
     }
-    if (spent) c.box(p.x, p.y, w, h, 0, {0x3a3d30, .5f});
-    if (!own) return;
-    float x = p.x + w - 11 * u;
-    for (auto [bad, icon] : {std::pair{n.ammo < 25, 'e'}, {n.food < 20, 'f'}, {n.morale < 35, 'H'}}) if (bad) {
-        const bool none = icon == 'e' && dry;              // the one that decides a battle is the loudest
-        c.box(x, p.y - 9 * u, 14 * u, 14 * u, 0, {none ? 0xf0e8cd : kInk}); c.box(x + u, p.y - 8 * u, 12 * u, 12 * u, 0, {none ? 0xc4210fu : 0xf0e8cdu}); c.icon(icon, {x + 7 * u, p.y - 2 * u}, 11.5f * u, {none ? 0xffffffu : 0xb3200fu}); x -= 13 * u;
+    c.box(f.x, f.y, kFrameW * u, kFrameH * u, 0, {b == kMilitia ? 0xb0a06cu : 0xf0e8cdu, spent ? .75f : 1}); arm_sign(c, b, f, u); c.frame(f.x, f.y, kFrameW * u, kFrameH * u, 0, 1.5f * u, {kInk});
+    float x = 3 + kFrameW + 3.5f; const float foot = k.h - 3.6f; const bool wrong = n.ammo < 25, low = n.ammo < 50;
+    if (k.detail >= kFigures) if (const auto no = number_of(n); !no.empty()) x += put(no, x, y + 13.2f, 15, pale) + 4;
+    if (!k.own) { if (k.detail >= kFigures) put(k.state(), 3.5f, foot, 11.5f, pale); }
+    else if (k.detail == kNarrow) {
+        const auto d = days_of(k.days) + " d"; const auto half = [&](const std::string& t) { return k.w / 2 - Canvas::width(t, 12.5f * u, 700) / u / 2; };
+        figure(men_of(n), half(men_of(n)), foot - 11.5f, n.men < 35, n.men < 60); figure(d, half(d), foot, wrong, low);
+    } else if (k.detail == kNamed) {
+        figure(put_in("{} hombres"_t, men_of(n)), x + 1, y + 12.5f, n.men < 35, n.men < 60);
+        figure(put_in("Munición: {} días"_t, days_of(k.days)), 4, foot - 10.5f, wrong, low); put("si no combate"_t, 4, foot, 11.5f, pale);
+    } else if (k.detail >= kFigures) {
+        figure(men_of(n), 3.5f, foot, n.men < 35, n.men < 60); const auto d = days_of(k.days) + " d"; const float l = Canvas::width(d, 12.5f * u, 700) / u;
+        figure(d, k.w - 3.5f, foot, wrong, low, Align::kRight); c.icon('e', {p.x + (k.w - 9.5f - l) * u, p.y + (foot - 4.2f) * u}, 10 * u, pale);
     }
+    if (!bad) return;
+    const float tw = tab_width(k, u); float tx = p.x + (k.w - tw) / 2 * u; const float ty = p.y - (kTab - 1) * u;   // in trouble: a paper tag on the top edge
+    c.box(tx, ty, tw * u, kTab * u, 0, {kInk}); c.box(tx + u, ty + u, (tw - 2) * u, (kTab - 2) * u, 0, {n.ammo < kDry ? 0xc4210fu : 0xf7f0d9u});
+    const Ink ink{n.ammo < kDry ? 0xffffffu : 0xa81a0cu}; tx += 6.5f * u;
+    for (char i : k.icons) c.icon(i, {tx, ty + kTab / 2 * u}, 10 * u, ink), tx += 11 * u;
+    if (k.detail >= kWarned) c.text(k.why, {tx - 4 * u, ty + 9.8f * u}, 11.5f * u, 700, ink, Align::kLeft);
 }
+// The cards of one zone, packed together.
+struct Group {
+    std::vector<Card> cards; std::vector<Vec> at; float w = 0, h = 0;   // places from the corner of the group
+    void pack(int columns, float u) {
+        at.clear(); w = h = 0; const int n = int(cards.size());
+        for (int i = 0; i < n; i += columns) {
+            float x = 0, row = 0, tab = 0;
+            for (int j = i; j < std::min(n, i + columns); ++j) if (!cards[std::size_t(j)].icons.empty()) tab = kTab - 1;
+            for (int j = i; j < std::min(n, i + columns); ++j) { const Card& k = cards[std::size_t(j)]; at.push_back({x, h + tab}); x += std::max(k.w, tab_width(k, u)) + 2; row = std::max(row, k.h); }
+            w = std::max(w, x - 2); h += tab + row + 2;
+        }
+        h -= 2;
+    }
+};
 }  // namespace
 
 void App::draw(CanvasElement& e, Canvas& c, Rml::Vector2f size) {
@@ -90,7 +155,7 @@ void App::draw(CanvasElement& e, Canvas& c, Rml::Vector2f size) {
 void App::draw_map(Canvas& c, Rml::Vector2f size) {
     const MapInfo& M = map();
     if (!cam_ready_) home_camera();
-    const float k = cam_.k, dp = ctx_->GetDensityIndependentPixelRatio(), u = dp * std::clamp(k / dp / .8f, .72f, 1.5f);  // u: size of symbols
+    const float k = cam_.k, dp = ctx_->GetDensityIndependentPixelRatio(), u = symbol_size();
     auto S = [&](Point p) { return Vec{p.x * k + cam_.x, p.y * k + cam_.y}; };
     auto line = [&](const std::vector<Point>& p) { std::vector<Vec> v; v.reserve(p.size()); for (Point q : p) v.push_back(S(q)); return v; };
     const Side me = g_.player; const bool supply = layer_ == Layer::kSupply;
@@ -186,19 +251,66 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
 
     c.layer();
 
+    auto seen = [&](int z) { return g_.owns(z, me) || g_.home.spies_until > g_.week || std::any_of(M.next[z].begin(), M.next[z].end(), [&](auto& n) { return g_.owns(n.zone, me); }); };
+    auto name_at = [&](int z) { const ZoneInfo& i = M.zones[z]; return S(i.pos) + Vec{i.key == "cas" ? -24 * u : 0, 32 * u}; };
+    auto name_size = [&](int z) { return (M.zones[z].value >= 3 ? 21.f : 17.5f) * u; };
+
+    if (tool_ < 0) for (const Incident& i : g_.incidents) if (marked_on_map(i) && !i.repelled && i.kind != Kind::kBattle) {   // smoke, under the cards
+        const Vec p = S(spot(i)); c.circle(p + Vec{7 * u, -15 * u}, 9 * u, {0x3a3a3a, .28f}); c.circle(p + Vec{13 * u, -26 * u}, 11 * u, {0x3a3a3a, .2f}); c.circle(p + Vec{21 * u, -39 * u}, 13 * u, {0x3a3a3a, .13f});
+    }
+
+    // Unit cards: each zone takes the place inside its own borders, nearest to its name, where the most telling
+    // cards cover nothing else. It never depends on what is on the screen, so dragging the map does not move them.
+    {
+        std::vector<Rect> busy; std::vector<int> order;
+        for (int z = 0; z < kZones; ++z) {
+            const Vec n = name_at(z), p = S(M.zones[z].pos); const float fs = name_size(z), w = Canvas::width(M.zones[z].name, fs, M.zones[z].value >= 3 ? 700 : 600) / 2 + 2 * u;
+            busy.push_back({n.x - w, n.y - fs * .8f, n.x + w, n.y + fs * .28f});
+            const bool own = g_.owns(z, me); const int here = g_.stacked(z);
+            if (supply && own) { int n_sites = 0; for (const Site& s : g_.log.sites) n_sites += s.zone == z; for (const Work& x : g_.log.works) n_sites += x.job == Job::kBuild && x.zone == z; const float t = (n_sites > 4 ? float((n_sites + 1) / 2) : float(std::max(n_sites, 1))) * 16 * u; busy.push_back({p.x - t, p.y - (n_sites > 4 ? 47 : 30) * u, p.x + t, p.y + 50 * u}); }
+            else if (here && !seen(z)) busy.push_back({p.x - 14 * u, p.y - 24 * u, p.x + 14 * u, p.y + 4 * u});
+            else if (here) order.push_back(z);
+        }
+        if (!supply && g_.madrid_lines < 3) { const Vec p = S(M.zones[kMadrid].pos); busy.push_back({p.x - 30 * u, p.y + 38 * u, p.x + 30 * u, p.y + 48 * u}); }
+        if (tool_ < 0) for (const Incident& i : g_.incidents) if (marked_on_map(i)) { const Vec p = S(spot(i)); const float r = mark_radius(i) * u + 2.5f * u; busy.push_back({p.x - r, p.y - r, p.x + r, p.y + r}); }
+        std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return std::pair(g_.owns(a, me), g_.stacked(a)) > std::pair(g_.owns(b, me), g_.stacked(b)); });   // yours choose first
+        struct Step { float x, y, cost; }; static const std::vector<Step> steps = [] { std::vector<Step> v; for (int x = -7; x <= 7; ++x) for (int y = -9; y <= 11; ++y) { const float a = float(x) * 13, b = float(y) * 10; v.push_back({a, b, std::hypot(a, b) + (b > 0 ? 25.f : 0.f)}); } std::stable_sort(v.begin(), v.end(), [](const Step& a, const Step& b) { return a.cost < b.cost; }); return v; }();
+        const float near = k / dp; const Detail most = near > 1.1f ? kNamed : u / dp * 12.5f * dp < 8.6f ? kSign : kWarned;   // figures too small to read are not written
+        for (int z : order) {
+            const Vec p = S(M.zones[z].pos); Group g; float head = 3;
+            for (int i : g_.units_in(z)) { const Unit& n = g_.units[std::size_t(i)]; const bool own = n.side == me; g.cards.push_back(make_card(n, own, own && zone_ == z && marked_.count(n.id), g_.front(z))); if (size_marks(n)) head = 9; }
+            std::vector<Rect> by; for (const Rect& r : busy) if (r.x1 > p.x - 260 * u && r.x0 < p.x + 260 * u && r.y1 > p.y - 260 * u && r.y0 < p.y + 260 * u) by.push_back(r);
+            // the cost of a place: what it covers, then how far it is and what the cards leave out
+            Group best; Vec where; float cost = 1e18f; constexpr float kLess[] = {170, 70, 40, 0, 0};
+            for (int d = most; d >= kSign; --d) {
+                const float less = d < most ? kLess[d] + 4 * float(most - d) : 0; if (less >= cost) break;
+                for (Card& x : g.cards) fit(x, Detail(d), head, u);
+                for (int columns : {2, int(g.cards.size()), 1}) {
+                    if (columns > int(g.cards.size())) continue;
+                    g.pack(columns, u);
+                    for (const Step& s : steps) {
+                        float q = less + s.cost; if (q >= cost) break;
+                        const Vec at{p.x + (s.x - g.w / 2) * u, p.y + (s.y + 13 - g.h) * u}; const Rect r{at.x - 2 * u, at.y - 2 * u, at.x + (g.w + 2) * u, at.y + (g.h + 2) * u};
+                        for (const Rect& o : by) if (const float over = overlap(r, o) / (u * u); over > 0) q += 200 + over;
+                        if (q >= cost) continue;
+                        for (Vec v : {Vec{r.x0, r.y0}, Vec{r.x1, r.y0}, Vec{r.x1, r.y1}, Vec{r.x0, r.y1}}) if (!inside(shape[z], v)) q += 7;
+                        for (std::size_t j = 0; j < g.cards.size() && q < cost; ++j) if (!inside(shape[z], at + (g.at[j] + Vec{g.cards[j].w / 2, g.cards[j].h / 2}) * u)) q += 120;
+                        if (q < cost) cost = q, best = g, where = at;
+                    }
+                }
+            }
+            busy.push_back({where.x - u, where.y - u, where.x + (best.w + 1) * u, where.y + (best.h + 1) * u});
+            if (where.x > size.x || where.y > size.y || where.x + best.w * u < 0 || where.y + best.h * u < 0) continue;
+            for (std::size_t j = 0; j < best.cards.size(); ++j) draw_card(c, best.cards[j], where + best.at[j] * u, u);
+        }
+        c.layer();
+    }
+
     for (int z = 0; z < kZones; ++z) {
         const ZoneInfo& i = M.zones[z]; const Vec p = S(i.pos); const auto here = g_.units_in(z); const bool own = g_.owns(z, me);
         if (p.x < -120 || p.y < -80 || p.x > size.x + 120 || p.y > size.y + 80) continue;
-        const bool seen = own || g_.home.spies_until > g_.week || std::any_of(M.next[z].begin(), M.next[z].end(), [&](auto& n) { return g_.owns(n.zone, me); });
         if (!supply || !own) {
-            if (!here.empty() && seen) {
-                const int N = int(here.size());              // two in a row, the rest above: the name below stays clear
-                for (int j = 0; j < N; ++j) {
-                    const int row = j / 2, in_row = std::min(2, N - row * 2); const Unit& n = g_.units[std::size_t(here[std::size_t(j)])];
-                    const Vec at{p.x + (float(j % 2) * (kCounterW + 4) - (float(in_row) * (kCounterW + 4) - 4) / 2) * u, p.y + (-18 - float(row) * (kCounterH + 11)) * u};
-                    counter(c, at, u, n, own, own && zone_ == z && marked_.count(n.id));
-                }
-            } else if (!here.empty()) { c.circle({p.x, p.y - 10 * u}, 14 * u, {0x2f3526}); c.text("?", {p.x, p.y - 4.5f * u}, 17 * u, 700, {0xffffff}); }
+            if (!here.empty() && !seen(z)) { c.circle({p.x, p.y - 10 * u}, 14 * u, {0x2f3526}); c.text("?", {p.x, p.y - 4.5f * u}, 17 * u, 700, {0xffffff}); }
         } else {
             struct Tile { char icon; std::uint32_t color; int level; bool ghost; float harm = 0; };
             std::vector<Tile> t;
@@ -226,15 +338,14 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
                 if (lacks) for (float s : {0.f, 1.f}) c.line(Vec{x + 2.5f * u, y + (2.5f + s * 6) * u}, Vec{x + 10.5f * u, y + (8.5f - s * 6) * u}, 2.2f * u, {0xb3200f});
             }
         }
-        const bool big = i.value >= 3; const float fs = (big ? 21.f : 17.5f) * u;
-        c.text(i.name, {p.x - (i.key == "cas" ? 24 * u : 0), p.y + 32 * u}, fs, 600 + 100 * big, {0x1c1f15}, Align::kCentre, {kPaper, .95f}, 2.1f * u);
-        if (z == kMadrid && g_.madrid_lines < 3) for (int j = 0; j < 3; ++j) c.box(p.x + (float(j) * 20 - 28) * u, p.y - 66 * u, 16 * u, 7 * u, 3 * u, {j < g_.madrid_lines ? kGreen : kRed});
+        c.text(i.name, name_at(z), name_size(z), i.value >= 3 ? 700 : 600, {0x1c1f15}, Align::kCentre, {kPaper, .95f}, 2.1f * u);
+        if (z == kMadrid && g_.madrid_lines < 3) for (int j = 0; j < 3; ++j) c.box(p.x + (float(j) * 20 - 28) * u, p.y + (supply ? -66 : 40) * u, 16 * u, 7 * u, 3 * u, {j < g_.madrid_lines ? kGreen : kRed});
         if (tool_ >= 0 && tool_ < kBuildings && own && i.site != kNoGood && kBuildingInfo[tool_].site == i.site) { c.circle({p.x + 40 * u, p.y - 34 * u}, 11 * u, {0xffffff}); c.circle({p.x + 40 * u, p.y - 34 * u}, 9 * u, {kGoodInfo[i.site].color}); }
     }
     // how full each rail is: the number goes where it covers no name, no building and no other number
     if (supply && tool_ < 0) {
         c.layer();
-        struct Rect { float x0, y0, x1, y1; }; std::vector<Rect> busy;
+        std::vector<Rect> busy;
         for (int z = 0; z < kZones; ++z) {
             const ZoneInfo& i = M.zones[z]; const Vec p = S(i.pos); const float lw = float(i.name.size()) * (i.value >= 3 ? 5.f : 4.2f) * u;
             busy.push_back({p.x - lw, p.y + 14 * u, p.x + lw, p.y + 50 * u});
@@ -261,8 +372,7 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
     if (tool_ < 0) {
         c.layer();
         for (const Incident& i : g_.incidents) if (marked_on_map(i)) {
-            const Vec p = S(spot(i)); const float r = (i.week == g_.week - 1 || i.week == g_.week ? 13.f : 9.f) * u; const bool fight = i.kind == Kind::kBattle;
-            if (!i.repelled && !fight) { c.circle(p + Vec{7 * u, -15 * u}, 9 * u, {0x3a3a3a, .28f}); c.circle(p + Vec{13 * u, -26 * u}, 11 * u, {0x3a3a3a, .2f}); c.circle(p + Vec{21 * u, -39 * u}, 13 * u, {0x3a3a3a, .13f}); }
+            const Vec p = S(spot(i)); const float r = mark_radius(i) * u; const bool fight = i.kind == Kind::kBattle;
             c.circle(p, r + 2.5f * u, {kPaper}); c.circle(p, r, {i.repelled ? 0x5a4a7au : fight ? kInk : i.ours ? 0x3b4722u : kRed});
             c.icon(i.repelled ? 'O' : fight ? '2' : '1', p, r * 1.35f, {0xffffff});
         }
@@ -270,15 +380,18 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
     draw_trains(c);
 }
 
+float App::symbol_size() const { const float dp = ctx_->GetDensityIndependentPixelRatio(); return dp * std::clamp(cam_.k / dp / .8f, .72f, 1.5f); }
+float App::mark_radius(const Incident& i) const { return i.week >= g_.week - 1 ? 13.f : 9.f; }
 const Incident* App::incident(int id) const { for (const Incident& i : g_.incidents) if (i.id == id) return &i; return nullptr; }
 bool App::marked_on_map(const Incident& i) const { return i.week >= g_.week - 2 && (i.kind != Kind::kBattle || layer_ == Layer::kTroops); }
 Point App::spot(const Incident& i) const {
     const MapInfo& M = map();
     if (i.edge >= 0) { const Point a = M.zones[std::size_t(M.edges[std::size_t(i.edge)].a)].pos, b = M.zones[std::size_t(M.edges[std::size_t(i.edge)].b)].pos; return {a.x + (b.x - a.x) * float(i.at), a.y + (b.y - a.y) * float(i.at)}; }
     const Point p = M.zones[std::size_t(i.zone)].pos;
-    if (i.kind == Kind::kBattle) return {p.x + (g_.stacked(i.zone) > 1 ? 74.f : 46.f), p.y - 30};   // beside the counters
+    const float far = std::max(1.f, symbol_size() / (.8f * cam_.k));   // the symbols stop shrinking before the map does
+    if (i.kind == Kind::kBattle) return {p.x + 58 * far, p.y - 30 * far};
     const float t = 3.35f + float(i.side) * 2.7f;          // around the buildings, never over the name
-    return {p.x + std::cos(t) * 66, p.y - 12 + std::sin(t) * 44};
+    return {p.x + std::cos(t) * 66 * far, p.y + (std::sin(t) * 44 - 12) * far};
 }
 int App::incident_at(Vec s) const {
     const float r = 17 * ctx_->GetDensityIndependentPixelRatio(); int best = 0;
@@ -290,7 +403,7 @@ int App::incident_at(Vec s) const {
 void App::draw_trains(Canvas& c) {
     if (trains_.empty()) return;
     c.layer();
-    const float dp = ctx_->GetDensityIndependentPixelRatio(), u = dp * std::clamp(cam_.k / dp / .8f, .72f, 1.5f);
+    const float u = symbol_size();
     const float t = float(now_ - trains_start_);
     for (const Train& r : trains_) {
         std::vector<Vec> p; std::vector<float> at{0};

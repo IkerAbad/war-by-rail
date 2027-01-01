@@ -35,6 +35,7 @@ public:
     void box(float x, float y, float w, float h, float radius, Ink k);
     void frame(float x, float y, float w, float h, float radius, float width, Ink k);
     float text(std::string_view s, Vec at, float size, int weight, Ink k, Align a = Align::kCentre, Ink halo = {0, 0}, float halo_width = 0, const char* family = "barlow semi");
+    static float width(std::string_view s, float size, int weight, const char* family = "barlow semi");
     void icon(char which, Vec centre, float size, Ink k);
     void picture(Rml::Texture t, Vec at, Vec size);
     void layer();                                          // later shapes go on top of earlier text

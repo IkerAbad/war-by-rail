@@ -33,20 +33,25 @@ Colour never speaks alone: a state also has a word, a shape or an icon.
 - **Special Elite** (typewriter): headings on paper, dates, signatures.
 - **Barlow**: everything that has to be read. Tables and figures always.
 
-## Division counters
+## Unit cards
 
-`counter()` in `src/app/pictures.cpp`. A square card in the colour of its side, never rounded.
+`draw_card()` in `src/app/pictures.cpp`. Square, in the colour of its side. **No bars**: figures and words, here and in every screen.
 
 | Part | Says |
 |---|---|
-| Box | The arm: cross infantry, M militia, diagonal cavalry, dot artillery, oval tanks, arrow machine guns, comb sappers, peak anti-tank, two wheels trucks, small cross medics |
-| Bar | Men left by its length, general state by its colour |
-| Clip of five rounds | Ammunition, one round for each 20 of 100. Empty and struck out under 15, when a division fights at less than half |
-| Tags on the top edge | What is running out: round, loaf, or flag for morale. The round is white on red when there is none left |
+| Frame | The arm, with the NATO sign: crossed lines infantry, diagonal cavalry, dot artillery, oval armour, comb engineers, peak anti-tank, arrow on a base machine guns, wheel transport, cross medical |
+| Fill of the frame | Pale: regular troops. Khaki: militia, which is infantry and carries its sign |
+| Above the frame | Size: X brigade, XX division. Nothing when the rules do not say it. To come: II battalion, III regiment |
+| Beside the frame | Number of the unit, when its name has one |
+| Figures | Men, and days until ammunition falls so low that it fights badly, if nobody fights. A battle takes much more |
+| Tag on the top edge | In trouble, and why: an icon and a word. White on red when there is no ammunition |
+| The enemy | No figures, only what is known: "with casualties", "badly mauled" |
 
-The enemy's card has no clip, because its supply is not known. Brass frame: chosen. Dimmed: it has already acted. On the supply layer each division is a small card, struck out if it lacks ammunition or food.
+Amber figure: low. Red on paper: in trouble. Brass edge: chosen. Dimmed: it has already acted.
 
-The signs are the usual ones of war games. They have not been checked against the Spanish regulations of 1936: pending.
+The card says more the nearer you look: the frame alone from afar, then figures, then name and words. The cards of a zone are packed together inside its borders, where they cover no name, mark or other card; when there is no room they say less instead of overlapping.
+
+These signs are later than 1936. They are used because they read best.
 
 ## Rules
 
