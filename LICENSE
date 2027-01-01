@@ -1,0 +1,22 @@
+War by Rail: Spain 1936
+Copyright (c) 2026-2027 Iker Abad. All rights reserved.
+
+The source code, texts, artwork and data in this repository are published so
+that they can be read. No permission is given to copy, modify, distribute,
+sell or publish them, or games built from them, in whole or in part, without
+written permission from the author. Rights granted by the GitHub Terms of
+Service and by law are not affected.
+
+Third-party material keeps its own licence:
+
+- Barlow and Barlow Semi Condensed typefaces, The Barlow Project Authors:
+  SIL Open Font License 1.1 (data/fonts/OFL.txt).
+- Coast, borders and rivers in data/spain.map and data/spain.png are derived
+  from Natural Earth (public domain).
+- Towns and heights in data/spain.map and data/spain.png are derived from
+  GeoNames (https://www.geonames.org), Creative Commons Attribution 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Modified: resampled to a
+  4 km hexagon grid.
+
+Libraries downloaded by tools/fetch.sh, not included here: SDL3 (zlib licence),
+RmlUi (MIT licence) and FreeType (FreeType licence).

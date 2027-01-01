@@ -24,4 +24,4 @@ jobs:
       - name: Windows
         run: cmake -S . -B build-win -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/mingw.cmake && cmake --build build-win --target game
       - uses: actions/upload-artifact@v4
-        with: { name: Sierra-y-Llano-windows, path: "build-win/*.exe" }
+        with: { name: war-by-rail-windows, path: "build-win/*.exe" }

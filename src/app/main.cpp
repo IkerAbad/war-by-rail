@@ -37,14 +37,14 @@ using syl::operator""_t;
 int fail(const std::string& what) {
     SDL_Log("%s: %s", what.c_str(), SDL_GetError());
 #ifndef SYL_DEV
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Retaguardia", (what + "\n" + SDL_GetError()).c_str(), nullptr);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "War by Rail", (what + "\n" + SDL_GetError()).c_str(), nullptr);
 #endif
     return 1;
 }
 }  // namespace
 
 int main(int argc, char** argv) {
-    SDL_SetAppMetadata("Retaguardia", "0.4.0", "retaguardia");
+    SDL_SetAppMetadata("War by Rail: Spain 1936", "0.4.1", "war-by-rail");
     SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) return fail("No se ha podido iniciar el juego."_t);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
@@ -54,7 +54,7 @@ int main(int argc, char** argv) {
         else if (!std::strcmp(argv[i], "--script") && i + 1 < argc) { script = argv[++i]; maximised = false; }
         else if (!std::strcmp(argv[i], "--save") && i + 1 < argc) save_file = argv[++i];
     }
-    SDL_Window* window = SDL_CreateWindow("Retaguardia", w, h, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN | (maximised ? SDL_WINDOW_MAXIMIZED : 0));
+    SDL_Window* window = SDL_CreateWindow("War by Rail", w, h, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN | (maximised ? SDL_WINDOW_MAXIMIZED : 0));
     if (!window) return fail("No se ha podido abrir la ventana. Hace falta OpenGL 3.3."_t);
     SDL_SetWindowMinimumSize(window, 1100, 680);
     SDL_GLContext gl = SDL_GL_CreateContext(window);
@@ -62,9 +62,18 @@ int main(int argc, char** argv) {
     const bool vsync = SDL_GL_SetSwapInterval(1);
     if (!RmlGL3::Initialize()) return fail("No se ha podido cargar OpenGL."_t);
     if (save_file.empty()) {
-        char* p = SDL_GetPrefPath(nullptr, "Retaguardia"); save_file = std::string(p ? p : "") + "partida.sav"; SDL_free(p);
-        // games saved under the first name of the game
-        if (!SDL_GetPathInfo(save_file.c_str(), nullptr)) { std::string old = save_file; if (const auto at = old.rfind("Retaguardia"); at != std::string::npos) { old.replace(at, 11, "Sierra y Llano"); SDL_CopyFile(old.c_str(), save_file.c_str()); } }
+        char* p = SDL_GetPrefPath(nullptr, "War by Rail"); save_file = std::string(p ? p : "") + "partida.sav"; SDL_free(p);
+        // games and language saved under the earlier names of the game
+        const auto at = save_file.rfind("War by Rail");
+        if (at != std::string::npos && !SDL_GetPathInfo(save_file.c_str(), nullptr))
+            for (const char* name : {"Retaguardia", "Sierra y Llano"}) {
+                std::string old = save_file; old.replace(at, 11, name);
+                if (!SDL_GetPathInfo(old.c_str(), nullptr)) continue;
+                SDL_CopyFile(old.c_str(), save_file.c_str());
+                const auto beside = [](const std::string& p) { return p.substr(0, p.find_last_of("/\\") + 1) + "idioma.txt"; };
+                SDL_CopyFile(beside(old).c_str(), beside(save_file).c_str());
+                break;
+            }
     }
 
     int code = 0;

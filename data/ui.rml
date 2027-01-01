@@ -1,5 +1,5 @@
 <rml>
-<head><title>Retaguardia</title><link type="text/rcss" href="ui.rcss"/></head>
+<head><title>War by Rail</title><link type="text/rcss" href="ui.rcss"/></head>
 <body>
 <canvas id="poster"/>
 <div id="startbox"/>

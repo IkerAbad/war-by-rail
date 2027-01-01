@@ -57,7 +57,7 @@ string goods(const std::array<double, kGoods>& q, bool wide = false) {
 string of(string_view good) { return (language() == Language::kEnglish ? "" : "de ") + lower(good); }  // 8 de acero, 8 steel
 string short_name(int k) {
     static constexpr const char* n[] = {"Mina", "Química", "Granja", "Acero", "Víveres", "Munición", "Armas", "Reclutas", "Cuartel", "Depósito", "Hospital", "Llegadas", "Carbón", "Trenes", "Antiaérea"};
-    return tr(n[k]);
+    return k == kAmmoPlant && language() == Language::kEnglish ? "Ammo" : tr(n[k]);  // the full word does not fit the bar
 }
 string factors(const std::vector<Factor>& F) { string h; for (const Factor& f : F) h += put_in("<div class=\"factor {}\"><b>{}</b><span>{}</span></div>", f.good ? "good" : "bad", f.good ? "+" : "−", esc(f.text)); return h; }
 bool seen(const Game& g, int z) { return g.owns(z, g.player) || g.home.spies_until > g.week || std::any_of(map().next[z].begin(), map().next[z].end(), [&](auto& n) { return g.owns(n.zone, g.player); }); }
@@ -152,7 +152,7 @@ string App::rml_nav() const {
     return h + put_in("<div class=\"score\"><b style=\"background-color: {};\">{}</b> puntos tuyos, {} del enemigo</div>"_t, hex(kSideColor[g_.player]), g_.points(g_.player), g_.points(other(g_.player)));
 }
 string App::rml_start() const {
-    string h = put_in("<h1>{}</h1><p>Madrid, noviembre de 1936. Levanta fábricas, tiende vías y forma divisiones de las que conoces cada fusil.</p>"_t, game_title());
+    string h = put_in("<h1>{}</h1><p>Madrid, noviembre de 1936. Levanta fábricas, tiende vías y forma divisiones de las que conoces cada fusil.</p>"_t, game_title() + ": Spain 1936");
     if (saved_) h += put_in("<button class=\"big\" a=\"continue\">Seguir la partida<small>{}, semana {}</small></button>"_t, side_info(saved_->player).name, saved_->week);
     h += put_in("<h2>{}</h2><div class=\"sides\">", saved_ ? "O empieza otra"_t : "Elige bando"_t);
     for (Side s : {kRepublic, kNational}) h += put_in("<button a=\"side {}\" class=\"{}\" style=\"{}\"><b>{}</b><span>{}</span></button>", int(s), start_side_ == s ? "on" : "", start_side_ == s ? "background-color: " + hex(kSideColor[s]) + ";" : "", side_info(s).name, s ? "Ataca Madrid. Industria segura, pero líneas más largas."_t : "Defiende Madrid. Industria junta y cerca del frente."_t);

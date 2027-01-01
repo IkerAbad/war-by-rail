@@ -19,7 +19,7 @@ std::string_view find(std::string_view s) {
 
 Language language() { return current; }
 std::string tr(std::string_view s) { return std::string(find(s)); }
-std::string game_title() { return current == Language::kEnglish ? "Rear Echelon" : "Retaguardia"; }
+std::string game_title() { return "War by Rail"; }
 std::string nth_division(int n) {
     if (current == Language::kSpanish) return std::to_string(n) + ".ª División";
     const int t = n % 100, u = n % 10; const char* end = t >= 11 && t <= 13 ? "th" : u == 1 ? "st" : u == 2 ? "nd" : u == 3 ? "rd" : "th";
