@@ -26,11 +26,11 @@ Date format is day month year. "End" means the end of the war, 1 April 1939.
 1. **No badge is the normal case.** An ordinary unit of either army carries none.
 2. **One badge per card.** A foreign unit shows its country. A Spanish unit with an identity shows its corps.
 3. **The badge follows the date.** It changes on the day in the table.
-4. **A country has the same badge on both sides** unless its people fought under different flags. That happened with Germans and Italians: see "Two cases to get right".
+4. **A country has the same badge on both sides** unless its people fought under different flags. That happened with Germans, Italians and Russians: see "Three cases to get right".
 5. **Ships keep two facts:** the flag they fly and the country that sells the cargo. Ships sailed for the Republic under British, Dutch, Norwegian, Swedish, Finnish and Belgian flags, among others ([García Santamaría and Sánchez Illán 2024][hn], p. 38).
 6. **Aircraft in Spain wore the marks of the side they served**, not their own. A German or Italian squadron still gets its country badge, because the badge says origin.
 
-## Two cases to get right
+## Three cases to get right
 
 **Germans and Italians fought on both sides.** The same flag for both would be false.
 
@@ -42,6 +42,8 @@ Date format is day month year. "End" means the end of the war, 1 April 1939.
 | Italian volunteers of the International Brigades | Tricolour **without** arms | **Our convention**, with some support: the Garibaldi Battalion's flag was "probably" red with the Italian tricolour in the corner, known from a black and white photograph ([Herreros 2003][her]) |
 
 The sample picture of 1 January 2027 puts the arms of Savoy on the XII Brigade of the Republic. That has to change when the cards are drawn.
+
+**Russians too.** The Soviet flag is only for the men, arms and ships that the Soviet Union sent to the Republic. Between 150 and 170 White Russians fought for Franco ([Núñez Seixas and Beyda 2024][rus]). They asked for a unit of their own and did not get it. The largest group joined the Carlist Tercio Doña María de Molina; others served in the Tercio de Navarra, the Legion and the Italian CTV. So they show the badge of that unit, and never the Soviet flag.
 
 **The black cross.**
 - Shape: an upright cross with four equal straight arms, black, with a narrow white band along the sides of each arm. The ends of the arms stay open, without white.
@@ -55,10 +57,10 @@ The sample picture of 1 January 2027 puts the arms of Savoy on the XII Brigade o
 
 One word per badge, so that units, ships, cargoes and drawings speak of the same thing. Proposed here, in the form the unit data accepts (small letters, digits, `_` and `-`).
 
-- **Country:** `albania argentina australia austria belgium bolivia bulgaria canada china costa_rica cuba czechoslovakia denmark el_salvador estonia finland france germany greece guatemala hungary ireland italy japan latvia lithuania luxembourg mexico morocco morocco_spanish netherlands new_zealand nicaragua norway panama paraguay philippines poland portugal romania soviet_union spain sweden switzerland turkey united_kingdom united_states vatican yugoslavia`
+- **Country:** `albania argentina australia austria belgium bolivia bulgaria canada china costa_rica cuba czechoslovakia denmark el_salvador estonia finland france germany greece guatemala hungary ireland italy japan latvia lithuania luxembourg mexico morocco morocco_spanish netherlands new_zealand nicaragua norway panama paraguay philippines poland portugal romania soviet_union spain sweden switzerland tangier turkey united_kingdom united_states vatican yugoslavia`
 - **Corps:** `legion regulares ifni mehal_la requete falange euzkadi catalonia estat_catala cnt_fai poum pce psoe ugt jsu izquierda_republicana carabineros asalto guardia_civil guardia_republicana international`
 - **Bodies:** `non_intervention league red_cross`
-- **No second key for Germans and Italians.** The country is the same. The side decides the badge: see the two cases above. The same goes for `spain`, by side and date.
+- **No second key for Germans and Italians.** The country is the same. The side decides the badge: see the cases above. White Russians have no key: they take the corps of their unit. The same goes for `spain`, by side and date.
 
 ## Spain
 
@@ -66,7 +68,7 @@ Needed for trade, ships, diplomacy and reports. Ordinary Spanish units carry no 
 
 | Badge | From, to | How it is | Ratio | Small | Sure | Source |
 |---|---|---|---|---|---|---|
-| Spanish Republic | 27 Apr 1931, end | Three horizontal bands of equal width: red, yellow, dark purple. In the centre, the arms on the back of the five-peseta coins of 1869 and 1870 | 3:5 (Army order of 1932: 1.35 x 2.25 m) | Three equal bands, purple at the bottom. Leave the arms out | `law` | [Gazette, 28 Apr 1931][gmd118], p. 359-360; [text and the 1932 order][law31] |
+| Spanish Republic | 27 Apr 1931, end | Three horizontal bands of equal width: red, yellow, dark purple. In the centre, the arms on the back of the five-peseta coins of 1869 and 1870 | 3:5 (Army order of 6 May 1931: 1.35 x 2.25 m) | Three equal bands, purple at the bottom. Leave the arms out | `law` | [Gazette, 28 Apr 1931][gmd118], p. 359-360; [text][law31]; [the order of 1931][ratio] |
 | Republic, merchant ships | Same | The same without arms (article 5) | Same | The same badge | `law` | Same |
 | Rebels, no common flag | 17 Jul to 28 Aug 1936 | None. Navarre was among the first to take back red and yellow; some units used equal red, yellow and red stripes, often by changing the purple for red | | Plain plate in the colour of the side | `study` | [Larraza and Baraibar][nav], p. 523; [FOTW][es36] |
 | Nationalist Spain, first | 29 Aug 1936 to 1 Feb 1938 | Three horizontal bands, red, yellow, red. The decree only says "bandera bicolor roja y gualda". The yellow is twice as wide as each red according to FOTW. Army and Navy flags keep the size they had before the Republic and carry "the current" arms, which were still the Republican ones | | Red, wide yellow, red | `law` for the flag, `second` for the widths | [Decree 77][bjd14]; [Order of 13 Sep 1936][bjd22]; [FOTW][es36] |
@@ -77,13 +79,13 @@ Needed for trade, ships, diplomacy and reports. Ordinary Spanish units carry no 
 | Badge | Who carries it | From, to | How it is | Small | Sure | Source |
 |---|---|---|---|---|---|---|
 | The Legion (Tercio) | Its Banderas | Before the war, end | A halberd with a crossbow and an arquebus crossed over it, and a crown in the middle. Royal crown in 1923, mural crown from 16 Apr 1931. When the crown changed again is `pending` | Three weapons crossing at one point, in the pale ink of the card. No crown | `study` | [El Faro de Ceuta][leg], citing Colección Legislativa no. 532 of 26 Nov 1923; [De Quesada 2014][dq1], p. 15 |
-| Regulares | Their five groups (Melilla 1 and 2, Ceuta 3, Larache 4, Alhucemas 5 in the early numbering) and their tabores | Before the war, end | Crescent, two crossed rifles for infantry, two crossed lances for cavalry, the number of the group, and a crown: mural under the Republic, removed under Franco | Crescent, points up, with two crossed strokes | `study`; the crescent's position is `pending` | [Martín Cabrero 2012][reg], p. 4-6 |
+| Regulares | Their five groups (Tetuán 1, Melilla 2, Ceuta 3, Larache 4, Alhucemas 5) and their tabores. Number 1 was called Melilla until 1916 | Before the war, end | Crescent, two crossed rifles for infantry, two crossed lances for cavalry, the number of the group, and a crown: mural under the Republic, removed under Franco | Crescent, points up, with two crossed strokes | `study`; the crescent's position is `pending` | [Martín Cabrero 2012][reg], p. 4-6 |
 | Tiradores de Ifni | Their tabores. Unit created on 9 Jun 1934 | Before the war, end | Open yellow star of five points on a red diamond. After 1937, a blue star over a white crescent, points up | Yellow star on a red diamond | `second` | [Wikipedia][ifni], citing Bueno 1971 |
-| Mehal-la and Mehaznía | The Khalifa's troops | Before the war, end | The cap carried "el emblema de la Mehal-la", which the source does not describe | Use the flag of the Spanish zone of Morocco | `pending` | [El Faro de Ceuta][meh] |
+| Mehal-la and Mehaznía | The Khalifa's troops | Before the war, end | The cap carried "el emblema de la Mehal-la", which the source does not describe. Three of them (Tetuán 1, Melilla 2, Larache 3) had the right to the Spanish "Bandera Nacional". The red flag with the green corner was for merchant ships: not theirs | **None.** Do not draw until the emblem is found | `pending` | [El Faro de Ceuta][meh] |
 | Requeté | The Carlist Tercios | Before the war, end | Red saltire with ragged edges, like two lopped branches. White field in its classic form; the field of the Carlist one is not stated. Adopted by the Carlists in 1934 or 1935: sources differ. The First Requeté of Pamplona had it on the back of its flag, 88 x 96 cm | Red X on white. At this size the edges are straight | `study` | [La cruz de Borgoña][borg]; [Wikipedia][borgw]; [FOTW][civ] |
 | Falange | Its Banderas and Centurias | Before the war, end | Three vertical stripes, red, black, red, with the yoke and five arrows in red on the black. The party of 1937 may have used it in white | Red, black, red, upright, with one light mark in the middle | `second`; the colour of the emblem in 1937 is `pending` | [FOTW, party][fe]; [FOTW, 1937][fet]; [EcuRed][ecu]; origin in 1931 and 1934: [De Lizardi][yugo] |
 
-- **The badges of Requeté and Falange outlive the unification.** The decree of 19 April 1937 joined both militias "conservando sus emblemas y signos exteriores" ([Decree 255, article 3][boe182]). One single badge for the joint party would be wrong for the units.
+- **The badges of Requeté and Falange outlive the unification.** The decree of 19 April 1937 joined both militias "conservando sus emblemas y signos exteriores" ([Decree 255, article 3][boe182]). One single badge for the joint party would be wrong for the units. Until when each unit shows it follows the same convention as on the other side: see "When a militia badge goes away".
 - **The Army of Africa has no badge of its own.** We found none for the whole. Its parts carry theirs: Legion, Regulares, Ifni, Mehal-la.
 - **Monarchists (Renovación Española, JAP) and other small militias:** `pending`.
 
@@ -95,18 +97,23 @@ Needed for trade, ships, diplomacy and reports. Ordinary Spanish units carry no 
 | Catalonia | Forces of the Generalitat | Before the war, end | Four red bars on yellow (article 4 of the Interior Statute, 25 May 1933). The direction of the bars is not in the text: horizontal on a flag, to be confirmed | Yellow with four red lines | `law` | [Estatut Interior, 1933][cat] |
 | Estat Català | Its militia | 1936 to militarisation | The Catalan flag with a blue triangle at the hoist and a white star in it, as defined in 1928. That its militia carried it in the war is `pending` | Blue triangle on red and yellow | `pending` | [Enciclopèdia Catalana][est] |
 | CNT and FAI | Anarchist columns | Jul 1936 to militarisation | Two triangles, red and black, first shown in Barcelona on 1 May 1931. Two flags of August 1936 have the colours in opposite order, and a third study says that order and direction vary | Red above, black below, split by a diagonal from the lower hoist to the upper fly. No letters | `study`; that order is our choice | [Navarro 2014][cnt], p. 142-143; [FOTW][cntf]; [Herreros 2025][her25] |
-| POUM | Its columns, and the 29th Division later | Jul 1936 to mid 1937 | Red with hammer and sickle. Nobody is sure if the signs were white or yellow | Red with a white hammer and sickle, no star | `second` | [FOTW][sc] |
+| POUM | Its columns | Jul 1936 to militarisation, late Apr 1937 | Red with hammer and sickle. Nobody is sure if the signs were white or yellow | Red with a white hammer and sickle, no star | `second` | [FOTW][sc] |
 | PCE and Fifth Regiment | Communist militias | Jul 1936 to militarisation | Before the war the party used the Soviet flag. Nothing found on the Fifth Regiment's own badge: `pending` | Yellow hammer and sickle on red | `second` | [FOTW][pce] |
 | PSOE | Socialist militias | Same | Anvil, book, inkpot and pen, seen on a joint poster of 1937, on red | White anvil on red | `second` | [FOTW][sc] |
 | UGT, JSU, Izquierda Republicana | Their battalions | Same | Posters exist, but no description we could read | None until there is one | `pending` | [FOTW][sc] |
 | Carabineros | Their battalions and brigades | 21 May 1931, end | Two crossed carbines over a sun with rays. Colour not stated | Two crossed strokes over a round sun | `study` | [Núñez Calvo][car], citing Colección Legislativa del Ejército |
-| Guardia de Asalto (Security and Assault Corps) | Its groups | Mar 1932, end | The letters C and S interlaced under a mural crown, on a blue tunic. Catalan units changed the Spanish arms for the Catalan ones | Pale CS on dark blue. The colour of the letters is not stated | `study` | [Asalto][asa]; [Toledo][tol] |
-| Guardia Civil | Its units, **on both sides** | 20 May 1931 to 1936 | The letters G and C interlaced inside a wreath, 30 x 20 mm. From 30 Jul 1935 also under a mural crown; both were in use in July 1936. A collar badge with the royal crown appears in 1938 on the Nationalist side | GC, one letter over the other | `study` | [Núñez Calvo 2017][gc]; [collection][gcc] |
-| Guardia Nacional Republicana | The Guardia Civil that stayed with the Republic | 30 Aug 1936, until it is merged from Dec 1936 | The decree changes the name and leaves the uniform to a commission. It names no emblem | GC stops on 30 Aug 1936; nothing in its place | `law` for the name, `pending` for the emblem | [Gazette, 31 Aug 1936][gmd244], p. 1564; [uniform study][ciia] |
+| Guardia de Asalto (Security and Assault Corps) | Its groups, **on both sides** | **Republic:** Mar 1932 to 27 Dec 1936, when the decree that dissolves it is published (article 17). Units at the front kept their name and commanders until they went back to police duty: a date per unit. **Nationalists:** Mar 1932, end. The corps still existed when the law of 8 Mar 1941 replaced it | The letters C and S interlaced under a mural crown, on a blue tunic. Catalan units changed the Spanish arms for the Catalan ones. Changes on the Nationalist side during the war: `pending` | Pale CS on dark blue. The colour of the letters is not stated | `study` for the emblem, `law` for the end dates | [Asalto][asa]; [Toledo][tol]; [Gazette, 27 Dec 1936][grp362], p. 1125; [Gazette, 8 Apr 1941][boe98], p. 2341-2342 |
+| Guardia Civil | Its units, **on both sides** | **Republic:** 20 May 1931 to 30 Aug 1936, when it changes its name: next row. **Nationalists:** 20 May 1931, end. There it "se mantuvo intacto" | The letters G and C interlaced inside a wreath, 30 x 20 mm. From 30 Jul 1935 also under a mural crown; both were in use in July 1936. On the Nationalist side it changed again in 1937: how is `pending`, and a collar badge with the royal crown appears in 1938 | GC, one letter over the other. The crown cannot be seen at this size | `study` | [Núñez Calvo 2017][gc]; [collection][gcc]; [Gazette, 31 Aug 1936][gmd244] |
+| Guardia Nacional Republicana | The Guardia Civil that stayed with the Republic | 30 Aug 1936 to 27 Dec 1936, dissolved by the same decree as Asalto, and with the same exception for units at the front | The decree changes the name and leaves the uniform to a commission. It names no emblem | None | `law` for the dates, `pending` for the emblem | [Gazette, 31 Aug 1936][gmd244], p. 1564; [Gazette, 27 Dec 1936][grp362], p. 1125; [uniform study][ciia] |
 
-- **When a militia badge goes away.** The order of 20 October 1936 numbers the militia battalions and ends the commands run by parties ([Gazette, 27 Oct 1936][gmd301], p. 515-519). So each militia loses its badge on the day it becomes part of a mixed brigade. That day is different for each unit and comes with the order of battle.
+- **When a militia badge goes away. Our convention, the same for both sides:** the badge lasts while the unit keeps its militia name, and goes on the day it becomes a numbered unit of the army. That day is different for each unit and comes with the order of battle.
+  - We found no order that takes the emblems away from the Republican militias. The order of 20 October 1936 says that the battalions "tomarán el número correlativo" and ends the commands run by parties, without a word on emblems ([Gazette, 27 Oct 1936][gmd301], p. 515-519).
+  - **Requeté and Falange** pass the same test to the end: their Tercios and Banderas went on under their own names (the Tercio Doña María de Molina, for one, in May 1938: [same article][rus]), and Decree 255 also let them keep their emblems. A Tercio or Bandera turned into a numbered unit would lose the badge too.
+  - **CNT and POUM** are treated alike. The Durruti Column became the 26th Division, and the POUM militia the 29th, both in April 1937 ([26th][d26]; [29th][d29]; [Durgan][poumd]). Both lose the badge then.
+  - Units may have gone on showing their colours after that day: `pending`. If a dated source shows it, that unit keeps its badge, whichever its side. The page of the unit tells where it came from in any case.
 - **The red star of the People's Army is not a badge.** It was a rank mark worn by everybody: an order of late 1936 (one source gives no. 226 of 31 October, another no. 223 of 5 November) put a red star of five points on sleeves ([order of 6 Jan 1937][com]; [Naranjo 2023][nar], p. 412-414). Putting it on every card would say nothing.
-- **Carabineros, Guardia Civil and Guardia de Asalto split between both sides.** About 5,000 to 6,000 of some 16,000 Carabineros were in their zone in July 1936 ([Wikipedia][carw]). The badge is the same.
+- **Carabineros, Guardia Civil and Guardia de Asalto split between both sides.** About 5,000 to 6,000 of some 16,000 Carabineros were in their zone in July 1936 ([Wikipedia][carw]). The badge is the same on both sides while each corps lasts there, and the last two do not last the same: see their rows.
+- **The Security Corps of the Republic**, which replaced Asalto and the Guardia Nacional Republicana, has no badge here. Its decree leaves the uniforms to a council and names no emblem: `pending`.
 
 ## Aircraft marks
 
@@ -125,13 +132,15 @@ Not corner badges, but whoever draws aircraft will need them.
 | Germany | Condor Legion, ships, arms | Whole war | Black cross, see above | | Black cross | `study` | [Panzerworld][pz] |
 | Portugal | Portuguese volunteers ("Viriatos"), military mission, transit | Whole war | Vertical: dark green two fifths, scarlet three fifths. On the line, a yellow armillary sphere half as high as the flag, with the arms | 2:3 | Green and red, unequal, with a yellow disc on the line | `second`: the decree of 19 Jun 1911 was not read directly | [FOTW][pt]; [draft with the decree's figures][ptw] |
 | Soviet Union | Advisers, tank crews, airmen, ships, arms | Whole war. Flag approved in 1923, and written into the constitution of 1936 | Red. In the upper corner by the staff, gold hammer and sickle, and over them a red star edged in gold. Emblem a quarter of the height, centred a third of the height from the staff | 1:2 | Red with one yellow mark in the corner | `law`; measurements `second` | [Constitution of 1936][su36]; [FOTW][suc] |
-| Morocco, Spanish zone | The Khalifa's forces, ships of the zone | 7 Jan 1937, end | Red, with a green box in the upper corner by the staff, half the height, and a white star of five points in it, made of lines and edged by a thin white braid | | Green corner with a white point, on red | `second`: one author draws a six-pointed star | [FOTW][maes], citing the dahir |
-| Morocco, before that | Same | To 6 Jan 1937 | Plain red | | Do not draw a plain red box: use the later one and say so | `second` | [FOTW][maes] |
+| Morocco, Spanish zone | **Merchant ships of the zone only**, never troops | 7 Jan 1937, end | Red, with a green box in the upper corner by the staff, half the height, and a white star of five points in it, made of lines and edged by a thin white braid | | Green corner with a white point, on red | `second`: one author draws a six-pointed star | [FOTW][maes], citing article 3 of the dahir, on the ensign of the merchant navy |
+| Morocco, Spanish zone, before that | The same ships | To 6 Jan 1937 | Plain red, in a list of flags of 1934 | | None. A plain red box says nothing, and the later flag would be false | `second` | [FOTW][maes] |
 | Morocco, French zone | Trade, recruits | Whole war | Red with a green star of five points made of lines, by dahir of 17 Nov 1915 | | Green star on red | `second` | [CN8IC][macn] |
+| Tangier, international zone | Trade, ships, the railway to Fez | Whole war | The flag of the French zone was also its civil ensign. Its arms date from 18 Aug 1938 and its own flag with them only from 1953: do not use it | | As the French zone | `second`, and no date given for that use | [FOTW][tan] |
 | Ireland | O'Duffy's Bandera on one side, the Connolly Column on the other | Jan to mid 1937; with the XV Brigade | Vertical green, white, orange. Confirmed by the Constitution on 29 Dec 1937 | 1:2 | Green at the staff, **orange** at the fly | `law` | [Irish Government][ie]; [FOTW][duf] |
 | France | Volunteers of the XI to XV Brigades; the Bandera Jeanne d'Arc on the Nationalist side (21 May 1937 to 13 Mar 1938); aircraft, trade, naval patrol | Whole war | Vertical blue, white, red. At sea the widths are 30, 33 and 37 (rule of 17 May 1853) | | Blue, white, red, upright | `law` | [Élysée][fr]; [FOTW][frs]; [Dewaele][jda], p. 287-289 |
 
-- **Regulares are Spanish Army.** They carry their own emblem, not the flag of Morocco.
+- **Regulares are Spanish Army.** They carry their own emblem, not the flag of Morocco. The Mehal-la does not carry that flag either: see its row.
+- **The Khalifa's own flag** (green, with a yellow star) is only described in a rule of 1945 ([FOTW][maes]). Do not use it for these years.
 - **Flechas brigades.** Only part of their men were Italian: half the officers and a fifth of the troops at the start in Blue Arrows ([catalogue note][flechas]). They keep the Italian badge because Italy raised them. Revise if the order of battle says otherwise.
 - **O'Duffy's own flag** was a saffron wolfhound on emerald green, by his own account ([FOTW][duf], quoting *Crusade in Spain*, p. 109). Good for the unit's page, too small for the card.
 
@@ -150,10 +159,14 @@ Not corner badges, but whoever draws aircraft will need them.
 | Commune de Paris | XI, then XIV | France | French and Belgian |
 | Garibaldi | XII | Italy, no arms | |
 | André Marty | XII, and others | France | French and Belgian |
-| Dabrowski; Palafox; Mickiewicz | XII, XIII | Poland | Polish and Spanish by 1937. Mickiewicz's brigade is `pending` |
+| Dabrowski | XI from 24 Oct 1936, XII from the end of Nov 1936, 150 from Jun 1937, XIII from Aug 1937 | Poland | Poles, with Balkan men at first |
+| Palafox | 150, then XIII from Aug 1937 | Poland | Polish and Spanish |
+| Mickiewicz | XIII from Nov 1937 | Poland | |
 | Rakosi | XIII | Hungary | Hungarian and Spanish |
 | Tchapaiev | XIII, then 129 | Three-pointed star | 21 nations |
+| Louise Michel | XIII, Dec 1936 to Jan 1937 | France | French and Belgian. Merged into the Henri Vuillemin |
 | Henri Vuillemin | XIII | France | |
+| Pierre Brachet | XIV from Oct 1937 | Belgium | A Belgian section of Nov 1936 was led by the man it is named after |
 | Vaillant-Couturier, Henri Barbusse | XIV | France | |
 | Nine Nations | XIV | Three-pointed star | |
 | Domingo Germinal | XIV | CNT and FAI, or none | Spanish |
@@ -269,6 +282,14 @@ In order of use for November 1936, the first date the game will show on hexagons
 7. The flags of Turkey, Greece, Denmark, the Netherlands and Finland in a list printed at the time. The German Navy's *Flaggenbuch* of 1939 should cover most of them and could replace many `second` rows. We have not read it.
 8. Two legal questions before Steam: the black cross in Germany, and the red cross everywhere.
 
+[ratio]: https://crwflags.com/FOTW/FLAGS/es_ratio.html
+[grp362]: https://boe.es/gazeta/dias/1936/12/27/pdfs/GRP-1936-362.pdf
+[boe98]: https://boe.es/gazeta/dias/1941/04/08/pdfs/BOE-1941-98.pdf
+[d26]: https://en.wikipedia.org/wiki/26th_Division_(Spain)
+[d29]: https://en.wikipedia.org/wiki/29th_Division_(Spain)
+[poumd]: https://libcom.org/article/international-volunteers-poum-militias
+[rus]: https://www.cambridge.org/core/product/03934CBB661853E8ED1BF1F039A95719/core-reader
+[tan]: https://www.crwflags.com/fotw/flags/ma-t_iz.html
 [gmd118]: https://www.boe.es/gazeta/dias/1931/04/28/pdfs/GMD-1931-118.pdf
 [law31]: https://crwflags.com/fotw/flags/es_law31.html
 [bjd14]: https://boe.es/gazeta/dias/1936/08/30/pdfs/BJD-1936-14.pdf
