@@ -1,0 +1,14 @@
+# source: pending, written from memory: lines outside Spain, which the database does not cover, station by station and by the easiest ground
+# France is a network of its own (its gauge: pending): goods change at the depot on the border.
+net francia broad
+on francia d Irún, Hendaya, Bayona
+on francia d Port Bou, Cerbère, Perpiñán, Narbona, Carcasona, Toulouse
+on francia Bayona, Pau, Tarbes, Toulouse
+Tuy, Valença do Minho, Braga, Oporto
+Ciudad Rodrigo, Vilar Formoso, Guarda, Coímbra
+Badajoz, Elvas, Abrantes, Entroncamento
+Valencia de Alcántara, Abrantes
+d Lisboa, Santarém, Entroncamento, Coímbra, Aveiro, Oporto
+Lisboa, Setúbal, Évora, Beja, Faro
+n Ceuta, Tetuán
+Tánger, Alcazarquivir
