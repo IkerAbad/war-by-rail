@@ -27,6 +27,18 @@ A command post in Spain, 1936. The player sits at a table with a staff map, file
 
 Colour never speaks alone: a state also has a word, a shape or an icon.
 
+## Railways on the map of Spain
+
+Told apart by their shape, without a key:
+
+| Line | Drawn as |
+|---|---|
+| Broad gauge | Thick line; with a pale line inside where the track is double |
+| Narrow gauge, of any width | Thin line with sleepers across it |
+| Not checked yet (Portugal, France, Morocco) | Broken and paler |
+
+Where two gauges take the same way, they run side by side. Stations appear on coming closer: a white square on broad gauge, a white circle on narrow. Their names come later still, where no town has written its own.
+
 ## Letters
 
 - **Saira Stencil One**: titles, big figures, the red key.

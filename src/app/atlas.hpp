@@ -37,12 +37,17 @@ private:
 
     struct Strip { int row, first, last; Holder holder; };
     struct Side { Vec a, b; };
+    // A railway from one junction to the next. aside: how far it makes room, 0 to 1 or more, where a wider one takes the same way.
+    struct Track { std::vector<Vec> p; std::vector<float> aside; Vec low, high; bool narrow, twin, doubt; };
+    struct Stop { Vec at; float aside; int station; bool narrow; };
     Vec S(float x, float y) const { return {x * cam_.k + cam_.x, y * cam_.k + cam_.y}; }
     Vec S(int hex) const { return S(map_.x(hex), map_.y(hex)); }
     void clamp(Rml::Vector2f size); void outline(Canvas& c, int hex, float width, Ink k) const;
+    void lay_tracks(); void draw_tracks(Canvas& c, Rml::Vector2f size, float u) const; void draw_stops(Canvas& c, Rml::Vector2f size, float dp, float u) const;
+    Vec aside(Vec p, float n, float u) const { return S(p.x, p.y) + Vec{.866f, .5f} * (n * 4.6f * u); }   // half way between two sides of a hexagon: never along a line
     void network(Canvas& c, const std::vector<std::uint8_t>& lines, int c0, int c1, int r0, int r1, float width, Ink k, float dash = 0) const;
 
-    HexMap map_; std::vector<Strip> strips_; std::vector<Side> front_; std::vector<int> by_size_;
+    HexMap map_; std::vector<Strip> strips_; std::vector<Side> front_; std::vector<Track> tracks_; std::vector<Stop> stops_; std::vector<int> by_size_;
     Rml::CallbackTexture relief_, relief_small_;
     Camera cam_{0, 0, 0}; int pick_ = -1, from_ = -1, hover_ = -1; std::vector<int> trip_; bool trip_rail_ = false;
     std::array<bool, kShows> show_{true, true, false, true, true, true};
