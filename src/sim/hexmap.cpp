@@ -20,7 +20,9 @@ struct Reader {
 
 bool HexMap::load(std::span<const std::uint8_t> file) {
     *this = {}; Reader in{file};
-    if (in.get<std::uint32_t>() != 0x31584548) return false;  // "HEX1"
+    const std::uint32_t magic = in.get<std::uint32_t>();
+    if (magic != 0x31584548 && magic != 0x32584548) return false;  // "HEX1", or "HEX2": narrow gauge apart, and stations
+    const bool gauges = magic == 0x32584548;
     w = in.get<std::int16_t>(); h = in.get<std::int16_t>(); size = in.get<float>();
     const float west = in.get<float>(), east = in.get<float>(), south = in.get<float>(), north = in.get<float>();
     width = east - west; height = north - south;
@@ -28,6 +30,7 @@ bool HexMap::load(std::span<const std::uint8_t> file) {
     if (!in.ok || w < 1 || h < 1 || n > 4'000'000 || !(size > .1f && size < 100) || p > 255) { *this = {}; return false; }
     for (int i = 0; i < p; ++i) provinces.push_back(in.text());
     in.grid(land, n, 7); in.grid(holder, n, 4); in.grid(province, n, p); in.grid(river, n, 64); in.grid(rail, n, 64); in.grid(twin, n, 64); in.grid(road, n, 64);
+    if (gauges) in.grid(narrow, n, 64), in.grid(narrow_twin, n, 64); else narrow.assign(std::size_t(n), 0), narrow_twin.assign(std::size_t(n), 0);
     for (int i = 0; i < n && in.ok; ++i) elevation.push_back(in.get<std::int16_t>());
     for (int i = in.get<std::uint16_t>(); i > 0 && in.ok; --i) {
         Stream s; s.rank = in.get<std::uint8_t>();
@@ -41,6 +44,20 @@ bool HexMap::load(std::span<const std::uint8_t> file) {
         if (t.hex < 0) { in.ok = false; break; }
         if (town_at[std::size_t(t.hex)] < 0) town_at[std::size_t(t.hex)] = int(towns.size());
         towns.push_back(std::move(t));
+    }
+    for (int i = gauges ? in.get<std::uint8_t>() : 0; i > 0 && in.ok; --i) {    // networks set apart: only the hexagons they use
+        Network net; net.name = in.text(); net.narrow = in.get<std::uint8_t>() != 0; net.line.assign(std::size_t(n), 0); net.twin = net.line;
+        for (std::uint32_t j = in.get<std::uint32_t>(); j > 0 && in.ok; --j) {
+            const std::uint32_t at = in.get<std::uint32_t>(); const std::uint8_t line = in.get<std::uint8_t>(), twin = in.get<std::uint8_t>();
+            if (at >= std::uint32_t(n) || line > 63 || (twin & ~line)) { in.ok = false; break; }
+            net.line[at] = line; net.twin[at] = twin;
+        }
+        others.push_back(std::move(net));
+    }
+    for (int i = gauges ? in.get<std::uint16_t>() : 0; i > 0 && in.ok; --i) {
+        const int c = in.get<std::int16_t>(), r = in.get<std::int16_t>(), g = in.get<std::uint8_t>(); Station s{in.text(), hex(c, r), std::uint8_t(g)};
+        if (s.hex < 0 || g >= nets()) { in.ok = false; break; }
+        stations.push_back(std::move(s));
     }
     if (!in.ok) *this = {};
     return in.ok;
@@ -71,6 +88,18 @@ int HexMap::near_town(int i) const {
         seen.push_back(m); q.push_back(m);
     }
     return -1;
+}
+int HexMap::yard(int i, int net) const {
+    if (i < 0 || i >= hexes() || net < 0 || net >= nets()) return -1;
+    const auto& track = line(net);
+    if (track[std::size_t(i)]) return i;
+    const int town = town_at[std::size_t(i)]; int best = -1;
+    for (const Station& s : stations) {                    // the one with the town's name, or the first written
+        if (s.net != net || !track[std::size_t(s.hex)] || distance(i, s.hex) != 1) continue;
+        if (town >= 0 && s.name == towns[std::size_t(town)].name) return s.hex;
+        if (best < 0) best = s.hex;
+    }
+    return best;
 }
 std::vector<int> HexMap::route(int a, int b, const std::vector<std::uint8_t>& lines) const {
     if (a < 0 || b < 0 || lines.size() != std::size_t(hexes())) return {};

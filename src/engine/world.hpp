@@ -13,6 +13,8 @@
 namespace war {
 using syl::Holder;
 using syl::HexMap;
+using syl::kBroad;
+using syl::kNarrow;
 
 enum Cargo : std::uint8_t { kFood, kAmmo, kArms, kFuel, kCoal, kMaterials, kCargoes };
 using Load = std::array<std::int64_t, kCargoes>;            // kilograms of each
@@ -21,8 +23,12 @@ struct Depot {
     std::int32_t id = 0, hex = 0;
     Holder side = Holder::kNobody;
     Load stock{};
-    std::int32_t engines = 0;                              // locomotives waiting here
-    template <class A> void fields(A& a) { a(id, hex, side, stock, engines); }
+    std::int32_t engines = 0;                              // locomotives waiting here, broad gauge
+    std::vector<std::int32_t> other_engines;               // those of networks 1 and up: none runs on another's line
+    std::int32_t& engines_for(int net) { if (!net) return engines; if (other_engines.size() < std::size_t(net)) other_engines.resize(std::size_t(net)); return other_engines[std::size_t(net - 1)]; }
+    std::int32_t engines_on(int net) const { return !net ? engines : other_engines.size() < std::size_t(net) ? 0 : other_engines[std::size_t(net - 1)]; }
+    std::int32_t all_engines() const { std::int32_t t = engines; for (auto n : other_engines) t += n; return t; }
+    template <class A> void fields(A& a) { a(id, hex, side, stock, engines); if (a.version >= 2) a(other_engines); }
 };
 
 // A line of the timetable: a train that leaves again and again with the same load.
@@ -33,7 +39,8 @@ struct Service {
     std::uint8_t priority = 1;                             // 0 goes first, 2 last
     bool running = true, warned = false;                   // warned: already said why it cannot leave
     std::int32_t minutes = 0, tried = -1;                  // the trip on the timetable; World::network when no way was found
-    template <class A> void fields(A& a) { a(id, from, to, load, every, next, priority, running, warned, minutes, tried); }
+    std::uint8_t net = kBroad;                             // see HexMap::nets
+    template <class A> void fields(A& a) { a(id, from, to, load, every, next, priority, running, warned, minutes, tried); if (a.version >= 2) a(net); }
 };
 
 struct Train {
@@ -46,14 +53,16 @@ struct Train {
     std::int32_t due = 0, held = 0;                        // minute of arrival on the timetable; minutes lost waiting
     bool home = false, halted = false;                     // home: on its way back; halted: no way on
     std::int32_t tried = -1;                               // World::network when no way was found
+    std::uint8_t net = kBroad;
     std::int32_t hex() const { return path[std::size_t(at)]; }
-    template <class A> void fields(A& a) { a(id, service, from, to, side, priority, load, path, at, done, due, held, home, halted, tried); }
+    template <class A> void fields(A& a) { a(id, service, from, to, side, priority, load, path, at, done, due, held, home, halted, tried); if (a.version >= 2) a(net); }
 };
 
 // A cut in the line, at one exact side of one hexagon.
 struct Break {
     std::int32_t link = 0, hours = 0;                      // see Engine::link; hours of work left
-    template <class A> void fields(A& a) { a(link, hours); }
+    std::uint8_t net = kBroad;                             // whose line, of those that may run there
+    template <class A> void fields(A& a) { a(link, hours); if (a.version >= 2) a(net); }
 };
 
 // Everything that happens is written here with its place, its hour and what it cost; the
@@ -72,8 +81,8 @@ enum class What : std::uint8_t {
     kRerouted,       // who: train, a: minutes longer than the timetable
     kResumed,        // who: train
     kTrainLost,      // who: train, a: kilograms
-    kLineCut,        // who: link, a: hours of work
-    kLineRepaired,   // who: link
+    kLineCut,        // who: link, a: hours of work, b: network
+    kLineRepaired,   // who: link, b: network
     kDepotLost,      // who: depot, a: kilograms, b: locomotives
     kKinds
 };
@@ -95,7 +104,7 @@ struct World {
     std::vector<Depot> depots;
     std::vector<Service> services;
     std::vector<Train> trains;
-    std::vector<Break> breaks;                             // in order of link
+    std::vector<Break> breaks;                             // in order of link, then network
     std::vector<Event> log;
     template <class A> void fields(A& a) { a(hour, last_id, network, dice, scenario, year, month, day, holder, depots, services, trains, breaks, log); }
 };
