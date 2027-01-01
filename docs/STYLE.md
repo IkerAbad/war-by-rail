@@ -23,7 +23,7 @@ A command post in Spain, 1936. The player sits at a table with a staff map, file
 | Brass, chosen or warning | `#c9a13b` |
 | Good | `#465f1d` on paper |
 | Bad | `#982818` |
-| Republic, Nationalists | `#9a2f22`, `#34506a` |
+| Republic, Nationalists | `kSideLook` in `src/app/app.hpp`, the only place where they are written, with the letters that go on each |
 
 Colour never speaks alone: a state also has a word, a shape or an icon.
 
