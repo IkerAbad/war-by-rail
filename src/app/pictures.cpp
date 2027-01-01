@@ -10,16 +10,8 @@
 #include <numbers>
 
 namespace syl {
-namespace {
-constexpr double kDry = 15;                                // Game::strength: with less ammunition a division fights at less than half
-constexpr double kStarved = 15;                            // Game::supply: with less food morale falls every week
-}
-
 // The figures of a unit: the cards of the map and the panels count the same way.
 std::string men_of(double men) { return number(std::round(men / 10) * 10); }
-// Days until it drops to kDry with what the rules spend each week when nobody fights (Game::supply); a battle takes much more.
-int quiet_days(const Unit& n, bool front) { return int(std::max(0., n.ammo - kDry) / ((front ? 9 : 2) * (n.care == kSaving ? .6 : 1)) * 7 + 1e-6); }
-int food_days(const Unit& n) { return int(std::max(0., n.food - kStarved) / (24 * (n.care == kSaving ? .6 : 1)) * 7 + 1e-6); }
 std::string days_of(int d) { return d > 99 ? "+99" : std::to_string(d); }
 std::string morale_word(double m) {                        // from best to worst; the card only speaks below 35
     static constexpr const char* word[] = {"con ganas de atacar", "firme", "cansada", "inquieta", "a punto de romperse", "en desbandada"};
@@ -83,12 +75,8 @@ Battalion arm(const Mix& m) {                              // what the unit most
     for (Battalion b : {kArtillery, kCavalry, kAntiTank, kSappers, kMgBn, kTrucks, kMedics, kMilitia}) if (m.count(b) * 2 >= size) return b;
     return m.count(kMilitia) > m.count(kInfantry) ? kMilitia : kInfantry;
 }
-// The rules keep neither size nor number: both are read from the name, and left out when it does not say.
-int size_marks(const Unit& n) { return n.name.find("Brigad") != std::string::npos ? 1 : n.name.find("Divisi") != std::string::npos ? 2 : 0; }  // X, XX
-std::string number_of(const Unit& n) {
-    std::size_t i = n.name.find_first_not_of("0123456789"); if (i && i != std::string::npos) return n.name.substr(0, i);
-    i = n.name.find_first_not_of("IVXLC"); return i && i != std::string::npos && n.name[i] == ' ' ? n.name.substr(0, i) : "";
-}
+// X brigade, XX division, XXX corps, XXXX army. Smaller sizes have their own marks, not drawn yet.
+int size_marks(const Unit& n) { return std::max(0, int(n.formation.size) - int(Echelon::kBrigade) + 1); }
 enum Detail { kSign, kRow, kNarrow, kFigures, kWarned, kNamed };   // how much a card says: the frame alone, figures beside it in one line, below it, number, words, name
 struct Card {
     std::string name; Side side; bool own, marked; int days; double men, ammo, manned; bool spent = false; int size = 0; std::string number{}; Battalion arm{}; int many = 1, worse = 0, most = 0;  // manned: the share of its men it has; many: units in one card, how many of them are in trouble (the enemy: with casualties) and the days of the best supplied
@@ -100,7 +88,7 @@ struct Card {
     std::string tag() const { return many > 1 || detail >= kWarned ? why : ""; }   // the words after the icons
 };
 Card make_card(const Unit& n, bool own, bool marked, bool front) {
-    Card k{n.name, n.side, own, marked, own ? quiet_days(n, front) : 0, stats(n.mix).men * n.men / 100, n.ammo, n.men}; k.size = size_marks(n); k.number = number_of(n); k.arm = arm(n.mix); if (!own) return k;
+    Card k{n.name, n.side, own, marked, own ? quiet_days(n, front) : 0, stats(n.mix).men * n.men / 100, n.ammo, n.men}; k.size = size_marks(n); k.number = numeral(n.formation); k.arm = arm(n.mix); if (!own) return k;
     k.spent = !n.ready;
     std::string mood = morale_word(n.morale); mood[0] = char(std::toupper(static_cast<unsigned char>(mood[0])));
     auto reason = [&](bool bad, std::string why, char icon) { if (bad) { if (k.why.empty()) k.why = std::move(why); k.icons += icon; } };

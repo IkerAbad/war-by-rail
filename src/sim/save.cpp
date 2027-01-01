@@ -9,7 +9,7 @@
 
 namespace syl {
 namespace {
-constexpr std::uint32_t kMagic = 0x314C5953, kVersion = 4;  // "SYL1"; 2: automatic arms plants; 3: coal and the home front; 4: incidents, partial damage and trucks
+constexpr std::uint32_t kMagic = 0x314C5953, kVersion = 5;  // "SYL1"; 2: automatic arms plants; 3: coal and the home front; 4: incidents, partial damage and trucks; 5: size, number, country and corps of units
 
 struct Archive {
     std::string* out = nullptr; std::string_view in; bool ok = true; std::uint32_t version = kVersion;
@@ -38,13 +38,20 @@ void io(Archive& a, GoodAmount& v) { io(a, v.good); io(a, v.qty); }
 void io(Archive& a, Event& v) { io(a, v.week); io(a, v.text); }
 void io(Archive& a, Mix& v) { io(a, v.item); io(a, v.n); if (v.n < 0 || v.n > kBattalions) a.ok = false, v.n = 0; }
 void io(Archive& a, Template& v) { io(a, v.name); io(a, v.regiments); io(a, v.support); }
+// Before version 5 only the name said what a unit was.
+void io(Archive& a, Formation& v, const std::string& name) {
+    if (a.version < 5) { v = formation_from_name(name); return; }
+    auto each = [&](auto&... x) { (io(a, x), ...); };
+    v.fields(each);
+}
 void io(Archive& a, Unit& v) {
     io(a, v.id); io(a, v.side); io(a, v.name); io(a, v.mix); io(a, v.zone); io(a, v.men); io(a, v.ammo); io(a, v.food); io(a, v.morale); io(a, v.xp);
     io(a, v.ready); io(a, v.depot); io(a, v.from); io(a, v.history);
     if (a.version >= 3) { io(a, v.stance); io(a, v.care); }
+    io(a, v.formation, v.name);
 }
 void io(Archive& a, Zone& v) { io(a, v.owner); io(a, v.trench); }
-void io(Archive& a, EnemyForming& v) { io(a, v.name); io(a, v.mix); io(a, v.weeks); }
+void io(Archive& a, EnemyForming& v) { io(a, v.name); io(a, v.mix); io(a, v.weeks); io(a, v.formation, v.name); }
 void io(Archive& a, SideState& v) {
     io(a, v.stock); io(a, v.recruits); io(a, v.workshops); io(a, v.works); io(a, v.tech); io(a, v.progress); io(a, v.researching); io(a, v.designs); io(a, v.forming); io(a, v.raised);
     std::int64_t l = v.losses; io(a, l); v.losses = long(l);
@@ -52,7 +59,7 @@ void io(Archive& a, SideState& v) {
 void io(Archive& a, Site& v) { io(a, v.id); io(a, v.kind); io(a, v.zone); io(a, v.level); io(a, v.product); io(a, v.broken); io(a, v.made); if (a.version >= 2) io(a, v.automatic); if (a.version >= 3) io(a, v.paused); if (a.version >= 4) io(a, v.harm); }
 void io(Archive& a, Output& v) { io(a, v.good); io(a, v.qty); io(a, v.max); io(a, v.missing); io(a, v.full); io(a, v.active); }
 void io(Archive& a, Work& v) { io(a, v.id); io(a, v.job); io(a, v.kind); io(a, v.target); io(a, v.zone); io(a, v.steel); io(a, v.weeks); io(a, v.left); io(a, v.started); io(a, v.name); }
-void io(Archive& a, Raising& v) { io(a, v.id); io(a, v.name); io(a, v.design); io(a, v.mix); io(a, v.need); io(a, v.got); io(a, v.drill); io(a, v.zone); io(a, v.since); if (a.version >= 3) io(a, v.course); }
+void io(Archive& a, Raising& v) { io(a, v.id); io(a, v.name); io(a, v.design); io(a, v.mix); io(a, v.need); io(a, v.got); io(a, v.drill); io(a, v.zone); io(a, v.since); if (a.version >= 3) io(a, v.course); io(a, v.formation, v.name); }
 void io(Archive& a, Logistics& v) { io(a, v.last_id); io(a, v.sites); io(a, v.out); io(a, v.rail); io(a, v.stock); io(a, v.works); io(a, v.raising);
     if (a.version >= 3) { io(a, v.order); io(a, v.wounded); io(a, v.engines); io(a, v.cold); if (a.version >= 4) { io(a, v.harm); io(a, v.trucks); io(a, v.truck_share); } return; }
     std::array<Priority, 3> old{}; io(a, old); io(a, v.wounded); std::copy(old.begin(), old.end(), v.order.begin()); v.order[3] = kCities;
@@ -97,16 +104,16 @@ bool valid(const Game& g) {
     if (!in(g.log.last_id, 0, 1000000) || !in(g.last_unit, 0, 1000000) || !each(g.sides, [&](const SideState& s) { return in(s.raised, 0, 1000000); })) return false;
     if (g.zones.size() != kZones || g.log.stock.size() != kZones || int(g.log.rail.size()) != E || g.log.out.size() != g.log.sites.size() || g.units.size() > 500) return false;
     if (!each(g.zones, [&](const Zone& z) { return in(z.owner, 0, 2) && z.trench >= 0 && z.trench <= 5; }) || !each(g.log.rail, [&](int n) { return in(n, 0, 5); }) || !each(g.log.stock, lots)) return false;
-    if (!each(g.units, [&](const Unit& u) { return in(u.side, 0, 2) && in(u.stance, 0, kStances) && in(u.care, 0, kCares) && zone(u.zone) && mix(u.mix) && (!u.from || lots(*u.from)); })) return false;
+    if (!each(g.units, [&](const Unit& u) { return in(u.side, 0, 2) && in(u.stance, 0, kStances) && in(u.care, 0, kCares) && zone(u.zone) && mix(u.mix) && u.formation.valid() && (!u.from || lots(*u.from)); })) return false;
     for (const SideState& s : g.sides) {
         if (s.designs.empty() || s.designs.size() > 200 || s.researching.size() > 2 || s.works < 0 || s.works > 1000) return false;
-        if (!each(s.workshops, [&](int n) { return in(n, 0, 1000); }) || !each(s.researching, [&](Tech t) { return in(t, 0, kTechs); }) || !each(s.forming, [&](const EnemyForming& f) { return mix(f.mix); })) return false;
+        if (!each(s.workshops, [&](int n) { return in(n, 0, 1000); }) || !each(s.researching, [&](Tech t) { return in(t, 0, kTechs); }) || !each(s.forming, [&](const EnemyForming& f) { return mix(f.mix) && f.formation.valid(); })) return false;
         if (!each(s.designs, [&](const Template& t) { return !t.regiments.empty() && t.regiments.size() <= 3 && each(t.regiments, [&](auto& r) { return each(r, slot); }) && each(t.support, slot); })) return false;
     }
     if (!each(g.log.sites, [&](const Site& s) { return zone(s.zone) && in(s.kind, 0, kBuildings) && in(s.level, 1, 4) && s.harm >= 0 && s.harm <= 1 && in(s.product, -1, kGoods) && (s.kind != kArmsPlant || in(s.product, kRifles, kGoods)); })) return false;
     if (!each(g.log.out, [&](const Output& o) { return in(o.good, -1, kGoods) && in(o.missing, -1, kGoods); })) return false;
     if (!each(g.log.works, [&](const Work& w) { return zone(w.zone) && in(w.job, 0, 5) && in(w.weeks, 1, 20) && in(w.left, 0, 21) && w.steel >= 0 && (w.job != Job::kBuild || in(w.kind, 0, kBuildings)) && ((w.job != Job::kRail && w.job != Job::kMend) || in(w.target, 0, E)); })) return false;
-    if (!each(g.log.raising, [&](const Raising& r) { return zone(r.zone) && mix(r.mix) && in(r.drill, -1, 10) && in(r.course, 0, 3) && lots(r.got) && each(r.need, [&](const GoodAmount& a) { return good(a.good) && a.qty > 0; }); })) return false;
+    if (!each(g.log.raising, [&](const Raising& r) { return zone(r.zone) && mix(r.mix) && r.formation.valid() && in(r.drill, -1, 10) && in(r.course, 0, 3) && lots(r.got) && each(r.need, [&](const GoodAmount& a) { return good(a.good) && a.qty > 0; }); })) return false;
     auto order = g.log.order; std::sort(order.begin(), order.end());
     const Home& h = g.home;
     if (int(g.log.harm.size()) != E || !each(g.log.harm, [](double x) { return x >= 0 && x <= 1; }) || g.log.trucks < 0 || g.log.trucks > 1e5 || !in(g.log.truck_share, 0, 3) || h.raiders < 0 || h.raiders > 1000 || g.incidents.size() > 60) return false;

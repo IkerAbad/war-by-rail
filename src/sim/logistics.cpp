@@ -102,6 +102,12 @@ void Game::produce() {
 }
 
 // --- depots ----------------------------------------------------------------
+static double care_share(const Unit& u) { return u.care == kSaving ? .6 : 1; }
+double quiet_ammo(const Unit& u, bool front) { return (front ? 9 : 2) * care_share(u); }
+double quiet_food(const Unit& u) { return 24 * care_share(u); }
+int quiet_days(const Unit& u, bool front) { return int(std::max(0., u.ammo - kDry) / quiet_ammo(u, front) * 7 + 1e-6); }
+int food_days(const Unit& u) { return int(std::max(0., u.food - kStarved) / quiet_food(u) * 7 + 1e-6); }
+
 double Game::food_need(const Unit& u) const { return stats(u.mix).men / 450.; }
 double Game::ammo_need(const Unit& u) const { return stats(u.mix).ammo; }
 
@@ -234,7 +240,7 @@ void Game::supply(const Transport& T) {
     std::vector<Unit*> U;
     for (Unit& u : units) if (u.side == player) U.push_back(&u);
     std::stable_sort(U.begin(), U.end(), [&](auto a, auto b) { const bool x = front(a->zone), y = front(b->zone); if (a->care != b->care) return a->care < b->care; return x != y ? x : a->ammo < b->ammo; });
-    for (Unit* u : U) { const double k = u->care == kSaving ? .6 : 1; u->ammo = std::max(0., u->ammo - (front(u->zone) ? 9 : 2) * k); u->food = std::max(0., u->food - 24 * k); }
+    for (Unit* u : U) { u->ammo = std::max(0., u->ammo - quiet_ammo(*u, front(u->zone))); u->food = std::max(0., u->food - quiet_food(*u)); }
     const double trucks = log.trucks * (1 - road_share()), served = T.trucks_wanted > trucks ? trucks / T.trucks_wanted : 1;
     for (Unit* u : U) {
         const auto hop = T.hops.find(u->id); const double reach = hop != T.hops.end() && hop->second > 0 ? served : 1;
@@ -258,7 +264,7 @@ void Game::supply(const Transport& T) {
         }
     }
     for (Unit* u : U) {
-        if (u->food < 15) u->morale = std::max(5., u->morale - 12);
+        if (u->food < kStarved) u->morale = std::max(5., u->morale - 12);
         else u->morale = std::min(100., u->morale + (front(u->zone) ? 7 : 14) * (u->depot > 0 ? 1 : .4) * (mine(kVeteranStaff) ? 1.5 : 1) * zeal());
         u->ready = true;
     }
@@ -389,7 +395,8 @@ bool Game::blocked(Side s, const Mix& m) const { return std::any_of(m.begin(), m
 bool Game::raise(const Template& t, int z) {
     const Mix m = t.mix();
     if (over || !m.n || blocked(player, m) || z < 0 || z >= kZones || !training_places()[z]) return false;
-    Raising r; r.id = ++log.last_id; r.name = nth_division(++sides[player].raised); r.design = t.name; r.mix = m; r.need = needs(m); r.zone = z; r.since = week;
+    const int n = ++sides[player].raised;
+    Raising r; r.id = ++log.last_id; r.name = nth_division(n); r.formation = {Echelon::kDivision, n}; r.design = t.name; r.mix = m; r.need = needs(m); r.zone = z; r.since = week;
     log.raising.push_back(std::move(r));
     choose_products();
     return true;
@@ -431,6 +438,7 @@ void Game::drill() {
         for (const Lot& l : r.got[kRecruits]) if (l.from < 0 && (!most || l.qty > most->qty)) most = &l;
         const std::string name = r.name + (most ? " «" + origin_name(most->from) + "»" : "");
         Unit& u = add_unit(player, name, r.mix, z);
+        u.formation = r.formation;
         u.ammo = 40; u.food = 60; u.morale = r.course == 0 ? 55 : r.course == 2 ? 90 : 75; u.xp = r.course == 2 ? 1.5 : 0; u.from = r.got;
         u.history = {{r.since, "Encargada en "_t + std::string(map().zones[r.zone].name)}, {week, "Formada y lista"_t}};
         news.push_back(name + " está lista en "_t + std::string(map().zones[z].name) + ".");

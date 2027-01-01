@@ -3,6 +3,7 @@
 // last bit, so compare outcomes, not the bytes of two saves.
 #pragma once
 #include "data.hpp"
+#include "formation.hpp"
 #include "text.hpp"
 #include <algorithm>
 #include <cmath>
@@ -55,11 +56,19 @@ struct Unit {
     bool ready = true; int depot = kDepotFar;
     std::optional<Provenance> from; std::vector<Event> history;
     Stance stance = kNormalStance; Care care = kNormalCare;  // standing orders of the player
+    Formation formation{};
 };
+
+constexpr double kDry = 15;                                // with less ammunition a division fights at less than half
+constexpr double kStarved = 15;                            // with less food morale falls every week
+// What a division spends in a week in which nobody fights, and the whole days until it falls
+// to kDry or kStarved at that rate. A battle takes much more.
+double quiet_ammo(const Unit& u, bool front); double quiet_food(const Unit& u);
+int quiet_days(const Unit& u, bool front); int food_days(const Unit& u);
 
 struct Zone { Side owner = kRepublic; double trench = 0; };
 
-struct EnemyForming { std::string name; Mix mix; int weeks; };
+struct EnemyForming { std::string name; Mix mix; int weeks; Formation formation{}; };
 struct SideState {
     std::array<double, kEnemyGoods> stock{}; double recruits = 0; std::array<int, kEnemyGoods> workshops{}; double works = 0;
     std::array<bool, kTechs> tech{}; std::array<double, kTechs> progress{}; std::vector<Tech> researching;
@@ -77,6 +86,7 @@ struct Work { int id = 0; Job job{}; Building kind = kNoBuilding; int target = -
 
 struct Raising {                                           // a division being raised
     int id = 0; std::string name, design; Mix mix; std::vector<GoodAmount> need; Provenance got; int drill = -1; int zone = 0, since = 0; std::int8_t course = 1;  // course: the training law when it began
+    Formation formation{};
 };
 
 enum Priority : std::int8_t { kFront, kDivisions, kIndustry, kCities, kPriorities, kTrade = 10, kWorks = -1 };

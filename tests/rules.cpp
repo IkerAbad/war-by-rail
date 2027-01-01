@@ -709,6 +709,43 @@ static void old_save_loads(const char* path) {
     CHECK(load(h, save(g)));
 }
 
+static void units_keep_size_number_and_origin() {
+    Game g(kRepublic, 1, 3);
+    auto unit = [&](const char* name) -> const Unit& { for (const Unit& u : g.units) if (u.name == name) return u; CHECK(!"unit"); return g.units[0]; };
+    CHECK(unit("1.ª Brigada").formation.size == Echelon::kBrigade && numeral(unit("1.ª Brigada").formation) == "1");
+    for (const char* n : {"Columna de la Sierra", "Milicias de Madrid", "Reserva de Tarancón", "Guarnición de Toledo"}) CHECK(unit(n).formation.size == Echelon::kPending && numeral(unit(n).formation).empty());
+    for (const Unit& u : g.units) CHECK(u.formation.country.empty() && u.formation.corps.empty());   // pending until History gives a source
+    // what arrives, and what each side raises
+    disarm_enemy(g); g.end_week();
+    CHECK(unit("XI Brigada Internacional").formation.size == Echelon::kBrigade && numeral(unit("XI Brigada Internacional").formation) == "XI");
+    CHECK(g.raise(g.sides[kRepublic].designs[2], Z("mad")));
+    const Raising& r = g.log.raising.back();
+    CHECK(r.formation.size == Echelon::kDivision && r.formation.number == g.sides[kRepublic].raised && formation_from_name(r.name).number == r.formation.number);
+    Game e(kRepublic, 2, 3); for (int w = 0; w < 4 && e.sides[kNational].forming.empty(); ++w) e.end_week();
+    for (const EnemyForming& f : e.sides[kNational].forming) CHECK(f.formation.size == Echelon::kDivision && formation_from_name(f.name).number == f.formation.number);
+    CHECK(!e.sides[kNational].forming.empty());
+    // saved and opened, country and corps included; the name has no say
+    g.units[0].formation = {Echelon::kCorps, 4, true, "it", "none"}; g.units[0].name = "1.ª Brigada";
+    Game h; CHECK(load(h, save(g)) && save(h) == save(g));
+    const Formation& f = h.units[0].formation;
+    CHECK(f.size == Echelon::kCorps && f.number == 4 && f.roman && f.country == "it" && f.corps == "none" && numeral(f) == "IV");
+    auto rejected = [&](auto change) { Game x = g; change(x.units[0].formation); Game y; return !load(y, save(x)); };
+    CHECK(rejected([](Formation& x) { x.size = Echelon::kEchelons; }) && rejected([](Formation& x) { x.number = -1; }) && rejected([](Formation& x) { x.number = 4000; })
+          && rejected([](Formation& x) { x.country = "Italia"; }) && rejected([](Formation& x) { x.corps = std::string(33, 'a'); }));
+    // the names of games saved before
+    const Formation a = formation_from_name("3rd Division «Madrid»"), b = formation_from_name("XIV Brigada Internacional"), c = formation_from_name("Columna del Sur"), d = formation_from_name("División italiana");
+    CHECK(a.size == Echelon::kDivision && a.number == 3 && !a.roman && b.size == Echelon::kBrigade && b.number == 14 && b.roman);
+    CHECK(c.size == Echelon::kPending && !c.number && d.size == Echelon::kDivision && !d.number);
+}
+
+static void days_of_supply_follow_the_rules() {
+    Game g(kRepublic, 1, 3); Unit u = g.units[0];
+    u.ammo = kDry + 9; u.food = kStarved + 24; CHECK(quiet_days(u, true) == 7 && food_days(u) == 7);
+    CHECK(quiet_days(u, false) == 31);                         // 2 a week away from the front
+    u.care = kSaving; CHECK(quiet_days(u, true) == 11 && food_days(u) == 11);
+    u.ammo = u.food = 0; CHECK(quiet_days(u, true) == 0 && food_days(u) == 0);
+}
+
 int main(int argc, char** argv) {
     transport_conserves_goods();
     edges_respect_capacity();
@@ -741,6 +778,8 @@ int main(int argc, char** argv) {
     a_map_with_several_networks_and_stations_is_read(); the_big_map_is_sound(); reviewed_defects(); incidents_say_what_was_lost(); trucks_feed_the_divisions(); both_languages();
     no_support_loses_the_war();
     save_keeps_the_home_front();
+    units_keep_size_number_and_origin();
+    days_of_supply_follow_the_rules();
     for (int i = 1; i < argc; ++i) old_save_loads(argv[i]);
     std::printf(failures ? "%d CHECK failure(s)\n" : "all rules hold\n", failures);
     return failures ? 1 : 0;

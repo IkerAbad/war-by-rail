@@ -26,17 +26,18 @@ Game::Game(Side p, int dif, std::uint32_t seed) : difficulty(dif), player(p), rn
         SideState& S = sides[s]; const bool r = s == kRepublic;
         S.stock = {r ? 55. : 70., 70, r ? 30. : 24., 6, r ? 3. : 5., 0, 0}; S.recruits = r ? 6500 : 4500; S.workshops = {4, 3, 2, 1, 1, 0, 0}; S.designs = default_designs();
     }
-    struct Start { const char* name; Mix m; const char* z; };
+    struct Start { const char* name; Mix m; const char* z; Echelon size = Echelon::kPending; int number = 0; };
+    constexpr Echelon brigade = Echelon::kBrigade;
     const Mix green = mix({{kInfantry, 3}, {kMilitia, 2}}), militia = mix({{kMilitia, 4}, {kMgBn, 1}}), line = mix({{kInfantry, 5}, {kMgBn, 1}, {kArtillery, 1}}), assault = mix({{kInfantry, 6}, {kArtillery, 2}});
     const Mix sierra = mix({{kMilitia, 3}, {kInfantry, 2}, {kMgBn, 1}}), brig = mix({{kInfantry, 4}, {kMgBn, 2}}), town = mix({{kMilitia, 4}, {kMgBn, 2}}), col = mix({{kMilitia, 3}, {kInfantry, 1}, {kMgBn, 1}});
-    for (const Start& x : std::initializer_list<Start>{{"Columna de la Sierra", sierra, "nav"}, {"Columna del Escorial", sierra, "esc"}, {"Columna de Buitrago", sierra, "bui"}, {"1.ª Brigada", mix({{kInfantry, 4}, {kMgBn, 1}, {kArtillery, 1}}), "car"},
-             {"2.ª Brigada", brig, "cas"}, {"3.ª Brigada", brig, "mad"}, {"Milicias de Madrid", town, "mad"}, {"4.ª Brigada", green, "val"}, {"Milicias de Vallecas", town, "val"}, {"Milicias de Las Rozas", militia, "roz"},
+    for (const Start& x : std::initializer_list<Start>{{"Columna de la Sierra", sierra, "nav"}, {"Columna del Escorial", sierra, "esc"}, {"Columna de Buitrago", sierra, "bui"}, {"1.ª Brigada", mix({{kInfantry, 4}, {kMgBn, 1}, {kArtillery, 1}}), "car", brigade, 1},
+             {"2.ª Brigada", brig, "cas", brigade, 2}, {"3.ª Brigada", brig, "mad", brigade, 3}, {"Milicias de Madrid", town, "mad"}, {"4.ª Brigada", green, "val", brigade, 4}, {"Milicias de Vallecas", town, "val"}, {"Milicias de Las Rozas", militia, "roz"},
              {"Milicias de Aranjuez", militia, "ara"}, {"Reserva de Tarancón", mix({{kMilitia, 3}, {kInfantry, 1}}), "arg"}, {"Milicias de Mora", mix({{kMilitia, 3}}), "mor"}, {"Columna de Guadalajara", col, "cog"}, {"Columna de Brihuega", col, "bri"},
-             {"5.ª Brigada", green, "alc"}, {"Milicias de Colmenar", militia, "col"}}) { Unit& u = add_unit(kRepublic, x.name, x.m, Z(x.z)); u.morale = 75; }
+             {"5.ª Brigada", green, "alc", brigade, 5}, {"Milicias de Colmenar", militia, "col"}}) { Unit& u = add_unit(kRepublic, x.name, x.m, Z(x.z)); u.morale = 75; u.formation = {x.size, x.number}; }
     for (const Start& x : std::initializer_list<Start>{{"Columna de Getafe", line, "get"}, {"Columna de Brunete", line, "bru"}, {"Columna de Navalcarnero", assault, "nvc"}, {"Columna de Illescas", mix({{kInfantry, 5}, {kArtillery, 1}, {kMgBn, 1}}), "ill"},
              {"Caballería de Seseña", mix({{kCavalry, 4}, {kInfantry, 1}}), "ses"}, {"Guarnición de Toledo", mix({{kInfantry, 3}, {kMgBn, 2}}), "tol"}, {"Guarnición de San Martín", mix({{kInfantry, 3}, {kMgBn, 1}}), "smv"}, {"Columna de Segovia", mix({{kInfantry, 4}, {kMgBn, 2}}), "seg"},
              {"Columna de Ávila", mix({{kInfantry, 3}, {kMgBn, 1}}), "avi"}, {"Columna de Sepúlveda", mix({{kInfantry, 4}, {kMgBn, 1}}), "sep"}, {"Columna de Sigüenza", mix({{kInfantry, 4}, {kMgBn, 1}, {kArtillery, 1}}), "sig"}, {"Reserva de Torrijos", line, "tor"}, {"Columna de Talavera", mix({{kInfantry, 3}}), "tal"}}) {
-        Unit& u = add_unit(kNational, x.name, x.m, Z(x.z)); u.morale = 85; u.xp = 1;
+        Unit& u = add_unit(kNational, x.name, x.m, Z(x.z)); u.morale = 85; u.xp = 1; u.formation = {x.size, x.number};
     }
     for (const Unit& u : units) sides[u.side].raised++;
 
@@ -121,7 +122,7 @@ void Game::enemy_plan(Side s) {
         if (S.forming.size() >= 3 || have >= enemy_cap || !enough) continue;
         S.recruits -= c.men;
         for (int g = 0; g < kEnemyGoods; ++g) S.stock[g] -= c.abstract[g];
-        S.forming.push_back({nth_division(++S.raised), m, c.weeks});
+        const int n = ++S.raised; S.forming.push_back({nth_division(n), m, c.weeks, {Echelon::kDivision, n}});
     }
 }
 void Game::enemy_economy(Side s) {
@@ -153,7 +154,7 @@ void Game::enemy_economy(Side s) {
         for (int g = 0; g < kEnemyGoods; ++g) if (d.abstract[g] > 0) S.stock[g] = std::max(0., S.stock[g] - d.abstract[g] * x / 100 * .6);
     }
     for (Unit* u : U) {
-        if (u->food < 15) u->morale = std::max(5., u->morale - 12);
+        if (u->food < kStarved) u->morale = std::max(5., u->morale - 12);
         else u->morale = std::min(100., u->morale + (front(u->zone) ? 7 : 14) * (in[u->zone] ? 1 : .4) * (has(s, kVeteranStaff) ? 1.5 : 1));
         u->ready = true;
     }
@@ -169,7 +170,7 @@ void Game::enemy_economy(Side s) {
             for (int i = 0; i < kZones && z < 0; ++i) if (owns(i, s) && stacked(i) < kStack) z = i;
         }
         if (z < 0) { left.push_back(f); continue; }
-        Unit& u = add_unit(s, f.name, f.mix, z); u.ammo = 60; u.morale = 70;
+        Unit& u = add_unit(s, f.name, f.mix, z); u.ammo = 60; u.morale = 70; u.formation = f.formation;
     }
     S.forming = std::move(left);
     for (int z = 0; z < kZones; ++z) if (owns(z, s)) {
@@ -212,16 +213,16 @@ void Game::research() {
     }
 }
 void Game::arrivals() {
-    struct Arrival { int week; Side side; const char* text; std::vector<std::pair<EnemyGood, double>> goods; double recruits = 0; const char* unit = nullptr; Mix m{}; const char* zone = nullptr; };
+    struct Arrival { int week; Side side; const char* text; std::vector<std::pair<EnemyGood, double>> goods; double recruits = 0; const char* unit = nullptr; Mix m{}; const char* zone = nullptr; Formation formation{}; };
     static const std::vector<Arrival> plan{
-        {2, kRepublic, "Llegan las primeras Brigadas Internacionales al frente de Madrid.", {}, 0, "XI Brigada Internacional", mix({{kInfantry, 4}, {kMgBn, 2}}), "mad"},
+        {2, kRepublic, "Llegan las primeras Brigadas Internacionales al frente de Madrid.", {}, 0, "XI Brigada Internacional", mix({{kInfantry, 4}, {kMgBn, 2}}), "mad", {Echelon::kBrigade, 11, true}},
         {2, kNational, "Llega material alemán e italiano.", {{eGuns, 8}, {eVehicles, 6}, {eAmmo, 20}}},
         {3, kRepublic, "Desembarca material soviético: carros y cañones.", {{eVehicles, 9}, {eGuns, 6}, {eAmmo, 20}}},
         {7, kNational, "Llegan refuerzos desde el sur.", {}, 0, "Columna del Sur", mix({{kInfantry, 6}, {kMgBn, 1}, {kArtillery, 1}}), "tal"},
         {8, kRepublic, "Se organiza el Ejército Popular con nuevas brigadas mixtas.", {{eRifles, 24}}, 4000},
         {14, kNational, "Se concentran fuerzas para una ofensiva en el Jarama.", {{eAmmo, 35}, {eGuns, 5}}, 3500},
         {14, kRepublic, "Llegan reservas de Levante.", {{eAmmo, 25}, {eRifles, 18}}, 3000},
-        {18, kNational, "Un cuerpo italiano se despliega cerca de Sigüenza.", {{eAmmo, 15}}, 0, "División italiana", mix({{kInfantry, 6}, {kArtillery, 2}, {kMgBn, 1}}), "sig"},
+        {18, kNational, "Un cuerpo italiano se despliega cerca de Sigüenza.", {{eAmmo, 15}}, 0, "División italiana", mix({{kInfantry, 6}, {kArtillery, 2}, {kMgBn, 1}}), "sig", {Echelon::kDivision}},
         {18, kRepublic, "La aviación y los camiones refuerzan la carretera de Aragón.", {{eVehicles, 6}, {eAmmo, 20}}}};
     for (const Arrival& a : plan) {
         if (a.week != week) continue;
@@ -229,7 +230,7 @@ void Game::arrivals() {
         if (a.unit) {
             int z = map().zone(a.zone);
             if (!owns(z, a.side) || stacked(z) >= kStack) { z = -1; for (int s : side_info(a.side).sources) if (owns(s, a.side) && stacked(s) < kStack) { z = s; break; } }
-            if (z >= 0) { Unit& u = add_unit(a.side, a.unit, a.m, z); u.xp = 1; u.morale = 90; u.history = {{week, "Llega de fuera del mapa"_t}}; } else lost = true;
+            if (z >= 0) { Unit& u = add_unit(a.side, a.unit, a.m, z); u.xp = 1; u.morale = 90; u.formation = a.formation; u.history = {{week, "Llega de fuera del mapa"_t}}; } else lost = true;
         }
         if (a.side != player) { sides[a.side].recruits += a.recruits; for (auto [g, q] : a.goods) sides[a.side].stock[g] += q; continue; }
         const Site* st = nullptr;

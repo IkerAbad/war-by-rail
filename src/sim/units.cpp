@@ -1,6 +1,7 @@
 // Divisions, movement, combat and the military side of the AI.
 #include "game.hpp"
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 
 namespace syl {
@@ -21,6 +22,27 @@ Mix Template::mix() const {
     for (const auto& r : regiments) for (Battalion b : r) if (b != kEmpty) m.add(b);
     for (Battalion b : support) if (b != kEmpty) m.add(b);
     return m;
+}
+static std::string roman_numeral(int n) {
+    static constexpr std::pair<int, const char*> kParts[] = {{1000, "M"}, {900, "CM"}, {500, "D"}, {400, "CD"}, {100, "C"}, {90, "XC"}, {50, "L"}, {40, "XL"}, {10, "X"}, {9, "IX"}, {5, "V"}, {4, "IV"}, {1, "I"}};
+    std::string s;
+    for (auto [v, t] : kParts) for (; n >= v; n -= v) s += t;
+    return s;
+}
+bool Formation::valid() const {
+    auto key = [](const std::string& k) { return k.size() <= 32 && std::all_of(k.begin(), k.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-'; }); };
+    return size < Echelon::kEchelons && number >= 0 && number <= 1000000 && (!roman || (number >= 1 && number <= 3999)) && key(country) && key(corps);
+}
+std::string numeral(const Formation& f) { return !f.number ? "" : f.roman ? roman_numeral(f.number) : std::to_string(f.number); }
+// The names the rules gave until version 4 of the save: "1.ª Brigada", "XI Brigada Internacional", "3rd Division".
+Formation formation_from_name(const std::string& name) {
+    Formation f;
+    f.size = name.find("Brigad") != std::string::npos ? Echelon::kBrigade : name.find("Divisi") != std::string::npos ? Echelon::kDivision : Echelon::kPending;
+    int n = 0;
+    if (std::from_chars(name.data(), name.data() + name.size(), n).ec == std::errc{} && n > 0 && n <= 1000000) f.number = n;
+    else if (const auto space = name.find(' '); space != std::string::npos) for (int i = 1; i < 400 && !f.number; ++i)
+        if (name.compare(0, space, roman_numeral(i)) == 0) f.number = i, f.roman = true;
+    return f;
 }
 MixStats stats(const Mix& m) {
     MixStats r;
@@ -108,7 +130,7 @@ double Game::strength(const Unit& u, bool attacking, Terrain ter, double trench,
     if (u.side == player) s *= (attacking || u.stance == kNormalStance ? 1 : u.stance == kHoldFast ? 1.15 : .85) * (u.care == kSaving ? .9 : 1);
     if (attacking && plan == kNightAttack) s *= .88;
     if (u.side != player) s *= (player == kRepublic ? kVsRepublic : kVsNational)[difficulty];
-    return s * (u.men / 100) * (.5 + u.morale / 200) * (u.ammo >= 15 ? 1 : .45) * (1 + u.xp * .05);
+    return s * (u.men / 100) * (.5 + u.morale / 200) * (u.ammo >= kDry ? 1 : .45) * (1 + u.xp * .05);
 }
 
 Odds Game::odds(const std::vector<int>& at, int z, std::vector<Factor>* why, Plan plan) const {
@@ -138,7 +160,7 @@ Odds Game::odds(const std::vector<int>& at, int z, std::vector<Factor>* why, Pla
         if (plan == kBarrage) F.push_back({true, "Preparación artillera: tu artillería rinde un 60 % más y gasta casi el doble"_t});
         if (plan == kNightAttack) F.push_back({true, "De noche: dos niveles menos de trinchera y sin castigo por el río, pero atacas un 12 % peor"_t});
         if (river) F.push_back({false, "Se ataca cruzando un río: +20 % para el defensor. Los zapadores lo anulan"_t});
-        const auto dry = [&](const std::vector<int>& v) { return std::count_if(v.begin(), v.end(), [&](int i) { return units[i].ammo < 15; }); };
+        const auto dry = [&](const std::vector<int>& v) { return std::count_if(v.begin(), v.end(), [&](int i) { return units[i].ammo < kDry; }); };
         if (auto k = dry(at)) F.push_back({false, (k == 1 ? "Una división tuya ataca"_t : std::to_string(k) + " divisiones tuyas atacan"_t) + std::string(" sin munición: rinde menos de la mitad"_t)});
         if (std::any_of(at.begin(), at.end(), [&](int i) { return units[i].morale < 45; })) F.push_back({false, "Hay tropas con la moral baja"_t});
         if (dry(df)) F.push_back({true, "El defensor anda sin munición"_t});

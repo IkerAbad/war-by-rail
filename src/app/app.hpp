@@ -17,7 +17,6 @@ struct Train { std::vector<Vec> path; Good good; float delay; int cars; };
 
 // The figures of a unit, the same on the cards of the map and in the panels (pictures.cpp).
 std::string men_of(double men); std::string days_of(int d); std::string morale_word(double morale);
-int quiet_days(const Unit& u, bool front); int food_days(const Unit& u);
 
 class Atlas;
 class CanvasElement;                                       // an RML element that draws with a Canvas
