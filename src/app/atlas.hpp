@@ -43,7 +43,7 @@ private:
     Vec S(float x, float y) const { return {x * cam_.k + cam_.x, y * cam_.k + cam_.y}; }
     Vec S(int hex) const { return S(map_.x(hex), map_.y(hex)); }
     void clamp(Rml::Vector2f size); void outline(Canvas& c, int hex, float width, Ink k) const;
-    void lay_tracks(); void draw_tracks(Canvas& c, Rml::Vector2f size, float u) const; void draw_stops(Canvas& c, Rml::Vector2f size, float dp, float u) const;
+    void lay_tracks(); void draw_tracks(Canvas& c, Rml::Vector2f size, float dp, float u) const; void draw_stops(Canvas& c, Rml::Vector2f size, float dp, float u) const;
     Vec aside(Vec p, float n, float u) const { return S(p.x, p.y) + Vec{.866f, .5f} * (n * 4.6f * u); }   // half way between two sides of a hexagon: never along a line
     void network(Canvas& c, const std::vector<std::uint8_t>& lines, int c0, int c1, int r0, int r1, float width, Ink k, float dash = 0) const;
 

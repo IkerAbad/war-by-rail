@@ -134,8 +134,9 @@ void Atlas::network(Canvas& c, const std::vector<std::uint8_t>& lines, int c0, i
 }
 // Told apart by their shape, without a key: broad gauge, a thick line, with a pale one inside where the track is double;
 // narrow gauge, a thin line with sleepers across it; broken, what nobody has checked yet.
-void Atlas::draw_tracks(Canvas& c, Rml::Vector2f size, float u) const {
-    const bool close = map_.size * cam_.k >= 9 * u; const float margin = 12 * u; std::vector<Vec> p;
+void Atlas::draw_tracks(Canvas& c, Rml::Vector2f size, float dp, float u) const {
+    const bool close = map_.size * cam_.k >= 9 * u; const float m = std::max(u, 1.2f * dp); u = std::max(u, .8f * dp);   // m: sleepers and dashes, which stay big enough to be seen with all of Spain in the window
+    const float margin = 12 * u; std::vector<Vec> p;
     std::vector<std::vector<Vec>> inside;
     for (const Track& t : tracks_) {
         const Vec a = S(t.low.x, t.low.y), b = S(t.high.x, t.high.y); if (b.x < -margin || b.y < -margin || a.x > size.x + margin || a.y > size.y + margin) continue;
@@ -144,16 +145,16 @@ void Atlas::draw_tracks(Canvas& c, Rml::Vector2f size, float u) const {
         if (!t.doubt) c.line(p, wide, ink);
         // along the line, one sleeper or one dash at a time
         if (t.doubt || t.narrow) {
-            const float step = (t.doubt ? 8.5f : 6.5f) * u, on = t.doubt ? 5 * u : 0; float next = step / 2, gone = 0; Vec from{}; bool open = false;
+            const float step = (t.doubt ? 8.5f : 6.5f) * m, on = t.doubt ? 5 * m : 0; float next = step / 2, gone = 0; Vec from{}; bool open = false;
             for (std::size_t i = 1; i < p.size(); ++i) {
                 const Vec d = p[i] - p[i - 1]; const float l = std::hypot(d.x, d.y); if (l <= 0) continue;
                 const Vec f = d * (1 / l), n{-f.y, f.x};
                 auto seen = [&](Vec q) { return q.x > -margin && q.y > -margin && q.x < size.x + margin && q.y < size.y + margin; };
                 for (; next <= gone + l; ) {
                     const Vec q = p[i - 1] + f * (next - gone);
-                    if (!t.doubt) { if (seen(q)) c.line(q - n * (2.7f * u), q + n * (2.7f * u), 1.25f * u, ink); next += step; }
+                    if (!t.doubt) { if (seen(q)) c.line(q - n * (2.7f * m), q + n * (2.7f * m), 1.25f * u, ink); next += step; }
                     else if (!open) from = q, open = true, next += on;
-                    else { if (seen(q)) { c.line(from, q, wide, ink); if (t.narrow) { const Vec m = (from + q) * .5f; c.line(m - n * (2.7f * u), m + n * (2.7f * u), 1.25f * u, ink); } } open = false; next += step - on; }
+                    else { if (seen(q)) { c.line(from, q, wide, ink); if (t.narrow) { const Vec h = (from + q) * .5f; c.line(h - n * (2.7f * m), h + n * (2.7f * m), 1.25f * u, ink); } } open = false; next += step - on; }
                 }
                 gone += l;
             }
@@ -195,7 +196,7 @@ void Atlas::draw(Canvas& c, Rml::RenderManager& rm, Rml::Vector2f size, float dp
     }
     if (show_[kRoads]) { network(c, map_.road, c0, c1, r0, r1, 2.6f * u, {0x7a5a36}); if (cell >= 9 * dp) network(c, map_.road, c0, c1, r0, r1, 1.3f * u, {0xf3e3b4}); }
     if (show_[kRails]) {
-        draw_tracks(c, size, u); if (cell >= 12 * dp) c.layer(), draw_stops(c, size, dp, u);
+        draw_tracks(c, size, dp, u); if (cell >= 12 * dp) c.layer(), draw_stops(c, size, dp, u);
     }
     if (show_[kHolders]) for (float w : {4.6f, 2.f}) for (const Side& s : front_) { const Vec a = S(s.a.x, s.a.y), b = S(s.b.x, s.b.y); if (std::max(a.x, b.x) < 0 || std::min(a.x, b.x) > size.x || std::max(a.y, b.y) < 0 || std::min(a.y, b.y) > size.y) continue; const Ink ink{w > 4 ? kInk : 0xc7342au}; c.line(a, b, w * u, ink); if (cell > 7 * dp) c.circle(a, w * u / 2, ink), c.circle(b, w * u / 2, ink); }
     if (!trip_.empty()) { std::vector<Vec> p; for (int i : trip_) p.push_back(S(i)); c.line(p, 7 * u, {kInk, .8f}); c.line(p, 4 * u, {kAmber}); }
