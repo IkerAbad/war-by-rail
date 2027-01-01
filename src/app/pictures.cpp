@@ -10,6 +10,18 @@
 
 namespace syl {
 namespace {
+constexpr double kDry = 15;                                // Game::strength: with less ammunition a division fights at less than half
+constexpr double kStarved = 15;                            // Game::supply: with less food morale falls every week
+}
+
+// The figures of a unit: the cards of the map and the panels count the same way.
+std::string men_of(double men) { return number(std::round(men / 10) * 10); }
+// Days until it drops to kDry with what the rules spend each week when nobody fights (Game::supply); a battle takes much more.
+int quiet_days(const Unit& n, bool front) { return int(std::max(0., n.ammo - kDry) / ((front ? 9 : 2) * (n.care == kSaving ? .6 : 1)) * 7 + 1e-6); }
+int food_days(const Unit& n) { return int(std::max(0., n.food - kStarved) / (24 * (n.care == kSaving ? .6 : 1)) * 7 + 1e-6); }
+std::string days_of(int d) { return d > 99 ? "+99" : std::to_string(d); }
+
+namespace {
 constexpr std::uint32_t kInk = 0x1c1f15, kPaper = 0xe9dfbf, kAmber = 0xd9a92f;
 constexpr std::uint32_t kGround[7] = {0xb39d79, 0xb9a686, 0x83905f, 0x8b8f69, 0xa59d70, 0xb4aa7d, 0x97a173};
 constexpr std::uint32_t kGreen = 0x5d7a2b, kYellow = 0xb98a1e, kRed = 0xa63220;
@@ -60,7 +72,6 @@ public:
 };
 
 // --- unit cards: NATO signs, and figures instead of bars. Lengths are in units of u.
-constexpr double kDry = 15;                                // Game::strength: with less ammunition a division fights at less than half
 Battalion arm(const Mix& m) {                              // what the unit mostly is; a few tanks are enough to make it armoured
     int size = 0; for (auto [b, c] : m) size += c;
     if (m.count(kTankBn) * 5 >= size) return kTankBn;
@@ -73,11 +84,6 @@ std::string number_of(const Unit& n) {
     std::size_t i = n.name.find_first_not_of("0123456789"); if (i && i != std::string::npos) return n.name.substr(0, i);
     i = n.name.find_first_not_of("IVXLC"); return i && i != std::string::npos && n.name[i] == ' ' ? n.name.substr(0, i) : "";
 }
-std::string men_of(double men) { return number(std::round(men / 10) * 10); }
-// Days until it drops to kDry with what the rules spend each week when nobody fights (Game::supply); a battle takes much more.
-int quiet_days(const Unit& n, bool front) { return int(std::max(0., n.ammo - kDry) / ((front ? 9 : 2) * (n.care == kSaving ? .6 : 1)) * 7 + 1e-6); }
-std::string days_of(int d) { return d > 99 ? "+99" : std::to_string(d); }
-
 enum Detail { kSign, kRow, kNarrow, kFigures, kWarned, kNamed };   // how much a card says: the frame alone, figures beside it in one line, below it, number, words, name
 struct Card {
     std::string name; Side side; bool own, marked; int days; double men, ammo, manned; bool spent = false; int size = 0; std::string number{}; Battalion arm{}; int many = 1, worse = 0, most = 0;  // manned: the share of its men it has; many: units in one card, how many of them are in trouble (the enemy: with casualties) and the days of the best supplied

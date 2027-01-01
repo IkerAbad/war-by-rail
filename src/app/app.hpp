@@ -15,6 +15,10 @@ constexpr int kRailTool = 100;
 struct Camera { float x = 0, y = 0, k = 1; };              // screen = map * k + (x, y)
 struct Train { std::vector<Vec> path; Good good; float delay; int cars; };
 
+// The figures of a unit, the same on the cards of the map and in the panels (pictures.cpp).
+std::string men_of(double men); std::string days_of(int d);
+int quiet_days(const Unit& u, bool front); int food_days(const Unit& u);
+
 class Atlas;
 class CanvasElement;                                       // an RML element that draws with a Canvas
 
@@ -102,7 +106,7 @@ std::uint32_t site_color(Building k, Good product);
 char good_icon(Good g); char site_icon(Building k);
 enum class Health { kGood, kWarn, kBad };
 Health health(const Unit& u); Health health(double v, double low = 35, double mid = 60);
-const char* css(Health h); std::uint32_t health_color(Health h);
+const char* css(Health h);
 // The colours of the two sides. They are written here and nowhere else: to change a side, change its line.
 struct SideLook { std::uint32_t plate, ink, low; };         // its own colour, and the letters and the low figures written on it
 constexpr SideLook kSideLook[2] = {{0x9a2f22, 0xfbf5e2, 0xffd873}, {0x34506a, 0xfbf5e2, 0xffd873}};   // as in Side

@@ -34,7 +34,6 @@ char site_icon(Building k) { return char('A' + k); }
 Health health(double v, double low, double mid) { return v < low ? Health::kBad : v < mid ? Health::kWarn : Health::kGood; }
 Health health(const Unit& u) { return u.ammo < 25 || u.food < 20 || u.morale < 35 || u.men < 35 ? Health::kBad : u.ammo < 50 || u.morale < 55 || u.men < 60 || u.food < 40 ? Health::kWarn : Health::kGood; }
 const char* css(Health h) { return h == Health::kGood ? "good" : h == Health::kWarn ? "warn" : "bad"; }
-std::uint32_t health_color(Health h) { return h == Health::kGood ? 0x2f8f55 : h == Health::kWarn ? 0xdf9a17 : 0xcf3327; }
 
 namespace {
 string_view zname(int z) { return map().zones[z].name; }
@@ -44,11 +43,20 @@ string ic(Good g) { return ic(good_icon(g), kGoodInfo[g].color); }
 string n0(double v) { return to_string(long(std::floor(v + .5))); }
 string dec(double v) { const long t = long(std::floor(v * 10 + .5)); return t % 10 ? put_in("{}{}{}", t / 10, language() == Language::kEnglish ? "." : ",", t % 10) : to_string(t / 10); }
 string weeks(long n) { return plural(n, "semana"_t, "semanas"_t); }
-string bar(double pct, std::uint32_t c) { return put_in("<div class=\"bar\"><div style=\"width: {:.1f}%; background-color: {};\"></div></div>", std::clamp(pct, 0., 100.), hex(c)); }
 string button(string_view action, string_view text, string_view cls = "b", bool off = false) { return off ? put_in("<button class=\"{} off\">{}</button>", cls, text) : put_in("<button class=\"{}\" a=\"{}\">{}</button>", cls, action, text); }
 string link(string_view action, string_view text) { return button(action, text, "x"); }
-string gauge(string_view name, double v) { return put_in("<div class=\"gauge\" tip=\"{}: {} de 100\"><span>{}</span>{}</div>", name, n0(v), name, bar(v, health_color(health(v)))); }
-string gauges(const Unit& u) { return "<div class=\"gauges\">" + gauge("Hombres"_t, u.men) + gauge("Munición"_t, u.ammo) + gauge("Víveres"_t, u.food) + gauge("Moral"_t, u.morale) + "</div>"; }
+// A division in figures and words, never bars. The thresholds of the colours are the ones of its card on the map.
+string marked(double v, double low, double mid, string_view text) { const Health h = health(v, low, mid); return h == Health::kGood ? string(text) : put_in("<span class=\"{}\">{}</span>", css(h), text); }
+string morale_word(double m) {
+    static constexpr const char* word[] = {"con ganas de atacar", "firme", "cansada", "inquieta", "a punto de romperse", "en desbandada"};
+    return tr(word[m >= 85 ? 0 : m >= 70 ? 1 : m >= 55 ? 2 : m >= 35 ? 3 : m >= 15 ? 4 : 5]);   // below 35 the card of the map says it too
+}
+string days(int d) { return d == 1 ? string("1 día"_t) : put_in("{} días"_t, days_of(d)); }
+string men_now(const Unit& u) { return marked(u.men, 35, 60, men_of(stats(u.mix).men * u.men / 100)); }
+string figures(const Unit& u, bool front) {
+    return put_in("<div class=\"figures\"><span>{}</span><span tip=\"Días que aguanta sin recibir nada y sin combatir\">Munición: {}</span><span tip=\"Días que aguanta sin recibir nada\">Víveres: {}</span><span>Moral: {}</span></div>"_t,
+                  put_in("{} hombres"_t, men_now(u)), marked(u.ammo, 25, 50, days(quiet_days(u, front))), marked(u.food, 20, 40, days(food_days(u))), marked(u.morale, 35, 55, morale_word(u.morale)));
+}
 string goods(const std::array<double, kGoods>& q, bool wide = false) {
     string h;
     for (int g = 0; g < kGoods; ++g) if (q[g] > .5) h += put_in("<div class=\"good\">{}<b>{}</b><span>{}</span></div>", ic(Good(g)), amount(Good(g), q[g]), kGoodInfo[g].name);
@@ -192,7 +200,7 @@ string App::rml_site(const Site& s) const {
 }
 string App::rml_unit(const Unit& u) const {
     const bool on = marked_.count(u.id);
-    return put_in("<div class=\"unit\"><button class=\"check {} {}\" {}><i class=\"ic\">{}</i></button><div class=\"body\"><button class=\"name\" a=\"unit {}\">{}</button>{}{}</div></div>", on ? "on" : "", u.ready ? "" : "off", u.ready ? put_in("a=\"mark {}\"", u.id) : "", on ? "v" : " ", u.id, esc(tr(u.name)), (u.ready ? string() : string(" <small>ya ha actuado</small>"_t)) + (u.stance == kHoldFast ? " <small>resiste</small>"_t : u.stance == kElastic ? " <small>cede</small>"_t : "") + (u.care == kFirst ? " <small>preferente</small>"_t : u.care == kSaving ? " <small>ahorra</small>"_t : ""), gauges(u));
+    return put_in("<div class=\"unit\"><button class=\"check {} {}\" {}><i class=\"ic\">{}</i></button><div class=\"body\"><button class=\"name\" a=\"unit {}\">{}</button>{}{}</div></div>", on ? "on" : "", u.ready ? "" : "off", u.ready ? put_in("a=\"mark {}\"", u.id) : "", on ? "v" : " ", u.id, esc(tr(u.name)), (u.ready ? string() : string(" <small>ya ha actuado</small>"_t)) + (u.stance == kHoldFast ? " <small>resiste</small>"_t : u.stance == kElastic ? " <small>cede</small>"_t : "") + (u.care == kFirst ? " <small>preferente</small>"_t : u.care == kSaving ? " <small>ahorra</small>"_t : ""), figures(u, g_.front(u.zone)));
 }
 string App::rml_edge() const {
     const EdgeInfo& e = map().edges[edge_]; const int n = g_.log.rail[edge_]; const double used = f_.t.used[edge_], cap = f_.capacity[edge_];
@@ -247,7 +255,10 @@ string App::rml_right() const {
     auto key = [](std::uint32_t c, string_view t, string_view extra = "") { return put_in("<div class=\"key\"><div class=\"sw\" style=\"background-color: {}{};\"/><span>{}</span></div>", hex(c), extra, t); };
     string h = layer_ == Layer::kSupply
         ? "<h2>Suministro</h2><p>Cada número es lo que pasará esta semana por esa vía y lo que cabe. Pulsa una zona para ver sus edificios o una vía para ampliarla.</p>"_t + key(0x24513f, "Va holgada"_t) + key(0xdf9a17, "Casi llena"_t) + key(0xcf3327, "Llena: hay carga que no cabe"_t) + key(0xcf3327, "Zona sin depósito cerca"_t, "4d")
-        : "<h2>Tropas</h2><p>Pulsa una zona tuya y luego otra: verde para mover, roja para atacar.</p>"_t + key(0x2f8f55, "Lista"_t) + key(0xdf9a17, "Le falta algo"_t) + key(0xcf3327, "En apuros"_t);
+        : "<h2>Tropas</h2><p>Pulsa una zona tuya y luego otra: verde para mover, roja para atacar.</p>"_t + "<h3>Las fichas</h3><p>El signo del recuadro es el arma: aspa, infantería; diagonal, caballería; punto, artillería. Relleno caqui: milicia.</p>"_t +
+          "<p>Encima va el tamaño (X brigada, XX división) y al lado el número. «×4» son cuatro unidades en una sola ficha.</p>"_t +
+          "<p>Las cifras son los hombres y los días de munición que quedan si no combate: «d» son días. En ámbar, poco; en rojo, apuros.</p>"_t +
+          "<p>Del enemigo solo se ve lo que se sabe.</p>"_t;
     std::array<double, kGoods> q{}; for (int g = 0; g < kGoods; ++g) q[g] = b_[g].have;
     return h + "<h3>Lo que hay en todo tu territorio</h3>"_t + goods(q);
 }
@@ -256,7 +267,7 @@ string App::rml_works() const {
     for (int i = 0; i < crews; ++i) {
         if (i >= int(W.size())) { h += "<div class=\"crew free\"><b>Cuadrilla libre</b><span>Elige abajo qué construir</span></div>"_t; continue; }
         const Work& w = W[std::size_t(i)]; string s;
-        if (w.started) { s = "<div class=\"pips\">"; for (int j = 0; j < w.weeks; ++j) s += put_in("<div class=\"{}\"/>", j < w.weeks - w.left ? "on" : ""); s += "</div>" + weeks(w.left); }
+        if (w.started) s = weeks(w.left);
         else if (g_.stock(w.zone, kSteel) >= w.steel - .05) s = "empieza esta semana"_t;
         else { double way = g_.stock(w.zone, kSteel); for (const Shipment& x : f_.t.sent) if (x.good == kSteel && x.why == kWorks && x.path.back() == w.zone) way += x.qty; s = way >= w.steel - .1 ? string("acero en camino"_t) : put_in("falta acero: {}"_t, n0(w.steel)); }
         h += put_in("<div class=\"crew\" tip=\"{}\"><b>{}</b><span>{}</span><button class=\"no\" a=\"cancel {}\"><i class=\"ic\">x</i></button></div>", esc(w.name), esc(w.name), s, w.id);
@@ -291,7 +302,7 @@ string App::rml_chain() const {
         } else if (const double x = std::max(0., ordered[g] - b.have); x > .05) { t = put_in("Faltan {} para lo encargado{}"_t, amount(g, x), b.in > 0 ? ": " + weeks(long(std::ceil(x / b.in))) : ""); c = b.in > 0 ? "warn" : "bad"; }
         else t = "Cubierto"_t;
         string h = put_in("<div class=\"card {}\" id=\"card-{}\"><div class=\"top\">{}<h3>{}</h3><b>{}</b></div><p class=\"state\">{}</p>", c, int(g), ic(g), kGoodInfo[g].name, amount(g, b.have), t);
-        if (flow) h += put_in("<div class=\"flow\"><span>Entra</span>{}<em>{}</em></div><div class=\"flow\"><span>Se usa</span>{}<em>{}</em></div>"_t, bar(b.in / mx * 100, kGoodInfo[g].color), n0(b.in), bar(b.out / mx * 100, 0x8c979e), n0(b.out));
+        if (flow) h += put_in("<div class=\"flow\"><span>Entra</span><em>{}</em></div><div class=\"flow\"><span>Se usa</span><em>{}</em></div>"_t, n0(b.in), n0(b.out));
         else h += put_in("<p class=\"soft\">{}</p>", b.in > 0 ? put_in("Haces {} por semana."_t, amount(g, b.in)) : g == kRecruits ? "Nadie recluta."_t : "Ahora no lo fabrica nadie."_t);
         h += "<div class=\"makers\">";
         for (std::size_t i = 0; i < g_.log.sites.size(); ++i) {
@@ -325,7 +336,7 @@ string App::rml_divisions() const {
         for (const GoodAmount& a : r.need) {
             const double q = total(r.got[a.good]); string from;
             if (a.good >= kRecruits) { Lots l = r.got[a.good]; std::stable_sort(l.begin(), l.end(), [](auto& x, auto& y) { return x.qty > y.qty; }); for (const Lot& x : l) from += put_in("<span><b>{}</b> {}</span>", amount(a.good, x.qty), g_.origin_name(x.from)); }
-            h += put_in("<div class=\"supply\"><div class=\"flow\">{}<span>{}</span>{}<em>{} de {}</em></div><div class=\"from\">{}</div></div>"_t, ic(a.good), kGoodInfo[a.good].name, bar(q / a.qty * 100, kGoodInfo[a.good].color), amount(a.good, q), amount(a.good, a.qty), from);
+            h += put_in("<div class=\"supply\"><div class=\"flow\">{}<span>{}</span><em>{} de {}</em></div><div class=\"from\">{}</div></div>"_t, ic(a.good), kGoodInfo[a.good].name, amount(a.good, q), amount(a.good, a.qty), from);
         }
         h += "</div></div>";
     }
@@ -342,8 +353,8 @@ string App::rml_divisions() const {
     for (std::size_t r = 0; r < draft_.regiments.size(); ++r) { h += put_in("<div class=\"reg\"><h4>{}.º regimiento</h4>"_t, r + 1); for (std::size_t i = 0; i < 4; ++i) h += slot(draft_.regiments[r][i], put_in("{} {}", r, i)); if (draft_.regiments.size() > 1) h += link(put_in("delreg {}", r), "Quitar"_t); h += "</div>"; }
     h += "<div class=\"reg\"><h4>Apoyo</h4>"_t; for (std::size_t i = 0; i < 3; ++i) h += slot(draft_.support[i], put_in("-1 {}", i));
     h += "</div></div>" + (draft_.regiments.size() < 3 ? button("addreg", "Añadir regimiento"_t) : string()) + "</div><div class=\"panel result\"><h2>Qué sabrá hacer</h2>"_t;
-    auto meter = [&](string_view n, double v, double mx) { return put_in("<div class=\"flow wide\"><span>{}</span>{}<em>{}</em></div>", n, bar(v / mx * 100, 0x14202e), n0(v)); };
-    h += meter("Ataque"_t, d.attack, 50) + meter("Defensa"_t, d.defence, 50) + meter("Munición que gasta"_t, d.ammo, 25);
+    auto meter = [&](string_view n, double v) { return put_in("<div class=\"flow wide\"><span>{}</span><em>{}</em></div>", n, n0(v)); };
+    h += meter("Ataque"_t, d.attack) + meter("Defensa"_t, d.defence) + meter("Munición que gasta"_t, d.ammo);
     string advice;
     if (d.size) {
         if (!m.count(kArtillery) && !m.count(kTankBn)) advice += " Sin artillería ni carros le costará tomar posiciones."_t;
@@ -363,12 +374,12 @@ string App::rml_divisions() const {
     // table
     std::vector<const Unit*> U; for (const Unit& u : g_.units) if (u.side == g_.player) U.push_back(&u);
     std::stable_sort(U.begin(), U.end(), [](auto a, auto b) { return int(health(*a)) > int(health(*b)); });
-    h += put_in("<h2>Todas tus divisiones ({})</h2><div class=\"table\"><div class=\"tr th\"><span class=\"c0\">División</span><span class=\"c1\">Zona</span><span class=\"c2\">Hombres</span><span class=\"c2\">Munición</span><span class=\"c2\">Víveres</span><span class=\"c2\">Moral</span><span class=\"c1\">Recibe de</span></div>"_t, U.size());
+    h += put_in("<h2>Todas tus divisiones ({})</h2><div class=\"table\"><div class=\"tr th\"><span class=\"c0\">División</span><span class=\"c1\">Zona</span><span class=\"c2\">Hombres</span><span class=\"c2\">Munición</span><span class=\"c2\">Víveres</span><span class=\"c3\">Moral</span><span class=\"c1\">Recibe de</span></div>"_t, U.size());
     for (const Unit* u : U) {
         const auto it = f_.t.depot_of.find(u->id); const int dep = it == f_.t.depot_of.end() ? int(kDepotFar) : it->second; string from = dep == kDepotFull ? "<b class=\"bad\">depósito lleno</b>"_t : "<b class=\"bad\">nadie</b>"_t;
         for (const Site& s : f_.sites) if (s.id == dep) from = "Depósito de "_t + string(zname(s.zone));
         h += put_in("<div class=\"tr\" a=\"unit {}\"><span class=\"c0\"><span class=\"dot {}\"/>{}</span><span class=\"c1\">{}</span>", u->id, css(health(*u)), esc(tr(u->name)), zname(u->zone));
-        for (double v : {u->men, u->ammo, u->food, u->morale}) h += put_in("<span class=\"c2 {}\">{}</span>", css(health(v)), n0(v));
+        h += put_in("<span class=\"c2\">{}</span><span class=\"c2\">{}</span><span class=\"c2\">{}</span><span class=\"c3\">{}</span>", men_now(*u), marked(u->ammo, 25, 50, days_of(quiet_days(*u, g_.front(u->zone))) + " d"), marked(u->food, 20, 40, days_of(food_days(*u)) + " d"), marked(u->morale, 35, 55, morale_word(u->morale)));
         h += put_in("<span class=\"c1\">{}</span></div>", from);
     }
     h += "</div><h2>Las piezas</h2><div class=\"pieces\">"_t;
@@ -437,7 +448,7 @@ string App::rml_research() const {
             const bool have = g_.mine(Tech(t)), open = g_.open(Tech(t)), on = std::find(S.researching.begin(), S.researching.end(), t) != S.researching.end(); const double p = S.progress[t], left = x.cost - p;
             const string note = have ? "Conseguida"_t : on ? put_in("En marcha: {}. Pulsa para parar"_t, weeks(long(std::ceil(left / (12. / double(S.researching.size())))))) : open ? weeks(long(std::ceil(left / 12))) + ". Pulsa para empezar"_t : "Antes: "_t + string(kPlayerTech[x.before].name);
             if (!first) h += "<div class=\"wire\"/>"; first = false;
-            h += put_in("<button class=\"tech {}\" {}><b>{}</b><span>{}</span>{}<small>{}</small></button>", have ? "have" : on ? "on" : open ? "" : "shut", open ? put_in("a=\"tech {}\"", t) : "", x.name, x.help, bar(have ? 100 : p / x.cost * 100, 0xf0b03a), note);
+            h += put_in("<button class=\"tech {}\" {}><b>{}</b><span>{}</span><small>{}</small></button>", have ? "have" : on ? "on" : open ? "" : "shut", open ? put_in("a=\"tech {}\"", t) : "", x.name, x.help, note);
         }
         h += "</div>";
     }
@@ -556,7 +567,7 @@ string App::rml_battle(const Battle& b, bool ours) const {
 void App::show_attack() {
     const auto C = can_attack(target_); std::vector<int> A; for (int i : C) if (attackers_.count(g_.units[i].id)) A.push_back(i);
     string h = put_in("<h2>Ataque a {}</h2><div class=\"two\"><div class=\"grow\"><h3>Quién va</h3>"_t, zname(target_));
-    for (int i : C) { const Unit& u = g_.units[i]; const bool on = attackers_.count(u.id), off = !on && A.size() >= 5; h += put_in("<div class=\"pick\"><button class=\"check {} {}\" {}><i class=\"ic\">{}</i></button><div class=\"grow\"><b>{}</b><small>desde {}, munición {}, moral {}</small></div><span class=\"dot {}\"/></div>"_t, on ? "on" : "", off ? "off" : "", off ? "" : put_in("a=\"pick {}\"", u.id), on ? "v" : " ", esc(tr(u.name)), zname(u.zone), n0(u.ammo), n0(u.morale), css(health(u))); }
+    for (int i : C) { const Unit& u = g_.units[i]; const bool on = attackers_.count(u.id), off = !on && A.size() >= 5; h += put_in("<div class=\"pick\"><button class=\"check {} {}\" {}><i class=\"ic\">{}</i></button><div class=\"grow\"><b>{}</b><small>desde {}, munición para {}, moral {}</small></div><span class=\"dot {}\"/></div>"_t, on ? "on" : "", off ? "off" : "", off ? "" : put_in("a=\"pick {}\"", u.id), on ? "v" : " ", esc(tr(u.name)), zname(u.zone), days(quiet_days(u, g_.front(u.zone))), morale_word(u.morale), css(health(u))); }
     h += put_in("<div class=\"pick\"><button class=\"check {}\" a=\"keep\"><i class=\"ic\">{}</i></button><span class=\"grow\">Si ganas, no dejar vacía ninguna zona del frente</span></div></div><div class=\"grow\">"_t, keep_front_ ? "on" : "", keep_front_ ? "v" : " ");
     h += "<h3>Cómo</h3><div class=\"opts\">"_t;
     for (auto [p, t, tip] : {std::tuple{kPlainAttack, "Normal"_t, "Sin ventajas ni costes"_t}, {kBarrage, "Con artillería"_t, "Tus cañones rinden un 60 % más. Gastas casi el doble de munición"_t}, {kNightAttack, "De noche"_t, "Dos trincheras menos y sin castigo por el río. Atacas un 12 % peor"_t}}) h += button(put_in("plan {}", int(p)), put_in("<b>{}</b><small>{}</small>", t, tip), plan_ == p ? "opt on" : "opt");
@@ -589,7 +600,7 @@ void App::show_end() {
 void App::show_unit(int id) {
     const int i = g_.unit_index(id); if (i < 0 || g_.units[i].side != g_.player) return;
     const Unit& u = g_.units[i]; const MixStats d = stats(u.mix); string mix; for (auto [b, c] : u.mix) mix += (mix.empty() ? "" : ", ") + put_in("{} {}", c, lower(kBattalionInfo[b].name));
-    string h = put_in("<h2>{}</h2><p class=\"soft\">En {}. {}. Ataque {}, defensa {}.</p>{}<h3>De dónde viene</h3>"_t, esc(tr(u.name)), zname(u.zone), mix, n0(d.attack), n0(d.defence), gauges(u));
+    string h = put_in("<h2>{}</h2><p class=\"soft\">En {}. {}. Ataque {}, defensa {}.</p>{}<h3>De dónde viene</h3>"_t, esc(tr(u.name)), zname(u.zone), mix, n0(d.attack), n0(d.defence), figures(u, g_.front(u.zone)));
     h = h.substr(0, h.size() - string_view("<h3>De dónde viene</h3>"_t).size()) + "<h3>Si la atacan</h3><div class=\"opts\">"_t;
     for (auto [s, t, tip] : {std::tuple{kNormalStance, "Defensa normal"_t, "Se retira si pierde"_t}, {kHoldFast, "Resistir a toda costa"_t, "+15 % de defensa, pero un 30 % más de bajas"_t}, {kElastic, "Ceder terreno"_t, "−15 % de defensa, un 40 % menos de bajas y pierde menos moral al retirarse"_t}}) h += button(put_in("orders {} {} {}", u.id, int(s), int(u.care)), put_in("<b>{}</b><small>{}</small>", t, tip), u.stance == s ? "opt on" : "opt");
     h += "</div><h3>Suministro</h3><div class=\"opts\">"_t;
@@ -602,7 +613,7 @@ void App::show_unit(int id) {
             Lots l = (*u.from)[g]; const double t = total(l); if (t <= 0) continue;
             std::stable_sort(l.begin(), l.end(), [](auto& a, auto& b) { return a.qty > b.qty; });
             h += put_in("<div class=\"origin\"><h4>{} {} {}</h4>", ic(g), amount(g, t), lower(kGoodInfo[g].name));
-            for (const Lot& x : l) h += put_in("<div class=\"flow\"><span>{}</span>{}<em>{}</em></div>", g_.origin_name(x.from), bar(x.qty / t * 100, kGoodInfo[g].color), amount(g, x.qty));
+            for (const Lot& x : l) h += put_in("<div class=\"flow\"><span>{}</span><em>{}</em></div>", g_.origin_name(x.from), amount(g, x.qty));
             h += "</div>";
         }
         h += "</div>";

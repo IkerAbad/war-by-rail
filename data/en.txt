@@ -3129,3 +3129,60 @@ if it does not fight
 
 {} a {} d
 {} to {} d
+
+1 día
+1 day
+
+{} días
+{} days
+
+Días que aguanta sin recibir nada y sin combatir
+Days it lasts with nothing arriving and no fighting
+
+Munición: {}
+Ammunition: {}
+
+Días que aguanta sin recibir nada
+Days it lasts with nothing arriving
+
+Víveres: {}
+Food: {}
+
+Moral: {}
+Morale: {}
+
+Las fichas
+The unit cards
+
+El signo del recuadro es el arma: aspa, infantería; diagonal, caballería; punto, artillería. Relleno caqui: milicia.
+The sign in the frame is the arm: crossed lines, infantry; one diagonal, cavalry; dot, artillery. Khaki fill: militia.
+
+Encima va el tamaño (X brigada, XX división) y al lado el número. «×4» son cuatro unidades en una sola ficha.
+Above it, the size (X brigade, XX division); beside it, the number. "×4" means four units on one card.
+
+Las cifras son los hombres y los días de munición que quedan si no combate: «d» son días. En ámbar, poco; en rojo, apuros.
+The figures are the men and the days of ammunition left if it does not fight: "d" means days. Amber is low; red is trouble.
+
+Del enemigo solo se ve lo que se sabe.
+For the enemy, only what is known is shown.
+
+desde {}, munición para {}, moral {}
+from {}, ammunition for {}, morale {}
+
+con ganas de atacar
+eager to attack
+
+firme
+steady
+
+cansada
+tired
+
+inquieta
+uneasy
+
+a punto de romperse
+about to break
+
+en desbandada
+in rout
