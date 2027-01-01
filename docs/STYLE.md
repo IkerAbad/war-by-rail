@@ -47,9 +47,11 @@ Colour never speaks alone: a state also has a word, a shape or an icon.
 | Tag on the top edge | In trouble, and why: an icon and a word. White on red when there is no ammunition |
 | The enemy | No figures, only what is known: "with casualties", "badly mauled" |
 
-Amber figure: low. Red on paper: in trouble. Brass edge: chosen. Dimmed: it has already acted.
+Amber figure: low. Red on paper: in trouble. Brass edge: chosen. Darker plate: it has already acted; its letters keep full strength.
 
-The card says more the nearer you look: the frame alone from afar, then figures, then name and words. The cards of a zone are packed together inside its borders, where they cover no name, mark or other card; when there is no room they say less instead of overlapping.
+The card says more the nearer you look: the frame alone from afar, then figures, then name and words. The supply layer draws the same cards, under the name, with the same tag for a unit in trouble.
+
+The cards of a zone never leave its borders, because pressing one chooses the zone under it, and never cover a name or another card. When there is no room they say less, in this order: no words, figures under the frame, all in one line, and at last **one card for the whole zone**: the sign most of them carry, how many they are (×4), the men of all, and the days and troubles of the worst off. The mark of a battle covers no name either.
 
 These signs are later than 1936. They are used because they read best.
 
