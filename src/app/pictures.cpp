@@ -80,10 +80,13 @@ std::string days_of(int d) { return d > 99 ? "+99" : std::to_string(d); }
 
 enum Detail { kSign, kRow, kNarrow, kFigures, kWarned, kNamed };   // how much a card says: the frame alone, figures beside it in one line, below it, number, words, name
 struct Card {
-    std::string name; Side side; bool own, marked; int days; double men, ammo, manned; bool spent = false; int size = 0; std::string number{}; Battalion arm{}; int many = 1;  // manned: the share of its men it has; many: units in one card
+    std::string name; Side side; bool own, marked; int days; double men, ammo, manned; bool spent = false; int size = 0; std::string number{}; Battalion arm{}; int many = 1, worse = 0, most = 0;  // manned: the share of its men it has; many: units in one card, how many of them are in trouble (the enemy: with casualties) and the days of the best supplied
     Detail detail = kSign; float head = 0, w = 0, h = 0, tab = 0;  // head: room above the frame for the size
     std::string why{}, icons{};                            // what puts it in trouble: words, and an icon for each reason
     std::string state() const { return own ? "" : manned > 75 ? "" : manned > 45 ? "con bajas"_t : "muy castigada"_t; }  // all that is known of the enemy
+    std::string words() const { const auto s = state(); return many > 1 && !s.empty() ? put_in("{} de {}"_t, worse, many) + " " + s : s; }
+    std::string days_text() const { return many > 1 && most != days ? put_in("{} a {} d"_t, days_of(days), days_of(most)) : days_of(days) + " d"; }
+    std::string tag() const { return many > 1 || detail >= kWarned ? why : ""; }   // the words after the icons
 };
 Card make_card(const Unit& n, bool own, bool marked, bool front) {
     Card k{n.name, n.side, own, marked, own ? quiet_days(n, front) : 0, stats(n.mix).men * n.men / 100, n.ammo, n.men}; k.size = size_marks(n); k.number = number_of(n); k.arm = arm(n.mix); if (!own) return k;
@@ -92,33 +95,38 @@ Card make_card(const Unit& n, bool own, bool marked, bool front) {
     reason(n.ammo < 25, n.ammo < kDry ? "Sin munición"_t : "Poca munición"_t, 'e'); reason(n.food < 20, "Con hambre"_t, 'f'); reason(n.morale < 35, "A punto de romperse"_t, 'H'); reason(n.men < 35, "Diezmada"_t, 'g');
     return k;
 }
-// All the units of a zone in one card, when there is no room for each: how many, the men of all, and the days and troubles of the worst off.
+// All the units of a zone in one card, when there is no room for each: how many, the men of all, the days of the worst
+// and of the best supplied, and how many are in trouble, so that it never looks as if all of them were.
 Card join(const std::vector<Card>& all) {
     Card k = *std::min_element(all.begin(), all.end(), [](const Card& a, const Card& b) { return std::pair(a.days, a.ammo) < std::pair(b.days, b.ammo); });
-    k.many = int(all.size()); k.number = "×" + std::to_string(k.many); k.men = 0; k.icons.clear(); k.why.clear();
+    k.many = int(all.size()); k.number = "×" + std::to_string(k.many); k.men = 0; k.icons.clear(); k.why.clear(); k.most = k.days; double full = 0;
     std::array<int, 16> arms{};
     for (const Card& c : all) {
-        k.men += c.men; k.manned = std::min(k.manned, c.manned); k.spent = k.spent && c.spent; k.marked = k.marked || c.marked; if (c.size != k.size) k.size = 0;
+        k.men += c.men; full += c.men / std::max(1., c.manned); k.most = std::max(k.most, c.days); k.worse += c.own ? !c.icons.empty() : !c.state().empty();
+        k.spent = k.spent && c.spent; k.marked = k.marked || c.marked; if (c.size != k.size) k.size = 0;
         if (++arms[std::size_t(c.arm)] > arms[std::size_t(k.arm)]) k.arm = c.arm;
     }
+    if (k.own) k.manned = k.men / std::max(1., full); else for (const Card& c : all) k.manned = std::min(k.manned, c.manned);   // the words of the enemy are about the worst
     for (char i : std::string("efHg")) for (const Card& c : all) if (c.icons.find(i) != std::string::npos) { k.icons += i; break; }
+    if (k.own && k.worse) k.why = put_in("{} de {}"_t, k.worse, k.many);
     return k;
 }
 constexpr float kFrameW = 25, kFrameH = 15.5f, kTab = 12, kRowW = 20, kRowH = 11.5f;
 float tab_height(const Card& k) { return k.icons.empty() || k.detail == kRow ? 0 : kTab - 1; }
-float tag_width(const Card& k, float u) { return !tab_height(k) ? 0 : float(k.icons.size()) * 11 + 2 + (k.detail >= kWarned ? Canvas::width(k.why, 11.5f * u, 700) / u + 4 : 0); }
+float tag_width(const Card& k, float u) { return !tab_height(k) ? 0 : float(k.icons.size()) * 11 + 2 + (k.tag().empty() ? 0 : Canvas::width(k.tag(), 11.5f * u, 700) / u + 4); }
+float row_tag(const Card& k, float u) { return k.icons.empty() ? 0 : float(k.icons.size()) * 11 + (k.many > 1 ? Canvas::width(k.why, 11.5f * u, 700) / u + 3 : 0); }   // at the end of a card of one line
 void fit(Card& k, Detail d, float head, float u) {
     auto wide = [&](const std::string& s, float size) { return Canvas::width(s, size * u, 700) / u; };
     k.detail = d; k.head = head; k.w = kFrameW + 6; k.h = head + kFrameH + 3.5f; const std::string& no = k.number;
     if (k.many > 1 && d < kFigures) k.w += wide(no, 15) + 3;
     if (d == kRow && !k.own) k.detail = kSign;
     k.tab = tag_width(k, u);
-    if (k.detail == kRow) k.head = 0, k.h = kRowH + 3, k.w = kRowW + 12 + wide(men_of(k.men), 12.5f) + wide(days_of(k.days) + " d", 12.5f) + float(k.icons.size()) * 11 + (k.many > 1 ? wide(no, 12.5f) + 3 : 0);
-    if (d == kNarrow && k.own) k.h += 23.5f, k.w = std::max(k.w, std::max(wide(men_of(k.men), 12.5f), wide(days_of(k.days) + " d", 12.5f)) + 6);
+    if (k.detail == kRow) k.head = 0, k.h = kRowH + 3, k.w = kRowW + 12 + wide(men_of(k.men), 12.5f) + wide(k.days_text(), 12.5f) + row_tag(k, u) + (k.many > 1 ? wide(no, 12.5f) + 3 : 0);
+    if (d == kNarrow && k.own) k.h += 23.5f, k.w = std::max(k.w, std::max(wide(men_of(k.men), 12.5f), wide(k.days_text(), 12.5f)) + 6);
     if (d < kFigures) return;
     if (!no.empty()) k.w += wide(no, 15) + 3;
-    if (k.own) k.h += 12.5f, k.w = std::max(k.w, wide(men_of(k.men), 12.5f) + wide(days_of(k.days) + " d", 12.5f) + 21);
-    else if (const auto s = k.state(); !s.empty()) k.h += 12.5f, k.w = std::max(k.w, wide(s, 11.5f) + 7);
+    if (k.own) k.h += 12.5f, k.w = std::max(k.w, wide(men_of(k.men), 12.5f) + wide(k.days_text(), 12.5f) + 21);
+    else if (const auto s = k.words(); !s.empty()) k.h += 12.5f, k.w = std::max(k.w, wide(s, 11.5f) + 7);
     if (d == kNamed) {
         k.h += k.own ? 23 : 12.5f; k.w = std::max(k.w, wide(tr(k.name), 12.5f) + 7);
         if (k.own) k.w = std::max({k.w, kFrameW + 11 + (no.empty() ? 0 : wide(no, 15) + 5) + wide(put_in("{} hombres"_t, men_of(k.men)), 12.5f), wide(put_in("Munición: {} días"_t, days_of(k.days)), 12.5f) + 8, wide("si no combate"_t, 11.5f) + 8});
@@ -155,11 +163,12 @@ void draw_card(Canvas& c, const Card& k, Vec p, float u) {
     auto frame = [&](Vec f, float fw, float fh) { c.box(f.x, f.y, fw * u, fh * u, 0, {b == kMilitia ? 0xb0a06cu : 0xf0e8cdu, spent ? .75f : 1}); arm_sign(c, b, f, fw * u, fh * u, u); c.frame(f.x, f.y, fw * u, fh * u, 0, 1.5f * u, {kInk}); };
     const bool wrong = k.ammo < 25, low = k.ammo < 50; const Ink paper{k.ammo < kDry ? 0xc4210fu : 0xf7f0d9u}, ink{k.ammo < kDry ? 0xffffffu : 0xa81a0cu};   // the tag of a unit in trouble
     if (k.detail == kRow) {                                // all in one line, the reasons at its end
-        frame(p + Vec{1.5f, 1.5f} * u, kRowW, kRowH); float x = kRowW + 4.5f; const float end = k.w - 3 - float(k.icons.size()) * 11;
+        frame(p + Vec{1.5f, 1.5f} * u, kRowW, kRowH); float x = kRowW + 4.5f; const float end = k.w - 3 - row_tag(k, u);
         if (k.many > 1) x += put(k.number, x, k.h - 2.9f, 12.5f, pale) + 3;
-        figure(men_of(k.men), x, k.h - 2.9f, k.manned < 35, k.manned < 60); figure(days_of(k.days) + " d", end, k.h - 2.9f, wrong, low, Align::kRight);
+        figure(men_of(k.men), x, k.h - 2.9f, k.manned < 35, k.manned < 60); figure(k.days_text(), end, k.h - 2.9f, wrong, low, Align::kRight);
         if (bad) c.box(p.x + (end + 2) * u, p.y + u, (k.w - end - 3) * u, h - 2 * u, 0, paper);
         for (std::size_t i = 0; i < k.icons.size(); ++i) c.icon(k.icons[i], {p.x + (end + 7.5f + float(i) * 11) * u, p.y + h / 2}, 10 * u, ink);
+        if (bad && k.many > 1) put(k.why, end + 3.5f + float(k.icons.size()) * 11, k.h - 3.2f, 11.5f, ink);
         return;
     }
     float y = k.head; if (k.detail == kNamed) { put(tr(k.name), 3.5f, 11.5f, 12.5f, pale); y += 12.5f; }
@@ -171,23 +180,23 @@ void draw_card(Canvas& c, const Card& k, Vec p, float u) {
     frame(f, kFrameW, kFrameH);
     float x = 3 + kFrameW + 3.5f; const float foot = k.h - 3.6f;
     if (k.detail >= kFigures || k.many > 1) if (const auto& no = k.number; !no.empty()) x += put(no, x, y + 13.2f, 15, pale) + 4;
-    if (!k.own) { if (k.detail >= kFigures) put(k.state(), 3.5f, foot, 11.5f, pale); }
+    if (!k.own) { if (k.detail >= kFigures) put(k.words(), 3.5f, foot, 11.5f, pale); }
     else if (k.detail == kNarrow) {
-        const auto d = days_of(k.days) + " d"; const auto half = [&](const std::string& t) { return k.w / 2 - Canvas::width(t, 12.5f * u, 700) / u / 2; };
+        const auto d = k.days_text(); const auto half = [&](const std::string& t) { return k.w / 2 - Canvas::width(t, 12.5f * u, 700) / u / 2; };
         figure(men_of(k.men), half(men_of(k.men)), foot - 11.5f, k.manned < 35, k.manned < 60); figure(d, half(d), foot, wrong, low);
     } else if (k.detail == kNamed) {
         figure(put_in("{} hombres"_t, men_of(k.men)), x + 1, y + 12.5f, k.manned < 35, k.manned < 60);
         figure(put_in("Munición: {} días"_t, days_of(k.days)), 4, foot - 10.5f, wrong, low); put("si no combate"_t, 4, foot, 11.5f, pale);
     } else if (k.detail >= kFigures) {
-        figure(men_of(k.men), 3.5f, foot, k.manned < 35, k.manned < 60); const auto d = days_of(k.days) + " d"; const float l = Canvas::width(d, 12.5f * u, 700) / u;
+        figure(men_of(k.men), 3.5f, foot, k.manned < 35, k.manned < 60); const auto d = k.days_text(); const float l = Canvas::width(d, 12.5f * u, 700) / u;
         figure(d, k.w - 3.5f, foot, wrong, low, Align::kRight); c.icon('e', {p.x + (k.w - 9.5f - l) * u, p.y + (foot - 4.2f) * u}, 10 * u, pale);
     }
     if (!bad) return;
-    const float tw = k.tab; float tx = p.x + (k.w - tw) / 2 * u; const float ty = p.y - (kTab - 1) * u;   // in trouble: a paper tag on the top edge
+    const float tw = k.tab; float tx = p.x + std::max(0.f, k.w - tw) / 2 * u; const float ty = p.y - (kTab - 1) * u;   // in trouble: a paper tag on the top edge
     c.box(tx, ty, tw * u, kTab * u, 0, {kInk}); c.box(tx + u, ty + u, (tw - 2) * u, (kTab - 2) * u, 0, paper);
     tx += 6.5f * u;
     for (char i : k.icons) c.icon(i, {tx, ty + kTab / 2 * u}, 10 * u, ink), tx += 11 * u;
-    if (k.detail >= kWarned) c.text(k.why, {tx - 4 * u, ty + 9.8f * u}, 11.5f * u, 700, ink, Align::kLeft);
+    if (!k.tag().empty()) c.text(k.tag(), {tx - 4 * u, ty + 9.8f * u}, 11.5f * u, 700, ink, Align::kLeft);
 }
 // The cards of one zone, packed together.
 struct Group {
@@ -253,8 +262,8 @@ void App::draw(CanvasElement& e, Canvas& c, Rml::Vector2f size) {
     if (id == "links") draw_links(c, e);
     if (const Incident* i = incident(inset_); id == "inset" && i) {   // the same map, looking closely at one spot
         const Camera keep = cam_; const Point p = spot(*i); cam_.k = 1.15f * ctx_->GetDensityIndependentPixelRatio(); cam_.x = size.x / 2 - p.x * cam_.k; cam_.y = size.y / 2 - p.y * cam_.k;
-        const Layer was = layer_; layer_ = i->kind == Kind::kBattle || i->kind == Kind::kStrike ? Layer::kTroops : Layer::kSupply; cam_ready_ = true;
-        draw_map(c, size); cam_ = keep; layer_ = was;
+        const Layer was = layer_; const auto on_map = hits_; layer_ = i->kind == Kind::kBattle || i->kind == Kind::kStrike ? Layer::kTroops : Layer::kSupply; cam_ready_ = true;
+        draw_map(c, size); cam_ = keep; layer_ = was; hits_ = on_map;
     }
 }
 
@@ -265,7 +274,7 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
     auto S = [&](Point p) { return Vec{p.x * k + cam_.x, p.y * k + cam_.y}; };
     auto line = [&](const std::vector<Point>& p) { std::vector<Vec> v; v.reserve(p.size()); for (Point q : p) v.push_back(S(q)); return v; };
     const Side me = g_.player; const bool supply = layer_ == Layer::kSupply;
-    c.box(0, 0, size.x, size.y, 0, {0x8e9270});
+    c.box(0, 0, size.x, size.y, 0, {0x8e9270}); hits_.clear();
 
     std::vector<std::vector<Vec>> shape(kZones);
     for (int z = 0; z < kZones; ++z) { shape[z].reserve(shapes_[z].size()); for (Vec p : shapes_[z]) shape[z].push_back(S({p.x, p.y})); }
@@ -409,7 +418,10 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
         }
         for (const Place& q : memo[0].second) {
             const Rect r = moved(q.box(), cam_.x, cam_.y); cards.push_back(r); if (r.x0 > size.x || r.y0 > size.y || r.x1 < 0 || r.y1 < 0) continue;
-            for (std::size_t j = 0; j < q.group.cards.size(); ++j) draw_card(c, q.group.cards[j], Vec{cam_.x, cam_.y} + q.at + q.group.at[j] * q.v, q.v);
+            for (std::size_t j = 0; j < q.group.cards.size(); ++j) {
+                const Card& x = q.group.cards[j]; const Vec at = Vec{cam_.x, cam_.y} + q.at + q.group.at[j] * q.v; draw_card(c, x, at, q.v);
+                hits_.push_back({at.x, at.y - tab_height(x) * q.v, at.x + std::max(x.w, x.tab) * q.v, at.y + x.h * q.v});
+            }
         }
         c.layer();
     }
@@ -428,6 +440,7 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
             for (std::size_t j = 0; j < t.size(); ++j) {
                 const std::size_t line_no = j / row, in_row = line_no ? t.size() - row : row;
                 const float x = p.x + (-float(in_row) * 15.5f + float(j % row) * 31 + 15.5f) * u, y = p.y + (-(t.size() > row ? 31.f : 14.f) + float(line_no) * 31) * u;
+                hits_.push_back({x - 15.5f * u, y - 15.5f * u, x + 15.5f * u, y + 15.5f * u});
                 c.box(x - 15.5f * u, y - 15.5f * u, 31 * u, 31 * u, 8 * u, {t[j].ghost ? 0x8a5a1cu : 0xe9dfbfu}); c.box(x - 13.5f * u, y - 13.5f * u, 27 * u, 27 * u, 6.5f * u, {t[j].color});
                 if (t[j].harm > 0) { const float h = 27 * u * t[j].harm; c.box(x - 13.5f * u, y + 13.5f * u - h, 27 * u, h, 3 * u, {0x2a1512, .62f}); }
                 c.icon(t[j].icon, {x, y}, 19 * u, {t[j].ghost ? 0x8a5a1cu : 0xffffffu});
@@ -441,6 +454,7 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
             }
             if (t.empty() && tool_ < 0) c.circle(p, 5 * u, {kInk});
         }
+        { const Rect n = moved(name_box(z, k, u), cam_.x, cam_.y); hits_.push_back({n.x0, n.y0, n.x1, n.y1}); }
         c.text(i.name, p + Vec{name_shift(z).x, name_shift(z).y} * u, name_size(z) * u, i.value >= 3 ? 700 : 600, {0x1c1f15}, Align::kCentre, {kPaper, .95f}, 2.1f * u);
         if (z == kMadrid && g_.madrid_lines < 3) for (int j = 0; j < 3; ++j) c.box(p.x + (float(j) * 20 - 28) * u, p.y + 40 * u, 16 * u, 7 * u, 3 * u, {j < g_.madrid_lines ? kGreen : kRed});
         if (tool_ >= 0 && tool_ < kBuildings && own && i.site != kNoGood && kBuildingInfo[tool_].site == i.site) { c.circle({p.x + 40 * u, p.y - 34 * u}, 11 * u, {0xffffff}); c.circle({p.x + 40 * u, p.y - 34 * u}, 9 * u, {kGoodInfo[i.site].color}); }
@@ -465,7 +479,7 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
                 for (const Rect& r : busy) q += 12 * std::max(0.f, std::min(r.x1, m.x + w / 2) - std::max(r.x0, m.x - w / 2)) * std::max(0.f, std::min(r.y1, m.y + 11 * u) - std::max(r.y0, m.y - 11 * u)) / u;
                 if (q < cost) cost = q, best = m;
             }
-            busy.push_back({best.x - w / 2, best.y - 11 * u, best.x + w / 2, best.y + 11 * u});
+            busy.push_back({best.x - w / 2, best.y - 11 * u, best.x + w / 2, best.y + 11 * u}); hits_.push_back({best.x - w / 2, best.y - 11 * u, best.x + w / 2, best.y + 11 * u, int(e)});
             c.box(best.x - w / 2, best.y - 11 * u, w, 22 * u, 11 * u, {f_.t.stuck[e] > 0 ? kRed : f_.t.used[e] / f_.capacity[e] > .75 ? 0xa86c00 : 0x3b4722});
             c.text(t, {best.x, best.y + 5 * u}, 14.5f * u, 700, {0xffffff});
         }
@@ -501,9 +515,10 @@ Point App::spot(const Incident& i) const {
     }
     return places[0];
 }
-int App::incident_at(Vec s) const {
-    const float r = 17 * ctx_->GetDensityIndependentPixelRatio(); int best = 0;
-    for (const Incident& i : g_.incidents) if (marked_on_map(i)) { const Point p = spot(i); if (std::hypot(p.x * cam_.k + cam_.x - s.x, p.y * cam_.k + cam_.y - s.y) < r) best = i.id; }
+const App::Hit* App::hit_at(Vec s) const { for (auto h = hits_.rbegin(); h != hits_.rend(); ++h) if (s.x >= h->x0 && s.x <= h->x1 && s.y >= h->y0 && s.y <= h->y1) return &*h; return nullptr; }
+int App::incident_at(Vec s) const {                        // the mark itself, and a little around it where nothing else is drawn
+    const float near = 17 * ctx_->GetDensityIndependentPixelRatio(); int best = 0; const bool taken = hit_at(s);
+    for (const Incident& i : g_.incidents) if (marked_on_map(i)) { const Point p = spot(i); const float r = mark_radius(i) * symbol_size(); if (std::hypot(p.x * cam_.k + cam_.x - s.x, p.y * cam_.k + cam_.y - s.y) < (taken ? r : std::max(r, near))) best = i.id; }
     return best;
 }
 

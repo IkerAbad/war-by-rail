@@ -56,7 +56,7 @@ private:
     // screens, as RML text
     std::string rml_start() const, rml_header() const, rml_nav() const, rml_left() const, rml_right() const, rml_works() const, rml_chain() const, rml_divisions() const, rml_home() const, rml_research() const, rml_reports() const, rml_help() const;
     std::string rml_zone() const, rml_edge() const, rml_site(const Site& s) const, rml_unit(const Unit& u) const, rml_battle(const Battle& b, bool ours) const, rml_toll(const std::vector<Toll>& t) const, incident_title(const Incident& i) const, incident_brief(const Incident& i) const;
-    const Incident* incident(int id) const; Point spot(const Incident& i) const; int incident_at(Vec s) const; bool marked_on_map(const Incident& i) const; float mark_radius(const Incident& i) const; float symbol_size() const;
+    const Incident* incident(int id) const; Point spot(const Incident& i) const; int incident_at(Vec s) const; struct Hit { float x0, y0, x1, y1; int edge = -1; }; const Hit* hit_at(Vec s) const; bool marked_on_map(const Incident& i) const; float mark_radius(const Incident& i) const; float symbol_size() const;
 
     Rml::Context* ctx_; Rml::ElementDocument* doc_ = nullptr; std::string save_file_;
     std::unique_ptr<Rml::EventListener> listener_;
@@ -73,6 +73,7 @@ private:
     std::string dialog_; std::vector<std::string> queue_; Rml::Element* tip_for_ = nullptr;
     std::unique_ptr<Atlas> atlas_;                         // only while the big map is open
     std::vector<std::vector<Vec>> shapes_; std::vector<std::vector<int>> triangles_;
+    std::vector<Hit> hits_;                                // what is drawn over the railways of the map, in its window: the last one is on top
 };
 
 class CanvasElement : public Rml::Element {

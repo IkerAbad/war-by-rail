@@ -369,7 +369,8 @@ void App::on_event(Rml::Event& e) {
         if (!trains_.empty()) return queue("endweek");     // a click skips the animation
         if (!click) return;
         if (const int i = tool_ < 0 ? incident_at(q) : 0) return queue(put_in("incident {}", i));
-        if (const int s = layer_ == Layer::kSupply && tool_ < 0 ? edge_at(q) : -1; s >= 0) return queue(put_in("edge {}", s));
+        const Hit* top = hit_at(q);                        // a card, a name or a number drawn over a railway takes the click
+        if (const int s = layer_ == Layer::kSupply && tool_ < 0 ? top ? top->edge : edge_at(q) : -1; s >= 0) return queue(put_in("edge {}", s));
         const int z = zone_at(q);
         if (z >= 0) { if (g_.over) { select_zone(z); refresh(); } else queue(put_in("zone {}", z)); }
         return;

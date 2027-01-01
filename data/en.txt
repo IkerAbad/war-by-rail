@@ -3126,3 +3126,6 @@ Ammunition: {} days
 
 si no combate
 if it does not fight
+
+{} a {} d
+{} to {} d
