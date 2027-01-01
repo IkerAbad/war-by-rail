@@ -47,10 +47,6 @@ string button(string_view action, string_view text, string_view cls = "b", bool 
 string link(string_view action, string_view text) { return button(action, text, "x"); }
 // A division in figures and words, never bars. The thresholds of the colours are the ones of its card on the map.
 string marked(double v, double low, double mid, string_view text) { const Health h = health(v, low, mid); return h == Health::kGood ? string(text) : put_in("<span class=\"{}\">{}</span>", css(h), text); }
-string morale_word(double m) {
-    static constexpr const char* word[] = {"con ganas de atacar", "firme", "cansada", "inquieta", "a punto de romperse", "en desbandada"};
-    return tr(word[m >= 85 ? 0 : m >= 70 ? 1 : m >= 55 ? 2 : m >= 35 ? 3 : m >= 15 ? 4 : 5]);   // below 35 the card of the map says it too
-}
 string days(int d) { return d == 1 ? string("1 día"_t) : put_in("{} días"_t, days_of(d)); }
 string men_now(const Unit& u) { return marked(u.men, 35, 60, men_of(stats(u.mix).men * u.men / 100)); }
 string figures(const Unit& u, bool front) {
@@ -567,7 +563,7 @@ string App::rml_battle(const Battle& b, bool ours) const {
 void App::show_attack() {
     const auto C = can_attack(target_); std::vector<int> A; for (int i : C) if (attackers_.count(g_.units[i].id)) A.push_back(i);
     string h = put_in("<h2>Ataque a {}</h2><div class=\"two\"><div class=\"grow\"><h3>Quién va</h3>"_t, zname(target_));
-    for (int i : C) { const Unit& u = g_.units[i]; const bool on = attackers_.count(u.id), off = !on && A.size() >= 5; h += put_in("<div class=\"pick\"><button class=\"check {} {}\" {}><i class=\"ic\">{}</i></button><div class=\"grow\"><b>{}</b><small>desde {}, munición para {}, moral {}</small></div><span class=\"dot {}\"/></div>"_t, on ? "on" : "", off ? "off" : "", off ? "" : put_in("a=\"pick {}\"", u.id), on ? "v" : " ", esc(tr(u.name)), zname(u.zone), days(quiet_days(u, g_.front(u.zone))), morale_word(u.morale), css(health(u))); }
+    for (int i : C) { const Unit& u = g_.units[i]; const bool on = attackers_.count(u.id), off = !on && A.size() >= 5; h += put_in("<div class=\"pick\"><button class=\"check {} {}\" {}><i class=\"ic\">{}</i></button><div class=\"grow\"><b>{}</b><small>desde {}, munición para {} si no combate, moral {}</small></div><span class=\"dot {}\"/></div>"_t, on ? "on" : "", off ? "off" : "", off ? "" : put_in("a=\"pick {}\"", u.id), on ? "v" : " ", esc(tr(u.name)), zname(u.zone), days(quiet_days(u, g_.front(u.zone))), morale_word(u.morale), css(health(u))); }
     h += put_in("<div class=\"pick\"><button class=\"check {}\" a=\"keep\"><i class=\"ic\">{}</i></button><span class=\"grow\">Si ganas, no dejar vacía ninguna zona del frente</span></div></div><div class=\"grow\">"_t, keep_front_ ? "on" : "", keep_front_ ? "v" : " ");
     h += "<h3>Cómo</h3><div class=\"opts\">"_t;
     for (auto [p, t, tip] : {std::tuple{kPlainAttack, "Normal"_t, "Sin ventajas ni costes"_t}, {kBarrage, "Con artillería"_t, "Tus cañones rinden un 60 % más. Gastas casi el doble de munición"_t}, {kNightAttack, "De noche"_t, "Dos trincheras menos y sin castigo por el río. Atacas un 12 % peor"_t}}) h += button(put_in("plan {}", int(p)), put_in("<b>{}</b><small>{}</small>", t, tip), plan_ == p ? "opt on" : "opt");

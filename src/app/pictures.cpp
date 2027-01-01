@@ -4,6 +4,7 @@
 #include "atlas.hpp"
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <cmath>
 #include <iterator>
 #include <numbers>
@@ -20,6 +21,10 @@ std::string men_of(double men) { return number(std::round(men / 10) * 10); }
 int quiet_days(const Unit& n, bool front) { return int(std::max(0., n.ammo - kDry) / ((front ? 9 : 2) * (n.care == kSaving ? .6 : 1)) * 7 + 1e-6); }
 int food_days(const Unit& n) { return int(std::max(0., n.food - kStarved) / (24 * (n.care == kSaving ? .6 : 1)) * 7 + 1e-6); }
 std::string days_of(int d) { return d > 99 ? "+99" : std::to_string(d); }
+std::string morale_word(double m) {                        // from best to worst; the card only speaks below 35
+    static constexpr const char* word[] = {"con ganas de atacar", "firme", "cansada", "inquieta", "a punto de romperse", "en desbandada"};
+    return tr(word[m >= 85 ? 0 : m >= 70 ? 1 : m >= 55 ? 2 : m >= 35 ? 3 : m >= 15 ? 4 : 5]);
+}
 
 namespace {
 constexpr std::uint32_t kInk = 0x1c1f15, kPaper = 0xe9dfbf, kAmber = 0xd9a92f;
@@ -97,8 +102,9 @@ struct Card {
 Card make_card(const Unit& n, bool own, bool marked, bool front) {
     Card k{n.name, n.side, own, marked, own ? quiet_days(n, front) : 0, stats(n.mix).men * n.men / 100, n.ammo, n.men}; k.size = size_marks(n); k.number = number_of(n); k.arm = arm(n.mix); if (!own) return k;
     k.spent = !n.ready;
+    std::string mood = morale_word(n.morale); mood[0] = char(std::toupper(static_cast<unsigned char>(mood[0])));
     auto reason = [&](bool bad, std::string why, char icon) { if (bad) { if (k.why.empty()) k.why = std::move(why); k.icons += icon; } };
-    reason(n.ammo < 25, n.ammo < kDry ? "Sin munición"_t : "Poca munición"_t, 'e'); reason(n.food < 20, "Con hambre"_t, 'f'); reason(n.morale < 35, "A punto de romperse"_t, 'H'); reason(n.men < 35, "Diezmada"_t, 'g');
+    reason(n.ammo < 25, n.ammo < kDry ? "Sin munición"_t : "Poca munición"_t, 'e'); reason(n.food < 20, "Con hambre"_t, 'f'); reason(n.morale < 35, mood, 'H'); reason(n.men < 35, "Diezmada"_t, 'g');
     return k;
 }
 // All the units of a zone in one card, when there is no room for each: how many, the men of all, the days of the worst
