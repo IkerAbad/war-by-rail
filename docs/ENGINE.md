@@ -26,14 +26,20 @@ player, computer, network  --give(order)-->  World  --tick()-->  World + events 
 5. **The forecast is the game.** `ahead()` runs the same rules on a copy, so what the player is told is what will happen if nobody interferes.
 6. **Fast.** A whole war with 74 services and almost 500 trains takes about 4 seconds.
 
+## The railways
+
+There are two networks, broad (1668 mm) and narrow (everything narrower, as one), and they never join. Each has its own track on the map, its own locomotives in every depot and its own trains; a service says which one it runs on. Goods change gauge only by way of a depot: one train unloads them into its stock and another, of the other gauge, takes them on from there at its own hour. The transfer itself costs no time or men yet.
+
+The map keeps, for each gauge, which sides of each hexagon the track crosses and where it is double, plus the stations. `tools/hexmap.py` lays a real course on it and describes the file. At 4 km two lines of the same gauge that share a hexagon are joined, whether or not they met there. No rule looks at stations yet.
+
 ## An hour
 
 `tick()` runs the systems in a fixed order: repair lines, send trains, move them, and only then advance the clock. A new system takes its place in that list.
 
 - A goods train needs 12 minutes for 4 km on the plain and up to 24 in high mountains.
-- A single track takes 2 trains an hour on each stretch, a double one 6. Priority decides who goes first.
+- A single track takes 2 trains an hour on each stretch, a double one 6, counted apart for each gauge. Priority decides who goes first.
 - A train needs a locomotive and coal for the round trip. Without them it waits, and the delay shows when it arrives.
-- A cut is one side of one hexagon. Trains look for another way; if there is none they stop, and go on once it is mended. Going round counts as being late.
+- A cut is one side of one hexagon, on one gauge. Trains look for another way; if there is none they stop, and go on once it is mended. Going round counts as being late.
 - A train whose depot is lost turns back with its load. An engine returns to its own depot, and only joins another if its own is lost or the enemy is in between.
 - A captured hexagon takes the trains on it, and the depot with all it holds.
 
@@ -57,7 +63,9 @@ One thing per line, `#` for comments, `_` for spaces in names, loads in tonnes:
 ```
 date 1936 7 20
 depot Valencia engines 12 food 4000 coal 2500
+depot Bilbao engines 6 narrow 4 coal 2500
 train Valencia Madrid every 12 at 6 priority 1 food 220 fuel 30
+train Bilbao Santander narrow every 24 at 6 priority 1 food 50
 ```
 
 A mistake is reported with its line number.

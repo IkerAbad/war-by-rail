@@ -17,7 +17,7 @@ constexpr int kSingleTrack = 2, kDoubleTrack = 6;           // trains an hour on
 constexpr std::size_t kLogLimit = 20000;
 
 // --- orders ---------------------------------------------------------------------------
-struct AddService { int from, to; Load load; int every, first, priority = 1; };
+struct AddService { int from, to; Load load; int every, first, priority = 1; Gauge gauge = kBroad; };
 struct SetService { int id, priority; bool running; };
 struct RemoveService { int id; };                           // trains already out finish their trip
 using Order = std::variant<AddService, SetService, RemoveService>;
@@ -37,15 +37,16 @@ public:
     World ahead(const World& w, int hours);                 // its log holds only what is to come
 
     // --- what other systems do to the railway
-    void cut(World& w, int link, int hours);
+    void cut(World& w, int link, int hours, Gauge gauge = kBroad);
     void capture(World& w, int hex, Holder side);
 
     // --- asking
     int link(int hex, int side) const;                      // one number for a stretch of line, from either end; -1 outside
     int link_between(int a, int b) const;
-    bool open(const World& w, int a, int b, Holder side) const;  // can a train of that side pass?
+    bool open(const World& w, int a, int b, Holder side, Gauge gauge = kBroad) const;  // can a train of that side pass?
     int minutes(int a, int b) const { (void)a; return minutes_to(map_, b); }
-    std::vector<std::int32_t> way(const World& w, int a, int b, Holder side, bool mended = false);  // the quickest, or empty; mended: as if nothing were cut
+    // the quickest on one gauge, or empty; mended: as if nothing were cut
+    std::vector<std::int32_t> way(const World& w, int a, int b, Holder side, bool mended = false, Gauge gauge = kBroad);
     int minutes(const std::vector<std::int32_t>& path, std::size_t from = 0) const;
 
 private:

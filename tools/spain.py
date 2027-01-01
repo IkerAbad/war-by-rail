@@ -14,6 +14,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, maximum_filte
 import shapely
 from shapely.geometry import LineString, Point, box, shape
 from shapely.ops import unary_union
+import hexmap
 
 SRC, SIZE = sys.argv[1], float(sys.argv[2]) / 1000 if len(sys.argv) > 2 else 4.0
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
@@ -21,23 +22,10 @@ WEST, EAST, SOUTH, NORTH = -632, 652, -588, 492              # kilometres from 4
 ROW = SIZE * math.sqrt(3) / 2
 W, H = int((EAST - WEST) / SIZE), int((NORTH - SOUTH) / ROW)
 
-# Lambert conformal conic, true at 37.5 N and 42 N
-R, F1, F2, F0 = 6371.0, *map(math.radians, (37.5, 42, 40))
-tn = lambda f: np.tan(math.pi / 4 + np.asarray(f) / 2)
-CN = math.log(math.cos(F1) / math.cos(F2)) / math.log(tn(F2) / tn(F1)); CF = math.cos(F1) * tn(F1) ** CN / CN; R0 = R * CF / tn(F0) ** CN
-def km(lon, lat):
-    r = R * CF / tn(np.radians(lat)) ** CN; a = CN * np.radians(np.asarray(lon) + 3.0)
-    return r * np.sin(a), R0 - r * np.cos(a)
+km = np.vectorize(hexmap.km)                                  # projection, grid and file: tools/hexmap.py
 def flat(g): return shapely.transform(g, lambda c: np.column_stack(km(c[:, 0], c[:, 1])))
-def centre(c, r): return WEST + (c + .5 + .5 * (r & 1)) * SIZE, NORTH - (r + .667) * ROW
-def cell(x, y):
-    r0 = (NORTH - y) / ROW - .667; best = None
-    for r in (math.floor(r0), math.ceil(r0)):
-        c = round((x - WEST) / SIZE - .5 - .5 * (r & 1)); X, Y = centre(c, r); d = (X - x) ** 2 + (Y - y) ** 2
-        if best is None or d < best[0]: best = d, c, r
-    return best[1], best[2]
-def around(c, r):                                            # E, NE, NW, W, SW, SE
-    s = r & 1; return ((c + 1, r), (c + s, r - 1), (c + s - 1, r - 1), (c - 1, r), (c + s - 1, r + 1), (c + s, r + 1))
+grid = hexmap.Grid(W, H, SIZE, WEST, NORTH)
+centre, cell, around = grid.centre, grid.cell, grid.around
 def features(name): return json.load(open(f'{SRC}/ne_10m_{name}.geojson'))['features']
 
 window = box(-13, 33.5, 7, 45.5)
@@ -131,23 +119,20 @@ def path(a, b, per_metre, shared):
     out = [b]
     while out[-1] != a: out.append(came[out[-1]])
     return out[::-1]
-def lay(way, *grids):
-    for a, b in zip(way, way[1:]):
-        for g in grids: g[a[1], a[0]] |= 1 << around(*a).index(b); g[b[1], b[0]] |= 1 << around(*b).index(a)
-rail, double, road = (np.zeros((H, W), np.uint8) for _ in range(3)); length = 0
-for line in open(f'{ROOT}/spain/rail.txt', encoding='utf-8'):
-    if line[0] == '#' or not line.strip(): continue
-    kind, line = (line[0], line[2:]) if line[:2] in ('d ', 'n ') else ('', line)
-    s = [x.strip() for x in line.split(',')]
-    for a, b in zip(s, s[1:]):
+rail, double, narrow, narrow_double, road = (np.zeros((H, W), np.uint8) for _ in range(5)); length = 0; stations = []
+layers = (rail, double), (narrow, narrow_double)              # by gauge, which never join
+lines = list(hexmap.read_rails(f'{ROOT}/spain/rail.txt'))
+hexmap.lay_real(grid, [l for l in lines if l[0] != 'towns'], lambda c, r: is_land[r, c], layers, stations)
+for _, gauge, twice, names_on in (l for l in lines if l[0] == 'towns'):
+    for a, b in zip(names_on, names_on[1:]):
         if a not in where or b not in where: print('rail:', a, b); continue
         if math.dist(centre(*where[a]), centre(*where[b])) > 150: sys.exit(f'{a} and {b} are too far apart to be neighbours on a line: is one of them another town with the same name?')
-        w = path(where[a], where[b], .03, rail); length += len(w) - 1; lay(w, rail, *([double] if kind == 'd' else []))
+        w = path(where[a], where[b], .03, layers[gauge][0]); length += len(w) - 1; hexmap.lay(w, around, *layers[gauge][:1 + twice])
 main = [(n, where[n]) for n, c, r, p, f in towns if n in where]
 for i, (n, a) in enumerate(main):                           # roads: each town with its natural neighbours
     A = np.array(centre(*a)); D = sorted((math.dist(A, centre(*b)), j) for j, (_, b) in enumerate(main) if j != i)[:14]
     for d, j in D:
-        if j > i and d < 190 and not any(max(math.dist(A, centre(*main[q][1])), math.dist(centre(*main[j][1]), centre(*main[q][1]))) < d * .92 for _, q in D if q != j): lay(path(a, main[j][1], .02, road), road)
+        if j > i and d < 190 and not any(max(math.dist(A, centre(*main[q][1])), math.dist(centre(*main[j][1]), centre(*main[q][1]))) < d * .92 for _, q in D if q != j): hexmap.lay(path(a, main[j][1], .02, road), around, road)
 
 # --- who held what on 20 July 1936, by province with its exceptions ---------------------
 NOBODY, REPUBLIC, NATIONAL, NEUTRAL = range(4)
@@ -187,15 +172,11 @@ rgb[(away > 0) & (away < 1.1)] *= .86
 Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save(f'{ROOT}/spain.png', optimize=True)
 
 # --- files -------------------------------------------------------------------------
-text = lambda s: struct.pack('<B', len(s.encode())) + s.encode()
-with open(f'{ROOT}/spain.map', 'wb') as f:
-    f.write(b'HEX1' + struct.pack('<hhfffffH', W, H, SIZE, WEST, EAST, SOUTH, NORTH, len(provinces)) + b''.join(map(text, provinces)))
-    for g in (terrain, owner, province, river, rail, double, road): f.write(g.tobytes())
-    f.write(np.clip(elevation, 0, 4000).astype('<i2').tobytes())
-    parts = [(s, np.asarray(p.simplify(.4).coords)) for n, s, g in water for p in ([g] if g.geom_type == 'LineString' else getattr(g, 'geoms', [])) if p.geom_type == 'LineString' and p.length > 4]
-    f.write(struct.pack('<H', len(parts)))
-    for s, p in parts: f.write(struct.pack('<BH', int(s), len(p)) + p.astype('<f4').tobytes())
-    f.write(struct.pack('<H', len(towns)))
-    for n, c, r, p, fl in towns: f.write(struct.pack('<hhHB', c, r, p, fl) + text(n))
+parts = [(s, np.asarray(p.simplify(.4).coords)) for n, s, g in water for p in ([g] if g.geom_type == 'LineString' else getattr(g, 'geoms', [])) if p.geom_type == 'LineString' and p.length > 4]
+rest = struct.pack('<H', len(parts)) + b''.join(struct.pack('<BH', int(s), len(p)) + p.astype('<f4').tobytes() for s, p in parts)
+rest += struct.pack('<H', len(towns)) + b''.join(struct.pack('<hhHB', c, r, p, fl) + hexmap.text(n) for n, c, r, p, fl in towns)
+hexmap.write(f'{ROOT}/spain.map', (W, H, SIZE, WEST, EAST, SOUTH, NORTH), provinces,
+             [g.tobytes() for g in (terrain, owner, province, river, rail, double, road, narrow, narrow_double)],
+             np.clip(elevation, 0, 4000).astype('<i2').tobytes(), rest, stations)
 n = is_land & (province > 0)
 print('land', is_land.sum(), 'Spain', n.sum(), 'terrain', np.bincount(terrain[n], minlength=7), 'owner', np.bincount(owner[n]), 'towns', len(towns), 'rail km', length * SIZE, 'files', [os.path.getsize(f'{ROOT}/{x}') for x in ('spain.map', 'spain.png')])
