@@ -51,7 +51,9 @@ Amber figure: low. Red on paper: in trouble. Brass edge: chosen. Darker plate: i
 
 The card says more the nearer you look: the frame alone from afar, then figures, then name and words. The supply layer draws the same cards, under the name, with the same tag for a unit in trouble.
 
-The cards of a zone never leave its borders, because pressing one chooses the zone under it, and never cover a name or another card. When there is no room they say less, in this order: no words, figures under the frame, all in one line, and at last **one card for the whole zone**: the sign most of them carry, how many they are (×4), the men of all, and the days and troubles of the worst off. The mark of a battle covers no name either.
+The cards of a zone never leave its borders, because pressing one chooses the zone under it, and never cover a name or another card. When there is no room they say less, in this order: no words, figures under the frame, all in one line, and at last **one card for the whole zone**: the sign most of them carry, how many they are (×4), the men of all, the days of the worst and of the best supplied (0 to 66 d), and on the tag how many are in trouble (1 of 4). The mark of a battle covers no name either.
+
+What is seen on top takes the click: a mark, then the number of a railway, a name, a building or a card, and last the railway under them.
 
 These signs are later than 1936. They are used because they read best.
 
