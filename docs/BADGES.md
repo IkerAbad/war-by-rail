@@ -51,6 +51,15 @@ The sample picture of 1 January 2027 puts the arms of Savoy on the XII Brigade o
 - **Never drawn:** the swastika, the eagle that holds it, runes, the skull of the tank crews, or the standard given to the Condor Legion in 1939.
 - German law forbids the signs of the Nazi organisations, such as the swastika and the SS runes ([German media authority][bzkj]). That text does not mention the black cross either way. Whether the cross is safe for sale in Germany is `pending`: ask a lawyer before Steam.
 
+## Keys for the data
+
+One word per badge, so that units, ships, cargoes and drawings speak of the same thing. Proposed here, in the form the unit data accepts (small letters, digits, `_` and `-`).
+
+- **Country:** `albania argentina australia austria belgium bolivia bulgaria canada china costa_rica cuba czechoslovakia denmark el_salvador estonia finland france germany greece guatemala hungary ireland italy japan latvia lithuania luxembourg mexico morocco morocco_spanish netherlands new_zealand nicaragua norway panama paraguay philippines poland portugal romania soviet_union spain sweden switzerland turkey united_kingdom united_states vatican yugoslavia`
+- **Corps:** `legion regulares ifni mehal_la requete falange euzkadi catalonia estat_catala cnt_fai poum pce psoe ugt jsu izquierda_republicana carabineros asalto guardia_civil guardia_republicana international`
+- **Bodies:** `non_intervention league red_cross`
+- **No second key for Germans and Italians.** The country is the same. The side decides the badge: see the two cases above. The same goes for `spain`, by side and date.
+
 ## Spain
 
 Needed for trade, ships, diplomacy and reports. Ordinary Spanish units carry no badge.
