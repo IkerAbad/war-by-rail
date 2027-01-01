@@ -151,10 +151,10 @@ void draw_card(Canvas& c, const Card& k, Vec p, float u) {
     const float w = k.w * u, h = k.h * u; const bool spent = k.spent, bad = !k.icons.empty(); const Battalion b = k.arm;
     if (k.marked) c.box(p.x - 3 * u, p.y - 3 * u, w + 6 * u, h + 6 * u, 0, {kInk}), c.box(p.x - 2 * u, p.y - 2 * u, w + 4 * u, h + 4 * u, 0, {0xf0c04a});
     else if (!spent) c.box(p.x + 1.6f * u, p.y + 1.6f * u, w, h, 0, {kInk, .4f});
-    c.box(p.x, p.y, w, h, 0, {kInk}); c.box(p.x + u, p.y + u, w - 2 * u, h - 2 * u, 0, {kSideColor[k.side]});
+    c.box(p.x, p.y, w, h, 0, {kInk}); c.box(p.x + u, p.y + u, w - 2 * u, h - 2 * u, 0, {kSideLook[k.side].plate});
     c.box(p.x + u, p.y + u, w - 2 * u, u, 0, {0xffffff, .3f}); c.box(p.x + u, p.y + u, u, h - 2 * u, 0, {0xffffff, .2f}); c.box(p.x + u, p.y + h - 2 * u, w - 2 * u, u, 0, {0x000000, .3f});
     if (spent) c.box(p.x, p.y, w, h, 0, {0x3a3d30, .45f});
-    const Ink pale{0xfbf5e2}, amber{0xffd873};
+    const Ink pale{kSideLook[k.side].ink}, amber{kSideLook[k.side].low};
     auto put = [&](const std::string& s, float x, float y, float size, Ink ink, Align a = Align::kLeft) { return c.text(s, {p.x + x * u, p.y + y * u}, size * u, 700, ink, a) / u; };
     auto figure = [&](const std::string& s, float x, float y, bool wrong, bool low, Align a = Align::kLeft) {   // a wrong one is written in red on paper
         if (wrong) { const float l = Canvas::width(s, 12.5f * u, 700) / u, left = a == Align::kLeft ? x : x - l; c.box(p.x + (left - 1.5f) * u, p.y + (y - 10) * u, (l + 3) * u, 11.5f * u, 0, {0xf0e8cd}); }
@@ -332,7 +332,7 @@ void App::draw_map(Canvas& c, Rml::Vector2f size) {
         if (tool_ >= 0) { const bool ok = fits(z); c.mesh(shape[z], triangles_[z], {ok ? 0x2f9a5au : 0x1b2531u, ok ? .42f : .36f}); }
         else if (go[z]) c.mesh(shape[z], triangles_[z], {0x3f9d5c, .5f});
         else if (hit[z]) c.mesh(shape[z], triangles_[z], {0xd8301f, .52f});
-        else if (!own) c.mesh(shape[z], triangles_[z], {kSideColor[other(me)], .34f});
+        else if (!own) c.mesh(shape[z], triangles_[z], {kSideLook[other(me)].plate, .34f});
         else if (supply && !covered[z]) c.mesh(shape[z], triangles_[z], {kRed, g_.stacked(z) ? .32f : .1f});
         c.line(shape[z], std::max(1.f, 1.3f * k), {0x3c3d28, .55f}, true);
     }

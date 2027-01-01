@@ -103,5 +103,8 @@ char good_icon(Good g); char site_icon(Building k);
 enum class Health { kGood, kWarn, kBad };
 Health health(const Unit& u); Health health(double v, double low = 35, double mid = 60);
 const char* css(Health h); std::uint32_t health_color(Health h);
-constexpr std::uint32_t kSideColor[2] = {0x9a2f22, 0x34506a};
+// The colours of the two sides. They are written here and nowhere else: to change a side, change its line.
+struct SideLook { std::uint32_t plate, ink, low; };         // its own colour, and the letters and the low figures written on it
+constexpr SideLook kSideLook[2] = {{0x9a2f22, 0xfbf5e2, 0xffd873}, {0x34506a, 0xfbf5e2, 0xffd873}};   // as in Side
+constexpr std::uint32_t kSideColor[2] = {kSideLook[0].plate, kSideLook[1].plate};
 }  // namespace syl
