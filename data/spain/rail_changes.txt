@@ -1,44 +1,19 @@
 # What other sources correct in the railway database, and the gauge of the narrow lines. Read by tools/rails.py.
-# source: each line has its own in the comment above it; gauges that nobody confirms are listed as pending at the end
+# source: each line has its own in the comment above it; gauges that nobody confirms are listed as pending at the end.
+#   Most of them rest on two specialised websites and nothing else: spanishrailway.com, by J. Peris Torner, and
+#   historiastren.blogspot.com, by J. Olaizola, who runs the Basque Railway Museum
 #
 # net | name | how it is drawn
-# <net, or shut> | file of the database, broad or narrow | LINE | SECTION or * | NAME of one station, or nothing
-# The first line that fits counts. What fits none stays in the network of its file.
+# <net, or shut> | file of the database, broad or narrow | LINE | SECTION or * | NAME of one station, # and F_ID of one track, or nothing
+# open <net>, or stay | the same, for what the database has closed on the date: it was not, or it was
+# bend | LINE | lon,lat   the course is taken through that point, so as not to share a hexagon with a line it never met
+# The first line that fits counts. What fits none stays in the network of its file, or closed if the database closes it;
+# but what the database opens from 1936 to 1945 or closes from 1930 to 1936 must have a line here.
 # The narrow file holds lines of ten gauges. Those of one gauge share a network, so that no train of another runs on them;
 # "narrow" is left for the metre.
 
-# --- Not open on 20 July 1936 ---
-# Huelva-Ayamonte: used by the military from 22 August 1936, opened to traffic by an edict of 4 September, passengers from 1 August 1940.
-# source: M. J. Muriel Ramírez, Vía Libre, 8 October 2004, https://www.vialibre-ffe.com/noticias.asp?not=1144; C. E. Torres and J. C. López Peco, Cronología del Ferrocarril de España, FCMAF 2026, p. 19
-shut | broad | Huelva-Ayamonte | * |
-# Zafra-Jerez de los Caballeros: goods trains from 23 November 1936. Others say 8 November, or only November: in any case after the date.
-# source: V. García Lozano, TST 39 (2019), p. 70, https://asihf.org/wp-content/uploads/2024/03/TST39_2.pdf
-shut | broad | Zafra-Huelva | Zafra-Jerez de los Caballeros |
-# Embajadores (Madrid): the station opened in 1936 is that of the underground, on 9 August.
-# source: Comunidad de Madrid, La Línea 3 de Metro de Madrid, https://www.comunidad.madrid/node/73051
-shut | broad | Intermodal/Término | * | Embajadores
-# Villagonzalo (Burgos): on the direct line from Madrid, which the database opens in 1968; its 1865 is a slip.
-# source: Esteban-Oliver and Martí-Henneberg, the opening of the line it stands on
-shut | broad | Madrid-Burgos | * | Villagonzalo
-# Dúrcal-Motril: an aerial cableway for goods, not a railway. The database itself notes "Aerial tramway".
-# source: Esteban-Oliver and Martí-Henneberg, field NOTES; J. Olaizola, http://historiastren.blogspot.com/2015/01/los-tranvias-historicos-de-granada.html
-shut | narrow | Ferrocarril aereo Durcal-Motril | * |
-# Sierra Alhamilla-Almería, written in the database as Linares-Almería: worked until 17 November 1927, taken by the State in 1928. The database says closed in 1939.
-# source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-sierra-alhamilla-al-puerto-de-almeria-the-chorrillo-almeria-railway-c%C2%BA-ltd/
-shut | narrow | Linares-Almería | Guadix-Almería |
-# El Carpio-San Telmo: closed and lifted in 1922. The database gives 1973, the year of the rest of the line.
-# source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-la-mina-carpio-a-la-estacion-de-valdelamusa-societe-francaise-des-pirytes-de-huelva-san-telmo-poyatos/
-shut | narrow | Ferrocarril de la Mina El Carpio , San Telmo y Lomero Poyatos, a la Estacion de Valdelamusa | El Carpio-Valdelamusa |
-
-# --- In the wrong file ---
-# Quarry of Villavieja-port of Burriana: metre gauge. The database has it among the Iberian gauge.
-# source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-la-cantera-de-san-sebastian-de-la-villavieja-al-puerto-de-burriana/
-narrow | broad | Ferrocarril de la Cantera de San Sebastian de la Villavieja al Puerto de Burriana | * |
-
-# --- Gauges other than the metre, in millimetres ---
 net | gauge1440 | narrow
 net | gauge1435 | narrow
-net | gauge1445 | narrow
 net | gauge1300 | narrow
 net | gauge1220 | narrow
 net | gauge1150 | narrow
@@ -46,11 +21,117 @@ net | gauge1067 | narrow
 net | gauge914 | narrow
 net | gauge762 | narrow
 net | gauge750 | narrow
+net | palamos | narrow
 net | gauge650 | narrow
 net | gauge600 | narrow
-# Langreo 1,440; Buitrón and Riotinto 1,067, joined at Zalamea la Real; Galdames 1,150; Mallorca and Sóller 914; San Feliu and Palamós-Gerona-Bañolas 750;
-# Ferrocarriles de Cataluña, with Barcelona-Sarriá, the European gauge.
-# source: J. Olaizola, Casi 175 años de ferrocarriles de vía estrecha, 2023, http://historiastren.blogspot.com/2023/12/casi-175-anos-de-ferrocarriles-de-via.html
+
+# === Opened in 1936 or later ===
+# Huelva-Ayamonte: used by the military from 22 August 1936, opened to traffic by an edict of 4 September, passengers from 1 August 1940.
+# source: M. J. Muriel Ramírez, Vía Libre, 8 October 2004, https://www.vialibre-ffe.com/noticias.asp?not=1144; C. E. Torres and J. C. López Peco, Cronología del Ferrocarril de España, FCMAF 2026, p. 19, https://fcmaf.es/Publicaciones/Cronologia_Ferrocarril_Espa%C3%B1a.pdf
+shut | broad | Huelva-Ayamonte | * |
+# Zafra-Jerez de los Caballeros: goods trains from 23 November 1936. Others say 8 November, or only November: in any case after the date.
+# source: V. García Lozano, TST 39 (2019), p. 70, https://asihf.org/wp-content/uploads/2024/03/TST39_2.pdf
+shut | broad | Zafra-Huelva | Zafra-Jerez de los Caballeros |
+# Embajadores (Madrid): the station opened in 1936 is that of the underground, on 9 August.
+# source: Comunidad de Madrid, La Línea 3 de Metro de Madrid, https://www.comunidad.madrid/node/73051
+shut | broad | Intermodal/Término | * | Embajadores
+# Cuenca-Utiel: under construction in July 1936. Cuenca-Arguisuelas and Camporrobles-Utiel, 25 October 1938; Camporrobles-Enguídanos, 1941; to La Gramedosa, 1942.
+# source: García Lozano, as above, pp. 71-74; Torres and López Peco, as above, p. 20
+stay | broad | Cuenca-Utiel | * |
+# Val de Zafán: open only from La Puebla de Híjar to Alcañiz. Alcañiz-Valjunquera, 12 April 1938, and to Bot on 20 May; Tortosa, 1941 or 1942.
+# source: García Lozano, as above, pp. 67-69; Torres and López Peco, as above, p. 20
+stay | broad | Val de Zafan-San Carlos de la Rapita | Bot-Puebla de Hijar |
+stay | broad | Val de Zafan-San Carlos de la Rapita | Bot-Tortosa |
+# Toledo-Bargas: built during the war, 20 September 1938.
+# source: Torres and López Peco, as above, p. 19; García Lozano, as above, p. 69
+stay | broad | Madrid-Malpartida de Plasencia | Empalme Toledo |
+stay | broad | Madrid-Malpartida de Plasencia | Toledo-Bargas |
+# Soria-Castejón, 30 September 1941; Santiago-La Coruña, 14 April 1943.
+# source: Torres and López Peco, as above, p. 20
+stay | broad | Soria-Castejon | * |
+stay | broad | Santigo-La Coruña | * |
+# Maitena-Barranco de San Juan (Sierra Nevada): 1947, or 1944 by the database. Maitena, where the line ended, was reached in 1927.
+# source: J. Peris Torner, https://www.spanishrailway.com/tranvia-de-granada-a-el-charcon-sierra-nevada/
+stay | narrow | Ferrocarril de Sierra Nevada | Guejar Sierra-Maitena |
+stay | narrow | Ferrocarril de Sierra Nevada | Maitena-Barranco de San Juan |
+# Trubia-Quirós, 750 mm: March or October 1884, closed in 1963. The branch of Teverga, Perihuela-Entrago, was finished about 1902.
+# The database opens both in 1941 under the name Teverga-Santianes-Perihuela. Nobody says that they stopped in the thirties.
+# source: J. M. Fernández Álvarez, El ferrocarril minero de Teverga, Vía Libre, 15 November 2013, https://vialibre-ffe.com/noticias.asp?not=11579; J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-trubia-a-quiros/; https://viasverdes.com/en/itineraries/senda-del-oso/historia-del-ferrocarril.asp; "casi ochenta años de actividad ininterrumpida", https://www.eldiario.es/spin/trazado-20-kilometros-docena-tuneles-tren-minero-primer-ferrocarril-utilizo-ancho-via-750-milimetros-pm_1_13748056.html
+open gauge750 | narrow | Teverga-Santianes-Perihuela | * |
+
+# === Closed by 1936 ===
+# Silla-Cullera: closed as a metre line to be widened, and open in the broad gauge since 1 March 1935. The database has only the first half of it.
+# source: J. Peris Torner, https://www.spanishrailway.com/silla-a-cullera-silla-al-puerto-de-cullera/
+open broad | narrow | Silla-Cullera | * |
+# Cariñena-Zaragoza of a metre, closed in 1933: the broad line that replaced it is in the other file.
+# source: Esteban-Oliver and Martí-Henneberg
+stay | narrow | Cariñena-Zaragoza | * |
+# Arriondas-Covadonga: closed at the end of June 1933.
+# source: J. Peris Torner, https://www.spanishrailway.com/tranvia-a-vapor-de-arriondas-a-covadonga/
+stay | narrow | Economicos de Asturias | Arriondas-Covadonga |
+# Mazarrón-Puerto: closed in 1935 by the database.
+# source: Esteban-Oliver and Martí-Henneberg; pending, a second one
+stay | narrow | Mazarron-Puerto | * |
+# Costa station of Santander, with its 300 m of track: closed in 1936. It lies in the hexagon of Santander in any case.
+# source: pending, the month. Demolished that year by order of the mayor, the work stopped at the outbreak of the war, https://treneando.com/2020/08/15/estaciones-singulares-santander-costa/
+stay | narrow | Fc. del Cantabrico | Cabezon de la Sal-Llanes |
+stay | narrow | Fc. del Cantabrico | * | Estación de la Costa
+# Sierra Alhamilla-Almería, written in the database as Linares-Almería: no trains since 17 November 1927, taken by the State in 1928. The database says
+# closed in 1939; the track was still there in July 1936 and was lifted during the war.
+# source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-sierra-alhamilla-al-puerto-de-almeria-the-chorrillo-almeria-railway-c%C2%BA-ltd/
+shut | narrow | Linares-Almería | Guadix-Almería |
+# El Carpio-San Telmo: closed and lifted in 1922. The database gives 1973, the year of the rest of the line.
+# source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-la-mina-carpio-a-la-estacion-de-valdelamusa-societe-francaise-des-pirytes-de-huelva-san-telmo-poyatos/
+shut | narrow | Ferrocarril de la Mina El Carpio , San Telmo y Lomero Poyatos, a la Estacion de Valdelamusa | El Carpio-Valdelamusa |
+
+# === The track was there, but no trains ran on 20 July 1936: the database does not say so ===
+# Ojos Negros-Sagunto (Sierra Menera), a metre: "en 1932 se suspendió el servicio ferroviario", back to work in 1940 or later. In 1935 "no circulando ningún tren".
+# source: J. Olaizola, http://historiastren.blogspot.com/2022/11/sierra-menera-el-mayor-ferrocarril.html; J. Peris Torner, https://www.spanishrailway.com/il-de-ojos-negros-a-sagunto-ferrocarril-de-la-compania-minera-de-sierra-menera/
+shut | narrow | Ferrocarril de Ojos Negros a Sagunto | * |
+# Minas de Cala, a metre: on 25 March 1934 "suspendió todos sus servicios", and came back in part in 1940, for ore only. Peris Torner also says that it took
+# passengers until 1936; the later and more detailed account is followed here.
+# source: J. Olaizola, http://historiastren.blogspot.com/2026/05/el-ferrocarril-de-las-minas-de-cala-i.html; J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-minas-de-la-cala-a-san-juan-de-aznalfarache-2/
+shut | narrow | Minas de Cala | * |
+shut | narrow | San Sebastián-Irún | San Juan de Aznalfarache-Minas de Cala |
+# Calahorra-Arnedo-Préjano, a metre: a strike on 25 August 1935 ended in the service being given up. Calahorra-Arnedo came back on 12 April 1942.
+# source: J. Olaizola, http://historiastren.blogspot.com/2012/11/la-sociedad-de-ferrocarriles-electricos.html; https://viasverdes.com/itinerarios/cidacos/historia-del-ferrocarril.asp
+shut | narrow | Calahorra-Arnedillo | * |
+# Fuencarral-Colmenar, 1,445 mm: "En 1935 el ferrocarril es abandonado por su concesionario y cerrado"; narrowed to a metre and open again on 1 January 1943.
+# In doubt: Peris Torner, who also says "suspendido el servicio en 1935", adds that it carried food to Madrid during the war, and a local account says that
+# the company only tried to stop in 1935 and that trains ran until 16 December 1942, https://fuencarralelpardo.com/2013/01/20/el-tranvia-de-fuencarral-al-soto-de-vinuelas-y-colmenar-viejo/
+# source: La historia de la vía estrecha en Madrid, Vía Libre, https://vialibre-ffe.com/noticias.asp?not=1087; J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-madrid-a-colmenar-viejo-fuencarral-colmenar/
+shut | narrow | Fuencarral-Castillo Viñuelas | * |
+# Aznalcóllar-Cuchichón: "dejó de funcionar en 1931", until 1946. The rest of the line to Camas is not said to have stopped.
+# source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-minas-de-aznalcollar-al-rio-guadalquivir-camas/
+shut | narrow | Aznalcollar-Guadalquivir | Aznalcollar-Camas | #972
+shut | narrow | Aznalcollar-Guadalquivir | * | Aznalcollar
+
+# === Slips of the database ===
+# Villagonzalo (Burgos): on the direct line from Madrid, which the database opens in 1968; its 1865 is a slip.
+# source: Esteban-Oliver and Martí-Henneberg, the opening of the line it stands on
+shut | broad | Madrid-Burgos | * | Villagonzalo
+# Dúrcal-Motril: an aerial cableway for goods, not a railway. The database itself notes "Aerial tramway".
+# source: Esteban-Oliver and Martí-Henneberg, field NOTES; J. Olaizola, http://historiastren.blogspot.com/2015/01/los-tranvias-historicos-de-granada.html
+shut | narrow | Ferrocarril aereo Durcal-Motril | * |
+# Puntal de la Cruz, the wharf of Tharsis: on the right bank of the Odiel, at the end of a viaduct. The database puts it south of Huelva, on the track of Riotinto.
+# source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-tharsis-al-odiel-seccion-de-tharsis-a-la-punta/
+shut | narrow | Tharsis-Odiel | * | Puntal de la Cruz
+# Quarry of Villavieja-port of Burriana: metre gauge. The database has it among the Iberian gauge. In doubt: the same page says that it
+# "dejó de funcionar en 1936 en el periodo de guerra civil", without the month; no other source found.
+# source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-la-cantera-de-san-sebastian-de-la-villavieja-al-puerto-de-burriana/
+narrow | broad | Ferrocarril de la Cantera de San Sebastian de la Villavieja al Puerto de Burriana | * |
+
+# === Lines that share a hexagon and never met ===
+# Near Yeles, the line of Ciudad Real and that of Malpartida, 4 km apart: the second is kept one hexagon to the west, less than 1.5 km off its course.
+# source: Esteban-Oliver and Martí-Henneberg, the course of both
+bend | Madrid-Malpartida de Plasencia | -3.8560,40.1100
+# In Gerona the lines of Palamós and Bañolas and that of San Feliu, both of 750 mm, had stations far apart. Each has its network.
+# source: Esteban-Oliver and Martí-Henneberg, the course of both; G. Morley and L. Spencer 1995, through https://en.wikipedia.org/wiki/Palam%C3%B3s%E2%80%93Girona%E2%80%93Banyoles_railway; J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-gerona-a-banyoles-y-flaca-a-palamos-ferrocarril-del-bajo-amprudan/
+palamos | narrow | Girona-Flassa-Palamos | * |
+
+# === Gauges other than the metre, in millimetres ===
+# Langreo 1,440; Riotinto 1,067; Mallorca and Sóller 914; San Feliu-Gerona 750; Ferrocarriles de Cataluña, with Barcelona-Sarriá, the European gauge.
+# source: J. Olaizola, Casi 175 años de ferrocarriles de vía estrecha, 2023, http://historiastren.blogspot.com/2023/12/casi-175-anos-de-ferrocarriles-de-via.html; San Feliu also J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-sant-feliu-de-guixols-a-gerona/
 gauge1440 | narrow | Fc. Langreo | * |
 gauge1435 | narrow | Barcelona-Sarrià | * |
 gauge1435 | narrow | Ferrocarriles de Cataluña | Sarrià-Las Planas |
@@ -59,24 +140,24 @@ gauge1435 | narrow | Ferrocarriles de Cataluña | Sant Cugat-Rubi |
 gauge1435 | narrow | Ferrocarriles de Cataluña | Rubí-Terrassa |
 gauge1435 | narrow | Ferrocarriles de Cataluña | Sant Cugat-Sabadell |
 gauge1067 | narrow | Fc. De Rio Tinto | * |
-gauge1067 | narrow | Fc. Del Buitron | * |
-gauge1150 | narrow | Sestao-Galdames | * |
 gauge914 | narrow | Ferrocarriles de Mallorca | * |
 gauge914 | narrow | Palma-Soller | * |
 gauge750 | narrow | Sant Feliu de Guixols-Girona | * |
-gauge750 | narrow | Girona-Flassa-Palamos | * |
-# Cartagena-La Unión: 1,067 until after 1965.
-# source: Renfe's line C-4, with J. Peris Torner as its source, https://en.wikipedia.org/wiki/Cartagena%E2%80%93Los_Nietos_line
+# Buitrón 1,067, joined to Riotinto at Zalamea la Real. Its passenger trains stopped in 1934 or 1935; the ore went on.
+# source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-buitron-a-san-juan-del-puerto-buitron-a-zalamea-y-a-san-juan-del-puerto/; J. Olaizola, as above and http://historiastren.blogspot.com/2018/05/el-ferrocarril-de-buitron-y-la.html
+gauge1067 | narrow | Fc. Del Buitron | * |
+# Galdames 1,150.
+# source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-galdames-a-sestao/; J. Olaizola, as above
+gauge1150 | narrow | Sestao-Galdames | * |
+# Cartagena-La Unión 1,067.
+# source: J. Peris Torner, https://www.spanishrailway.com/tranvia-de-cartagena-a-la-union/
 gauge1067 | narrow | Cartagena-La Union | * |
-# Tharsis: four English feet.
-# source: Olaizola, as above; E. Sánchez in Los Ferrocarriles en la provincia de Huelva, University of Huelva 2006, through https://en.wikipedia.org/wiki/Tharsis_railway_line
+# Tharsis 1,219, four English feet.
+# source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-tharsis-al-odiel-seccion-de-tharsis-a-la-punta/; J. Olaizola, as above
 gauge1220 | narrow | Tharsis-Odiel | * |
 # Quarry of Les Serretes-port of Castellón: 1,300 until it was widened in 1939.
 # source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-la-cantera-de-les-serretes-al-puerto-de-castellon-ferrocarril-de-les-serretes/
 gauge1300 | narrow | Les Serretes-Puerto de Castellón | * |
-# Fuencarral-Colmenar: 1,445 until 1942.
-# source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-madrid-a-colmenar-viejo-fuencarral-colmenar/
-gauge1445 | narrow | Fuencarral-Castillo Viñuelas | * |
 # San Telmo and Cueva de la Mora to Valdelamusa: 762. For the second, others say 630.
 # source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-la-mina-de-san-telmo/ and https://www.spanishrailway.com/ferrocarril-de-la-cueva-de-la-mora-a-la-estacion-de-valdelamusa/
 gauge762 | narrow | Ferrocarril de la Mina El Carpio , San Telmo y Lomero Poyatos, a la Estacion de Valdelamusa | * |
@@ -87,7 +168,7 @@ gauge750 | narrow | Onda-Grao de Castellón | * |
 # source: J. Peris Torner, https://www.spanishrailway.com/tranvia-de-granada-a-el-charcon-sierra-nevada/; J. Olaizola, http://historiastren.blogspot.com/2015/01/los-tranvias-historicos-de-granada.html
 gauge750 | narrow | Ferrocarril de Sierra Nevada | * |
 # Valdepeñas-Puertollano.
-# source: pending, 750 only in Wikipedia, https://es.wikipedia.org/wiki/Ferrocarril_de_Pe%C3%B1arroya_a_Puertollano_y_Fuente_del_Arco
+# source: J. Olaizola, http://historiastren.blogspot.com/2012/11/el-ferrocarril-de-valdepenas-puertollano.html
 gauge750 | narrow | Valdepeñas-Puertollano | * |
 # Laviana-Rioseco.
 # source: J. Peris Torner, https://www.spanishrailway.com/tranvia-de-laviana-a-rioseco/; Los tranvías de vapor en España, Vitoria 2012, https://www.docutren.com/HistoriaFerroviaria/Vitoria2012/pdf/2003.pdf
@@ -96,12 +177,26 @@ gauge650 | narrow | Laviana a Rioseco | * |
 # source: J. Peris Torner, https://www.spanishrailway.com/ferrocarril-de-guardiola-a-castellar-den-huch/
 gauge600 | narrow | Manresa-Olvan | Guardiola-Pobla de Lillet |
 
-# --- Doubts: kept as the database has them ---
-# source: pending, the month of 1936 in which the Costa station of Santander closed, with its 300 m of track. The database closes it that year, so it is out; it lies in the hexagon of Santander in any case. Demolished by the mayor E. del Castillo, https://es.wikipedia.org/wiki/Estaci%C3%B3n_de_la_Costa
-# source: pending, the end of the Tharsis railway. The database takes it across the Odiel into Huelva, and puts Puntal de la Cruz on the Riotinto track south of the city; its wharf was at Corrales
+# === The metre: they stay in "narrow", and this is who says so ===
+# PT/ stands for https://www.spanishrailway.com/ and JO/ for http://historiastren.blogspot.com/
+# source: La Robla PT/3499/; Bilbao-Plencia PT/ferrocarril-de-bilbao-a-las-arenas-y-plencia-suburbanos-de-bilbao/; Bilbao-Lezama PT/ferrocarril-de-bilbao-a-lezama-suburbanos-de-bilbao/; Luchana-Munguía JO/2015/05/el-ferrocarril-de-lutxana-mungia.html
+# source: Plazaola JO/2014/01/el-ferrocarril-del-plazaola-i.html; Irati PT/ferrocarril-del-irati-de-pamplona-a-sanguesa-y-ramal-a-aoiz/; Bidasoa PT/ferrocarril-del-bidasoa-irun-a-elizondo/; Urola PT/ferrocarril-del-urola-zumarraga-a-zumaya/; San Sebastián-Hernani PT/ferrocarril-electrico-de-san-sebastian-a-hernani/
+# source: Haro-Ezcaray PT/ferrocarril-de-haro-a-ezcaray-secundario/; Cinco Villas JO/2015/11/el-ferrocarril-de-las-cinco-villas.html; Tudela-Tarazona JO/2016/09/el-ferrocarril-de-tudela-tarazona.html; Cortes-Borja JO/2015/02/el-ferrocarril-economico-de-cortes-borja.html; Utrillas PT/ferrocarril-de-utrillas-a-zaragoza/
+# source: Astillero-Ontaneda, since 1896, PT/ferrocarril-de-astillero-a-ontaneda/; Ponferrada-Villablino PT/ferrocarril-de-ponferrada-a-villablino-msp/; Carreño PT/ferrocarril-de-carreno-s-a-musel-a-aviles/; Vasco-Asturiano PT/ferrocarril-de-hulleras-de-turon/; Villaodrid-Ribadeo PT/ferrocarril-de-villaodrid-a-ribadeo/; Castro-Traslaviña JO/2024/06/el-ferrocarril-de-castro-traslavina-i.html; Amorebieta PT/ferrocarril-de-amorebieta-a-guernika-y-pedernales/
+# source: Santander-Bilbao, Cantábrico, Económicos de Asturias, Vascongados, Vasco-Navarro, San Sebastián-Irún: JO/2023/12/casi-175-anos-de-ferrocarriles-de-via.html and PT/feve-ferrocarriles-espanoles-de-via-estrecha/
+# source: Núria, https://150elements.mnactec.cat/es/company/cremallera-de-nuria/; Olot-Gerona PT/ferrocarril-de-olot-a-gerona/; the rest of Ferrocarriles de Cataluña, Martorell-Barcelona, Igualada and Manresa, JO/2023/12/casi-175-anos-de-ferrocarriles-de-via.html
+# source: Mollerusa-Balaguer, https://www.internationalsteam.co.uk/trains/spain24.htm; Reus-Salou PT/ferrocarril-de-reus-salou-economico-compania-reusense-de-tranvias/; Tortosa-La Cava, https://viasverdes.com/en/itineraries/carrilet-de-la-cava/historia-del-ferrocarril.asp
+# source: Madrid-Almorox and the Tajuña, https://vialibre-ffe.com/noticias.asp?not=1087; Guadarrama JO/2023/07/primer-centenario-del-electrico-del.html; Secundarios de Castilla and Valladolid-Rioseco JO/2014/05/el-anteproyecto-de-enlaces-ferroviarios.html
+# source: Trams of Valencia, Valencia-Villanueva de Castellón, Carcagente-Gandía-Denia, Alicante-Denia, PT/feve-ferrocarriles-espanoles-de-via-estrecha/; Alcoy-Gandía https://historiastren.blogspot.com/2018/01/el-ferrocarril-de-alcoi-gandia-en-su.html; Villena-Alcoy-Yecla PT/ferrocarril-de-villena-a-alcoy-y-yecla-v-a-y-y-secundarios-del-sud-de-espana/
+# source: Peñarroya-Puertollano PT/ferrocarril-de-penarroya-a-puertollano-y-fuente-del-arco/; La Carolina PT/3755/; La Loma PT/ferrocarril-de-la-loma-linea-de-baeza-a-ubeda/; Málaga PT/ferrocarriles-suburbanos-de-malaga/; trams of Granada JO/2015/01/los-tranvias-historicos-de-granada.html; Aznalcóllar PT/ferrocarril-de-minas-de-aznalcollar-al-rio-guadalquivir-camas/
+# source: Vigo-Porriño PT/tranvia-de-mondariz-a-vigo-y-porrino/; Vigo-Bayona and Gondomar PT/tranvia-de-la-ramallosa-a-bayona-y-gondomar-vigo-a-bayona-y-gondomar/
+# FEVE, on its creation in 1965, had 87 km of 1,067 (Buitrón 70 and Cartagena 17), 150 of 915 and 61 of 750, and the rest a metre: JO/2013/01/feve-i.html
+
+# === Doubts: kept as the database has them ===
+# source: pending, whether La Loma (Linares-Baeza-Úbeda) was running: it stopped on 21 May 1936, its current cut off for not paying, and on the 27th the State was told to work it for the time being; nobody says when it moved again, https://www.spanishrailway.com/ferrocarril-de-la-loma-linea-de-baeza-a-ubeda/
+# source: pending, whether the Guadarrama line was running: suspended in 1934 or September 1935 and back in 1940 or 1941 by https://www.spanishrailway.com/ferrocarril-electrico-de-cercedilla-al-puerto-de-guadarrama/ and https://conocecercedilla.com/el-ferrocarril-electrico-del-guadarrama-centenario/, which leaves it one train a day each way; J. Olaizola has it at work all through the war, http://historiastren.blogspot.com/2023/07/primer-centenario-del-electrico-del.html
+# source: pending, how Castro-Traslaviña was running: no ore since 1928 and its concession void in 1934; the State kept a few passenger trains, http://historiastren.blogspot.com/2024/07/el-ferrocarril-de-castro-traslavina-ii.html
 # source: pending, the gauge of Ujo-Turón (Hulleras de Turón), taken as a metre: its owner had tracks of 600, a metre and the Spanish gauge, https://www.spanishrailway.com/ferrocarril-de-hulleras-de-turon/
-# source: pending, the gauge of Zufre-Santa Olalla (Minas de Cala), taken as a metre: one engine of 750 is mentioned, https://www.spanishrailway.com/ferrocarril-de-minas-de-la-cala-a-san-juan-de-aznalfarache-2/
-# source: pending, whether Minas de Cala was working: its board voted in 1933 to stop, and the line was closed for good in 1955-1960 (same page)
-# source: pending, the gauge of these lines, taken as a metre without a source that says so: Bilbao-Lezama, Bilbao-Plencia, Luchana-Mungia, Fc. Carreño, Fc. del Plazaola, Pamplona-Sanguesa (El Irati), Fc. Del Urola, Ferrocarril del Bidasoa, Haro-Ezcaray, La Robla, Ponferrada-Villablino, Ferrocarril de las Cinco Villas, Tudela-Tarazona, Via estrecha Santander, Cremallera de Nuria, Ferrocarril San Sebastián-Hernani
-# The metre of the others: Olaizola, as above and in his pages on Castro-Traslaviña, Cortes-Borja and Alcoy-Gandía; J. Peris Torner, pages on FEVE, Villena-Alcoy-Yecla, Amorebieta, Cala, Mondariz and Vigo, all in spanishrailway.com.
-# FEVE, on its creation in 1965, had 87 km of 1,067, 150 of 915 and 61 of 750, and the rest a metre: http://historiastren.blogspot.com/2013/01/feve-i.html
+# source: pending, Mollet-Caldas de Montbuy, broad, 15 km: not in the database. Closed on 13 February 1932 and at work again in 1937-1939, https://www.spanishrailway.com/mollet-a-caldas-de-montbui/
+# source: pending, the mining lines that the database does not hold, such as those of Orconera and Franco-Belga, http://historiastren.blogspot.com/2012/11/los-ferrocarriles-de-la-orconera-vizcaya.html
+# source: pending, the 3 km branch to Parla, which the database dates in 1879 like the rest of the Ciudad Real line: it looks like that of today's suburban trains
